@@ -1,12 +1,10 @@
 import DiscordProvider from "next-auth/providers/discord";
 import { AuthOptions } from "next-auth";
 
-if (!process.env.NEXTAUTH_URL) {
-  process.env.NEXTAUTH_URL = "https://prometheus.is-local.org";
-}
-
+const BASE_URL = (process.env.NEXTAUTH_URL || "https://prometheus.is-local.org").replace(/\/$/, "");
 const CLIENT_ID = (process.env.DISCORD_CLIENT_ID || "1532437892318892144").trim().replace(/^["']|["']$/g, "");
 const CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || "o3sDdlHAvBKTmJLga4L-rWApJVST21O6").trim().replace(/^["']|["']$/g, "");
+const CALLBACK_URL = `${BASE_URL}/api/auth/callback/discord`;
 
 export const authOptions: AuthOptions = {
   secret: process.env.NEXTAUTH_SECRET || "prometheus_secret_vault_development_token_2026",
@@ -18,11 +16,55 @@ export const authOptions: AuthOptions = {
     DiscordProvider({
       clientId: CLIENT_ID,
       clientSecret: CLIENT_SECRET,
+      checks: ["none"],
       allowDangerousEmailAccountLinking: true,
-      authorization: { 
-        params: { 
+      authorization: {
+        url: "https://discord.com/api/oauth2/authorize",
+        params: {
           scope: "identify email guilds",
           prompt: "consent",
+          response_type: "code",
+          redirect_uri: CALLBACK_URL,
+        },
+      },
+      token: {
+        async request({ params }) {
+          const body = new URLSearchParams({
+            client_id: CLIENT_ID,
+            client_secret: CLIENT_SECRET,
+            grant_type: "authorization_code",
+            code: params.code as string,
+            redirect_uri: CALLBACK_URL,
+          });
+
+          const res = await fetch("https://discord.com/api/oauth2/token", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              "User-Agent": "DiscordBot (https://github.com/carbonthecoder/prometheus-core, 1.0.0)",
+            },
+            body: body.toString(),
+          });
+
+          const tokens = await res.json();
+          if (!res.ok) {
+            console.error("Discord Token Exchange Failed:", tokens);
+            throw new Error(tokens.error_description || tokens.error || "Token exchange failed");
+          }
+
+          return { tokens };
+        },
+      },
+      userinfo: {
+        async request({ tokens }) {
+          const res = await fetch("https://discord.com/api/users/@me", {
+            headers: {
+              Authorization: `Bearer ${tokens.access_token}`,
+              "User-Agent": "DiscordBot (https://github.com/carbonthecoder/prometheus-core, 1.0.0)",
+            },
+          });
+          const profile = await res.json();
+          return profile;
         },
       },
       profile(profile) {
@@ -32,7 +74,7 @@ export const authOptions: AuthOptions = {
           avatarUrl = `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.${format}?size=256`;
         }
         return {
-          id: profile.id,
+          id: String(profile.id),
           name: profile.global_name || profile.username,
           email: profile.email || `${profile.id}@discord.prometheus`,
           image: avatarUrl,
@@ -40,54 +82,6 @@ export const authOptions: AuthOptions = {
       },
     }),
   ],
-  cookies: {
-    sessionToken: {
-      name: "next-auth.session-token",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: true,
-      },
-    },
-    callbackUrl: {
-      name: "next-auth.callback-url",
-      options: {
-        sameSite: "lax",
-        path: "/",
-        secure: true,
-      },
-    },
-    csrfToken: {
-      name: "next-auth.csrf-token",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: true,
-      },
-    },
-    pkceCodeVerifier: {
-      name: "next-auth.pkce.code_verifier",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: true,
-        maxAge: 900,
-      },
-    },
-    state: {
-      name: "next-auth.state",
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: true,
-        maxAge: 900,
-      },
-    },
-  },
   callbacks: {
     async signIn() {
       return true;
@@ -109,7 +103,7 @@ export const authOptions: AuthOptions = {
         token.email = user.email;
       }
       if (profile) {
-        token.id = profile.id || token.id;
+        token.id = String(profile.id || token.id);
         token.name = profile.global_name || profile.username || token.name;
         if (profile.avatar) {
           const format = profile.avatar.startsWith("a_") ? "gif" : "png";
