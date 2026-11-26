@@ -1,106 +1,96 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --background: #000000;
-    --foreground: #ededed;
-    --muted: #888888;
-    --border: rgba(255, 255, 255, 0.1);
-    --card: #0a0a0a;
-    --card-hover: #121212;
-  }
-
-  body {
-    background-color: #000000;
-    color: #ededed;
-    font-family: -apple-system, BlinkMacSystemFont, 'Geist', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  ::selection {
-    background-color: #ffffff;
-    color: #000000;
-  }
+@theme {
+  --font-display: "Press Start 2P", monospace;
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Minimalist Vercel-style Scrollbar */
+:root {
+  --bg-abyss: #171717;
+  --bg-midnight: #282828;
+  --ink-silver: #ececec;
+  --accent-mint: #b5ff84;
+  --accent-mint-shadow: #679c44;
+  --accent-violet: #6544ba;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #171717;
+  color: #ececec;
+  margin: 0;
+  padding: 0;
+}
+
+/* Uniform 65x65 graph-paper square grid */
+.pixel-grid-bg {
+  background-color: #171717;
+  background-size: 65px 65px;
+  background-image:
+    linear-gradient(to right, #282828 1px, transparent 1px),
+    linear-gradient(to bottom, #282828 1px, transparent 1px);
+}
+
+/* Diagonal hatch column strip matching reference Grid System */
+.diagonal-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+/* Crisp retro display font helper */
+.font-pixel {
+  font-family: "Press Start 2P", monospace;
+}
+
+/* Crisp hard offset drop shadow (zero blur, potato-PC safe) */
+.mint-hard-shadow {
+  box-shadow: 10px 10px 0px #679c44;
+}
+
+.violet-hard-shadow {
+  box-shadow: 6px 6px 0px #6544ba;
+}
+
+/* Tactile instant press feedback without heavy composite blurs */
+.pixel-btn {
+  transition: transform 80ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+}
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+}
+
+/* Crisp pixel-art rendering */
+.pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* Minimal dark scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #000000;
+  background: #171717;
 }
 ::-webkit-scrollbar-thumb {
-  background: #222222;
-  border-radius: 9999px;
+  background: #282828;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: #b5ff84;
 }
 
-/* Vercel Style Toggle Switch */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 38px;
-  height: 22px;
-  flex-shrink: 0;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  border-radius: 9999px;
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 2px;
-  bottom: 2px;
-  background-color: #888888;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  border-radius: 50%;
-}
-
-input:checked + .slider {
-  background-color: #ffffff;
-  border-color: #ffffff;
-}
-
-input:checked + .slider:before {
-  background-color: #000000;
-  transform: translateX(16px);
-}
-
-/* Vercel Grid Background pattern */
-.vercel-grid {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-}
-
-.vercel-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 20px 20px;
+@media (prefers-reduced-motion: reduce) {
+  .pixel-btn {
+    transition: none;
+  }
 }
