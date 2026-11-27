@@ -85,22 +85,33 @@ export async function resolveTrack(query, requestedBy) {
     : [];
 
   async function runYtDlpLookup(target, extraArgs = []) {
-    const { stdout } = await execFileAsync(
-      ytDlp,
-      [
-        ...cookiesArgs,
-        '--no-playlist',
-        '--no-warnings',
-        '--ignore-errors',
-        ...extraArgs,
-        '-f',
-        'bestaudio[ext=webm]/bestaudio[ext=m4a]/bestaudio',
-        '--print',
-        '%(title)s|||%(duration)s|||%(webpage_url)s|||%(thumbnail)s|||%(url)s',
-        target
-      ],
-      { timeout: 20000, maxBuffer: 2 * 1024 * 1024 }
-    );
+    let stdout = '';
+    try {
+      const res = await execFileAsync(
+        ytDlp,
+        [
+          ...cookiesArgs,
+          '--no-playlist',
+          '--no-warnings',
+          '--ignore-errors',
+          ...extraArgs,
+          '-f',
+          'bestaudio[ext=webm]/bestaudio[ext=m4a]/bestaudio',
+          '--print',
+          '%(title)s|||%(duration)s|||%(webpage_url)s|||%(thumbnail)s|||%(url)s',
+          target
+        ],
+        { timeout: 20000, maxBuffer: 2 * 1024 * 1024 }
+      );
+      stdout = res.stdout || '';
+    } catch (err) {
+      // yt-dlp exits with code 1 if any search result is DRM-protected even when others succeeded
+      if (err?.stdout && err.stdout.includes('|||')) {
+        stdout = err.stdout;
+      } else {
+        throw err;
+      }
+    }
     const lines = stdout
       .split('\n')
       .map((l) => l.trim())
