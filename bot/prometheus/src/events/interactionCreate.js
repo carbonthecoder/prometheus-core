@@ -9,6 +9,7 @@ import { InteractionHelper } from '../utils/interactionHelper.js';
 import { createInteractionTraceContext, runWithTraceContext } from '../utils/traceContext.js';
 import { validateChatInputPayloadOrThrow } from '../utils/commandInputValidation.js';
 import { enforceAbuseProtection, formatCooldownDuration } from '../utils/abuseProtection.js';
+import { isGuildLicensed } from '../services/licensingService.js';
 
 function withTraceContext(context = {}, traceContext = {}) {
   return {
@@ -90,6 +91,19 @@ export default {
 
             let guildConfig = null;
             if (interaction.guild) {
+              const licenseExempt = new Set(['activate', 'license', 'ping', 'support']);
+              if (!licenseExempt.has(interaction.commandName)) {
+                const licensed = await isGuildLicensed(interaction.guild.id);
+                if (!licensed) {
+                  throw createError(
+                    `Guild ${interaction.guild.id} is not licensed`,
+                    ErrorTypes.PERMISSION,
+                    '🔒 **License Required**: This server is not activated. An admin must run `/activate <key>` (or `/license transfer <key>`) to unlock commands.',
+                    withTraceContext({ commandName: interaction.commandName, guildId: interaction.guild.id }, interactionTraceContext)
+                  );
+                }
+              }
+
               guildConfig = await getGuildConfig(client, interaction.guild.id, interactionTraceContext);
               if (guildConfig?.disabledCommands?.[interaction.commandName]) {
                 throw createError(

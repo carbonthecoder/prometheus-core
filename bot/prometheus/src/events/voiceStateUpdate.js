@@ -9,6 +9,7 @@ import {
 import { sanitizeInput } from '../utils/sanitization.js';
 import { logger } from '../utils/logger.js';
 import EconomyService from '../services/economyService.js';
+import { musicService } from '../services/musicService.js';
 
 const voiceJoinTimes = new Map(); // Tracks when users join voice channels
 const channelCreationCooldown = new Map();
@@ -23,6 +24,12 @@ const MAX_TRACKED_COOLDOWNS = 10000;
 export default {
     name: 'voiceStateUpdate',
     async execute(oldState, newState, client) {
+        try {
+            musicService.handleVoiceStateUpdate(oldState, newState);
+        } catch (err) {
+            logger.warn('[MUSIC] voiceStateUpdate check failed:', err?.message);
+        }
+
         if (newState.member.user.bot) return;
 
         const guildId = newState.guild.id;

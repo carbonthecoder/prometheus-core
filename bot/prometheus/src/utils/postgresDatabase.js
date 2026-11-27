@@ -251,6 +251,20 @@ class PostgreSQLDatabase {
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )`,
+
+            `CREATE TABLE IF NOT EXISTS ${pgConfig.tables.licensed_guilds} (
+                license_key VARCHAR(64) PRIMARY KEY,
+                guild_id VARCHAR(20) UNIQUE,
+                buyer_discord_id VARCHAR(20),
+                payment_id VARCHAR(128),
+                status VARCHAR(20) NOT NULL DEFAULT 'unused',
+                activated_at TIMESTAMP,
+                last_transfer_at TIMESTAMP,
+                transfer_count INTEGER NOT NULL DEFAULT 0,
+                expires_at TIMESTAMP,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )`,
             
             `CREATE TABLE IF NOT EXISTS ${pgConfig.tables.users} (
                 id VARCHAR(20) PRIMARY KEY,

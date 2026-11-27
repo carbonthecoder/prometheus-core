@@ -21,6 +21,20 @@ const execFileAsync = promisify(execFile);
 
 const DIRECT_AUDIO_EXT = /\.(mp3|ogg|opus|wav|flac|aac|m4a|m3u8)(\?|$)/i;
 
+function resolveFfmpegBinary() {
+  const candidates = [
+    process.env.FFMPEG_PATH,
+    '/usr/bin/ffmpeg',
+    '/usr/local/bin/ffmpeg',
+    ffmpegPath,
+    'ffmpeg'
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (c === 'ffmpeg' || fs.existsSync(c)) return c;
+  }
+  return 'ffmpeg';
+}
+
 function resolveYtDlpBinary() {
   const candidates = [
     process.env.YTDLP_PATH,
@@ -70,37 +84,53 @@ export async function resolveTrack(query, requestedBy) {
     ? ['--cookies', process.env.YTDLP_COOKIES_PATH]
     : [];
 
-  async function runYtDlpLookup(target) {
+  async function runYtDlpLookup(target, extraArgs = []) {
     const { stdout } = await execFileAsync(
       ytDlp,
       [
         ...cookiesArgs,
         '--no-playlist',
         '--no-warnings',
+        '--ignore-errors',
+        ...extraArgs,
         '-f',
         'bestaudio[ext=webm]/bestaudio[ext=m4a]/bestaudio',
         '--print',
         '%(title)s|||%(duration)s|||%(webpage_url)s|||%(thumbnail)s|||%(url)s',
         target
       ],
-      { timeout: 15000, maxBuffer: 1024 * 1024 }
+      { timeout: 20000, maxBuffer: 2 * 1024 * 1024 }
     );
-    const line = stdout.trim().split('\n')[0];
-    if (line && line.includes('|||')) {
+    const lines = stdout
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && l.includes('|||'));
+
+    const parsed = [];
+    for (const line of lines) {
       const [title, durRaw, webpageUrl, thumbnail, streamUrl] = line.split('|||');
       if (streamUrl && streamUrl.startsWith('http')) {
-        return {
+        const durSec = Number(durRaw);
+        const isPreview =
+          streamUrl.includes('cf-preview-media.sndcdn.com/preview/') ||
+          (Number.isFinite(durSec) && durSec > 0 && durSec <= 35);
+        parsed.push({
           title: title || cleanQuery,
           url: streamUrl,
           webpageUrl: webpageUrl || cleanQuery,
-          duration: formatDuration(Number(durRaw)),
+          duration: formatDuration(durSec),
+          durationSec: Number.isFinite(durSec) ? durSec : 0,
+          isPreview,
           thumbnail: thumbnail && thumbnail.startsWith('http') ? thumbnail : null,
           requestedBy,
           sourceQuery: target
-        };
+        });
       }
     }
-    return null;
+
+    if (parsed.length === 0) return null;
+    // Prefer full-length non-preview tracks over 30s SoundCloud GO+ snippets
+    return parsed.find((t) => !t.isPreview) || parsed[0];
   }
 
   // 2. Try direct URL (or YouTube search if cookies are configured)
@@ -129,15 +159,30 @@ export async function resolveTrack(query, requestedBy) {
   }
 
   // 4. SoundCloud cookie-free search via yt-dlp (reliable on VPS datacenter IPs)
+  let scPreviewFallback = null;
   if (!isUrl || searchTerm !== cleanQuery || /soundcloud\.com/i.test(cleanQuery)) {
     try {
-      const scTarget = /soundcloud\.com/i.test(cleanQuery) ? cleanQuery : `scsearch1:${searchTerm}`;
+      const scTarget = /soundcloud\.com/i.test(cleanQuery) ? cleanQuery : `scsearch8:${searchTerm}`;
       const hit = await runYtDlpLookup(scTarget);
-      if (hit) return hit;
+      if (hit && !hit.isPreview) return hit;
+      if (hit) scPreviewFallback = hit;
     } catch (err) {
-      logger.warn(`[MUSIC] SoundCloud lookup failed (${err.message.split('\n')[0]}), trying play-dl...`);
+      logger.warn(`[MUSIC] SoundCloud lookup failed (${err.message.split('\n')[0]}), trying YouTube/play-dl...`);
     }
   }
+
+  // 4b. Try YouTube with mobile client extractor args if SoundCloud had no full track
+  if (!isUrl) {
+    try {
+      const ytHit = await runYtDlpLookup(`ytsearch1:${searchTerm}`, [
+        '--extractor-args',
+        'youtube:player_client=android,ios'
+      ]);
+      if (ytHit) return ytHit;
+    } catch {}
+  }
+
+  if (scPreviewFallback) return scPreviewFallback;
 
   // 5. Fallback: play-dl
   try {
@@ -185,12 +230,15 @@ class GuildQueue {
     this.resource = null;
     this.activeProcess = null;
     this.idleTimer = null;
+    this.emptyVcTimer = null;
+    this.pausedForEmptyVc = false;
+    this.channelId = null;
   }
 
   ensurePlayer() {
     if (!this.player) {
       this.player = createAudioPlayer({
-        behaviors: { noSubscriber: NoSubscriberBehavior.Pause }
+        behaviors: { noSubscriber: NoSubscriberBehavior.Play }
       });
 
       this.player.on(AudioPlayerStatus.Idle, () => {
@@ -232,7 +280,18 @@ class GuildQueue {
   }
 
   async connect(channel) {
-    if (!this.connection || this.connection.state.status === VoiceConnectionStatus.Destroyed) {
+    const needsNewConnection =
+      !this.connection ||
+      this.connection.state.status === VoiceConnectionStatus.Destroyed ||
+      this.connection.joinConfig?.channelId !== channel.id;
+
+    if (needsNewConnection) {
+      if (this.connection && this.connection.state.status !== VoiceConnectionStatus.Destroyed) {
+        try {
+          this.connection.destroy();
+        } catch {}
+      }
+
       this.connection = joinVoiceChannel({
         channelId: channel.id,
         guildId: channel.guild.id,
@@ -250,10 +309,53 @@ class GuildQueue {
           this.stop();
         }
       });
+    }
 
+    if (this.connection.state.status !== VoiceConnectionStatus.Ready) {
       await entersState(this.connection, VoiceConnectionStatus.Ready, 15_000);
-      const player = this.ensurePlayer();
-      this.connection.subscribe(player);
+    }
+
+    this.channelId = channel.id;
+    const player = this.ensurePlayer();
+    this.connection.subscribe(player);
+  }
+
+  scheduleEmptyVcPause(channel) {
+    if (this.emptyVcTimer) return;
+    this.emptyVcTimer = setTimeout(() => {
+      this.emptyVcTimer = null;
+      const humans = channel?.members ? channel.members.filter((m) => !m.user.bot).size : 0;
+      if (humans > 0) return;
+
+      if (this.stay247) {
+        this.pausedForEmptyVc = true;
+        this.cleanupProcess();
+        if (this.player) {
+          try {
+            this.player.pause(true);
+          } catch {}
+        }
+        logger.info(`[MUSIC] Empty VC for 3m in guild ${this.guildId}; paused ffmpeg (24/7 mode)`);
+      } else {
+        logger.info(`[MUSIC] Empty VC for 3m in guild ${this.guildId}; disconnecting`);
+        this.stop();
+      }
+    }, 180_000);
+  }
+
+  cancelEmptyVcPause() {
+    if (this.emptyVcTimer) {
+      clearTimeout(this.emptyVcTimer);
+      this.emptyVcTimer = null;
+    }
+    if (this.pausedForEmptyVc) {
+      this.pausedForEmptyVc = false;
+      if (this.currentTrack) {
+        const resumeTrack = this.currentTrack;
+        this.currentTrack = null;
+        this.tracks.unshift(resumeTrack);
+        this.playNext();
+      }
     }
   }
 
@@ -290,24 +392,34 @@ class GuildQueue {
         });
         track.playDlStream = null; // consume once; subsequent loops re-resolve if needed
       } else {
-        const resolvedBinary = ffmpegPath && fs.existsSync(ffmpegPath) ? ffmpegPath : 'ffmpeg';
-        const ffmpeg = spawn(
-          resolvedBinary,
-          [
-            '-reconnect', '1',
-            '-reconnect_streamed', '1',
-            '-reconnect_delay_max', '4',
-            '-i', track.url,
-            '-vn',
-            '-analyzeduration', '0',
-            '-loglevel', 'error',
-            '-f', 's16le',
-            '-ar', '48000',
-            '-ac', '2',
-            'pipe:1'
-          ],
-          { stdio: ['ignore', 'pipe', 'pipe'] }
-        );
+        const resolvedBinary = resolveFfmpegBinary();
+        const isHls = /\.m3u8(\?|$)/i.test(track.url);
+        const ffmpegArgs = [
+          ...(isHls
+            ? []
+            : ['-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '4']),
+          '-i',
+          track.url,
+          '-vn',
+          '-loglevel',
+          'warning',
+          ...(this.volume !== 1 ? ['-af', `volume=${this.volume.toFixed(2)}`] : []),
+          '-c:a',
+          'libopus',
+          '-b:a',
+          '96k',
+          '-ar',
+          '48000',
+          '-ac',
+          '2',
+          '-f',
+          'ogg',
+          'pipe:1'
+        ];
+
+        const ffmpeg = spawn(resolvedBinary, ffmpegArgs, {
+          stdio: ['ignore', 'pipe', 'pipe']
+        });
 
         this.activeProcess = ffmpeg;
         ffmpeg.stderr.on('data', (chunk) => {
@@ -318,14 +430,24 @@ class GuildQueue {
           logger.error('[MUSIC] FFmpeg spawn error:', err.message);
           this.playNext();
         });
+        ffmpeg.on('close', (code) => {
+          if (code && code !== 0 && this.activeProcess === ffmpeg) {
+            logger.warn(`[MUSIC] FFmpeg exited with code ${code} for ${track.title}`);
+          }
+        });
 
         this.resource = createAudioResource(ffmpeg.stdout, {
-          inputType: StreamType.Raw,
-          inlineVolume: true
+          inputType: StreamType.OggOpus,
+          inlineVolume: false
         });
       }
 
-      this.resource.volume?.setVolume(this.volume);
+      if (this.resource.volume) {
+        this.resource.volume.setVolume(this.volume);
+      }
+      if (this.connection) {
+        this.connection.subscribe(this.ensurePlayer());
+      }
       this.ensurePlayer().play(this.resource);
       return track;
     } catch (err) {
@@ -384,10 +506,16 @@ class GuildQueue {
       clearTimeout(this.idleTimer);
       this.idleTimer = null;
     }
+    if (this.emptyVcTimer) {
+      clearTimeout(this.emptyVcTimer);
+      this.emptyVcTimer = null;
+    }
     this.tracks = [];
     this.currentTrack = null;
     this.loopMode = 'off';
     this.stay247 = false;
+    this.pausedForEmptyVc = false;
+    this.channelId = null;
     this.cleanupProcess();
     if (this.player) {
       try {
@@ -420,6 +548,28 @@ class MusicService {
     if (queue) {
       queue.stop();
       this.queues.delete(guildId);
+    }
+  }
+
+  handleVoiceStateUpdate(oldState, newState) {
+    const guild = newState?.guild || oldState?.guild;
+    if (!guild) return;
+
+    const queue = this.queues.get(guild.id);
+    if (!queue || !queue.connection) return;
+
+    const botChannel = guild.members?.me?.voice?.channel;
+    if (!botChannel) return;
+
+    const touchedBotChannel =
+      oldState?.channelId === botChannel.id || newState?.channelId === botChannel.id;
+    if (!touchedBotChannel) return;
+
+    const humanCount = botChannel.members.filter((m) => !m.user.bot).size;
+    if (humanCount === 0) {
+      queue.scheduleEmptyVcPause(botChannel);
+    } else {
+      queue.cancelEmptyVcPause();
     }
   }
 }

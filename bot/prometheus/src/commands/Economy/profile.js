@@ -1,9 +1,36 @@
 import { SlashCommandBuilder, AttachmentBuilder } from 'discord.js';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { getEconomyData } from '../../utils/economy.js';
 import { getUserLevelData, getXpForLevel } from '../../services/leveling.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const FONTS_DIR = path.resolve(__dirname, '../../../assets/fonts');
+
+let fontsRegistered = false;
+function ensureCanvasFonts() {
+  if (fontsRegistered) return;
+  fontsRegistered = true;
+  const fontFiles = [
+    ['DejaVuSans.ttf', 'PrometheusSans'],
+    ['DejaVuSans-Bold.ttf', 'PrometheusSans'],
+    ['DejaVuSansMono.ttf', 'PrometheusMono'],
+    ['DejaVuSansMono-Bold.ttf', 'PrometheusMono']
+  ];
+  for (const [file, family] of fontFiles) {
+    const fullPath = path.join(FONTS_DIR, file);
+    if (fs.existsSync(fullPath)) {
+      try {
+        GlobalFonts.registerFromPath(fullPath, family);
+      } catch {}
+    }
+  }
+}
 
 async function fetchImageWithTimeout(url, ms = 2500) {
   const controller = new AbortController();
@@ -32,6 +59,7 @@ export default {
     await InteractionHelper.safeDefer(interaction);
 
     try {
+      ensureCanvasFonts();
       const target = interaction.options.getUser('user') || interaction.user;
       const guildId = interaction.guildId;
       const resolvedClient = client || interaction.client;
@@ -83,7 +111,7 @@ export default {
         ctx.fillStyle = '#1d1d1f';
         ctx.fillRect(61, 106, 148, 148);
         ctx.fillStyle = '#B5FF84';
-        ctx.font = 'bold 48px sans-serif';
+        ctx.font = 'bold 48px PrometheusSans, DejaVu Sans, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(target.username.slice(0, 2).toUpperCase(), 135, 180);
@@ -93,29 +121,29 @@ export default {
       // Member name & tag
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ECECEC';
-      ctx.font = 'bold 38px sans-serif';
+      ctx.font = 'bold 38px PrometheusSans, DejaVu Sans, sans-serif';
       ctx.fillText(target.username, 250, 96);
 
       ctx.fillStyle = '#B5FF84';
-      ctx.font = 'bold 14px monospace';
+      ctx.font = 'bold 14px PrometheusMono, DejaVu Sans Mono, monospace';
       ctx.fillText(`PROMETHEUS // ${interaction.guild?.name?.toUpperCase() || 'SERVER'}`, 250, 126);
 
       // Wallet / Bank / Level metrics
       ctx.fillStyle = '#9ca3af';
-      ctx.font = '14px monospace';
+      ctx.font = '14px PrometheusMono, DejaVu Sans Mono, monospace';
       ctx.fillText('WALLET', 250, 185);
       ctx.fillText('BANK', 430, 185);
       ctx.fillText('LEVEL', 610, 185);
 
       ctx.fillStyle = '#ECECEC';
-      ctx.font = 'bold 24px monospace';
+      ctx.font = 'bold 24px PrometheusMono, DejaVu Sans Mono, monospace';
       ctx.fillText(`$${wallet.toLocaleString()}`, 250, 215);
       ctx.fillText(`$${bank.toLocaleString()}`, 430, 215);
       ctx.fillText(`${level}`, 610, 215);
 
       // XP Progress bar
       ctx.fillStyle = '#9ca3af';
-      ctx.font = '13px monospace';
+      ctx.font = '13px PrometheusMono, DejaVu Sans Mono, monospace';
       ctx.fillText(`XP PROGRESS  ${xp.toLocaleString()} / ${xpNeeded.toLocaleString()} (${Math.round(pct * 100)}%)`, 250, 268);
 
       ctx.fillStyle = '#1f1f23';
