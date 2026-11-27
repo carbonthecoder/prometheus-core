@@ -11,6 +11,8 @@ import {
 import { spawn, execFile } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import ffmpegPath from 'ffmpeg-static';
 import play from 'play-dl';
 import { logger } from '../utils/logger.js';
@@ -22,6 +24,8 @@ const DIRECT_AUDIO_EXT = /\.(mp3|ogg|opus|wav|flac|aac|m4a|m3u8)(\?|$)/i;
 function resolveYtDlpBinary() {
   const candidates = [
     process.env.YTDLP_PATH,
+    path.join(os.homedir(), '.local', 'bin', 'yt-dlp'),
+    '/home/carbon/.local/bin/yt-dlp',
     '/usr/local/bin/yt-dlp',
     '/usr/bin/yt-dlp',
     'yt-dlp'
