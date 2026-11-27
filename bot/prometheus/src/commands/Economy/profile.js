@@ -1,142 +1,137 @@
 import { SlashCommandBuilder, AttachmentBuilder } from 'discord.js';
-import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { getEconomyData } from '../../utils/economy.js';
-import { getUserLevelData } from '../../services/leveling.js';
+import { getUserLevelData, getXpForLevel } from '../../services/leveling.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
+
+async function fetchImageWithTimeout(url, ms = 2500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    return await loadImage(Buffer.from(buf));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('profile')
-        .setDescription('Generates your custom Dynamic ID Passport.'),
-        
-    async execute(interaction) {
-        await interaction.deferReply();
+  data: new SlashCommandBuilder()
+    .setName('profile')
+    .setDescription('Generate a minimalist member card showing balance, level, and XP')
+    .addUserOption((opt) =>
+      opt.setName('user').setDescription('Member to inspect').setRequired(false)
+    ),
 
-        try {
-            const user = interaction.user;
-            const guildId = interaction.guild.id;
+  async execute(interaction, config, client) {
+    await InteractionHelper.safeDefer(interaction);
 
-            // Fetch Data
-            const ecoData = await getEconomyData(interaction.client, guildId, user.id);
-            const levelData = await getUserLevelData(interaction.client, guildId, user.id);
+    try {
+      const target = interaction.options.getUser('user') || interaction.user;
+      const guildId = interaction.guildId;
+      const resolvedClient = client || interaction.client;
 
-            const balance = ecoData?.wallet || 0;
-            const bank = ecoData?.bank || 0;
-            const level = levelData?.level || 1;
-            const xp = levelData?.xp || 0;
+      const [ecoData, levelData] = await Promise.all([
+        getEconomyData(resolvedClient, guildId, target.id).catch(() => ({ wallet: 0, bank: 0 })),
+        getUserLevelData(resolvedClient, guildId, target.id).catch(() => ({ level: 0, xp: 0 }))
+      ]);
 
-            // Canvas Setup
-            const canvas = createCanvas(850, 400);
-            const ctx = canvas.getContext('2d');
+      const wallet = ecoData?.wallet ?? 0;
+      const bank = ecoData?.bank ?? 0;
+      const level = levelData?.level ?? 0;
+      const xp = levelData?.xp ?? 0;
+      const xpNeeded = getXpForLevel(level + 1);
+      const pct = xpNeeded > 0 ? Math.min(1, xp / xpNeeded) : 0;
 
-            // 1. Premium Background Gradient
-            const bgGradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-            bgGradient.addColorStop(0, '#0a0a0c');
-            bgGradient.addColorStop(1, '#1a1025'); // Deep Dark Purple
-            ctx.fillStyle = bgGradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            // 2. Glassmorphism Card Overlay
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-            ctx.roundRect(20, 20, 810, 360, 20);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
+      const canvas = createCanvas(840, 360);
+      const ctx = canvas.getContext('2d');
 
-            // 3. Neon Accent Line (Top)
-            const accentGradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
-            accentGradient.addColorStop(0, '#9B59B6'); // Purple
-            accentGradient.addColorStop(1, '#57F287'); // Green
-            ctx.fillStyle = accentGradient;
-            ctx.fillRect(20, 20, 810, 6);
+      // Obsidian Graphite Background
+      ctx.fillStyle = '#0e0d0d';
+      ctx.fillRect(0, 0, 840, 360);
 
-            // 4. Draw Avatar with Glowing Border
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(150, 200, 100, 0, Math.PI * 2, true);
-            ctx.closePath();
-            
-            // Avatar Glow
-            ctx.shadowColor = '#9B59B6';
-            ctx.shadowBlur = 30;
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = '#9B59B6';
-            ctx.stroke();
-            
-            ctx.clip();
+      // Subtle card border
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, 804, 324);
 
-            const avatarUrl = user.displayAvatarURL({ extension: 'png', forceStatic: true, size: 512 });
-            const avatarRes = await fetch(avatarUrl); 
-            const avatarBuffer = await avatarRes.arrayBuffer(); 
-            const avatar = await loadImage(Buffer.from(avatarBuffer));
-            ctx.drawImage(avatar, 50, 100, 200, 200);
-            ctx.restore();
+      // Mint Green accent bar at top
+      ctx.fillStyle = '#B5FF84';
+      ctx.fillRect(18, 18, 804, 4);
 
-            // 5. User Information
-            ctx.fillStyle = '#FFFFFF';
-            ctx.shadowColor = 'transparent'; // Remove glow for text
-            ctx.font = 'bold 50px sans-serif';
-            ctx.fillText(user.username.toUpperCase(), 300, 110);
+      // Avatar circle with fast timeout fallback
+      const avatarUrl = target.displayAvatarURL({ extension: 'png', forceStatic: true, size: 256 });
+      const avatar = await fetchImageWithTimeout(avatarUrl, 1200);
 
-            // ID Badge
-            ctx.fillStyle = 'rgba(155, 89, 182, 0.2)';
-            ctx.roundRect(300, 130, 220, 35, 10);
-            ctx.fill();
-            ctx.fillStyle = '#9B59B6';
-            ctx.font = 'bold 20px sans-serif';
-            ctx.fillText(`NEURAL ARCHITECT`, 315, 155);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(135, 180, 74, 0, Math.PI * 2, true);
+      ctx.closePath();
+      ctx.strokeStyle = '#B5FF84';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.clip();
 
-            // 6. Economy Stats
-            ctx.fillStyle = '#A0A0A0';
-            ctx.font = '22px sans-serif';
-            ctx.fillText(`CASH BALANCE`, 300, 220);
-            ctx.fillStyle = '#57F287';
-            ctx.font = 'bold 38px sans-serif';
-            ctx.fillText(`$${balance.toLocaleString()}`, 300, 260);
+      if (avatar) {
+        ctx.drawImage(avatar, 61, 106, 148, 148);
+      } else {
+        ctx.fillStyle = '#1d1d1f';
+        ctx.fillRect(61, 106, 148, 148);
+        ctx.fillStyle = '#B5FF84';
+        ctx.font = 'bold 48px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(target.username.slice(0, 2).toUpperCase(), 135, 180);
+      }
+      ctx.restore();
 
-            ctx.fillStyle = '#A0A0A0';
-            ctx.font = '22px sans-serif';
-            ctx.fillText(`VAULT RESERVE`, 580, 220);
-            ctx.fillStyle = '#FEE75C';
-            ctx.font = 'bold 38px sans-serif';
-            ctx.fillText(`$${bank.toLocaleString()}`, 580, 260);
+      // Member name & tag
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ECECEC';
+      ctx.font = 'bold 38px sans-serif';
+      ctx.fillText(target.username, 250, 96);
 
-            // 7. XP Progress Bar
-            const xpMax = level * 1000; 
-            const xpPercent = Math.min(xp / xpMax, 1);
-            
-            ctx.fillStyle = '#A0A0A0';
-            ctx.font = 'bold 20px sans-serif';
-            ctx.fillText(`LEVEL ${level}`, 300, 320);
-            ctx.textAlign = 'right';
-            ctx.fillText(`${xp} / ${xpMax} XP`, 800, 320);
-            ctx.textAlign = 'left'; // Reset
+      ctx.fillStyle = '#B5FF84';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(`PROMETHEUS // ${interaction.guild?.name?.toUpperCase() || 'SERVER'}`, 250, 126);
 
-            // Empty Bar
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-            ctx.roundRect(300, 335, 500, 15, 8);
-            ctx.fill();
-            
-            // Filled Bar
-            const fillGradient = ctx.createLinearGradient(300, 0, 800, 0);
-            fillGradient.addColorStop(0, '#9B59B6');
-            fillGradient.addColorStop(1, '#EB459E');
-            ctx.fillStyle = fillGradient;
-            ctx.roundRect(300, 335, 500 * xpPercent, 15, 8);
-            ctx.fill();
+      // Wallet / Bank / Level metrics
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '14px monospace';
+      ctx.fillText('WALLET', 250, 185);
+      ctx.fillText('BANK', 430, 185);
+      ctx.fillText('LEVEL', 610, 185);
 
-            // Build Attachment
-            const attachment = new AttachmentBuilder(await canvas.encode('png'), { name: 'profile-passport.png' });
+      ctx.fillStyle = '#ECECEC';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(`$${wallet.toLocaleString()}`, 250, 215);
+      ctx.fillText(`$${bank.toLocaleString()}`, 430, 215);
+      ctx.fillText(`${level}`, 610, 215);
 
-            await InteractionHelper.safeEditReply(interaction, { files: [attachment] });
+      // XP Progress bar
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '13px monospace';
+      ctx.fillText(`XP PROGRESS  ${xp.toLocaleString()} / ${xpNeeded.toLocaleString()} (${Math.round(pct * 100)}%)`, 250, 268);
 
-        } catch (error) {
-            console.error('[PROFILE] Error generating canvas:', error);
-            await InteractionHelper.safeEditReply(interaction, {
-                content: "Failed to generate your ID Passport. Try again later.",
-                ephemeral: true
-            });
-        }
+      ctx.fillStyle = '#1f1f23';
+      ctx.fillRect(250, 282, 510, 14);
+      ctx.fillStyle = '#B5FF84';
+      ctx.fillRect(250, 282, Math.max(8, Math.round(510 * pct)), 14);
+
+      const attachment = new AttachmentBuilder(canvas.toBuffer('image/png'), {
+        name: `profile-${target.id}.png`
+      });
+
+      return InteractionHelper.safeEditReply(interaction, { files: [attachment] });
+    } catch (err) {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Profile Render Failed', err.message)]
+      });
     }
+  }
 };

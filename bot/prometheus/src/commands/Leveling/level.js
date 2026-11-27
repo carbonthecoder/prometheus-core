@@ -1,179 +1,135 @@
-import { getColor } from '../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
-import { createEmbed, errorEmbed } from '../../utils/embeds.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 import { getLevelingConfig, saveLevelingConfig } from '../../services/leveling.js';
 import { botHasPermission } from '../../utils/permissionGuard.js';
 import { TitanBotError, ErrorTypes, handleInteractionError } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
-import levelDashboard from './modules/level_dashboard.js';
+import levelAdd from './modules/leveladd.js';
+import levelRemove from './modules/levelremove.js';
+import levelSet from './modules/levelset.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('level')
-        .setDescription('Manage the leveling system')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .setDMPermission(false)
-        .addSubcommand((subcommand) =>
-            subcommand
-                .setName('setup')
-                .setDescription('Set up the leveling system — this also enables it')
-                .addChannelOption((option) =>
-                    option
-                        .setName('channel')
-                        .setDescription('Channel to send level-up notifications in')
-                        .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(true),
-                )
-                .addIntegerOption((option) =>
-                    option
-                        .setName('xp_min')
-                        .setDescription('Minimum XP awarded per message (default: 15)')
-                        .setMinValue(1)
-                        .setMaxValue(500)
-                        .setRequired(false),
-                )
-                .addIntegerOption((option) =>
-                    option
-                        .setName('xp_max')
-                        .setDescription('Maximum XP awarded per message (default: 25)')
-                        .setMinValue(1)
-                        .setMaxValue(500)
-                        .setRequired(false),
-                )
-                .addStringOption((option) =>
-                    option
-                        .setName('message')
-                        .setDescription(
-                            'Level-up message. Use {user} and {level} as placeholders (default provided)',
-                        )
-                        .setMaxLength(500)
-                        .setRequired(false),
-                )
-                .addIntegerOption((option) =>
-                    option
-                        .setName('xp_cooldown')
-                        .setDescription('Seconds between XP grants per user (default: 60)')
-                        .setMinValue(0)
-                        .setMaxValue(3600)
-                        .setRequired(false),
-                ),
+  data: new SlashCommandBuilder()
+    .setName('level')
+    .setDescription('Configure leveling and adjust member levels')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDMPermission(false)
+    .addSubcommand((sub) =>
+      sub
+        .setName('setup')
+        .setDescription('Enable and configure server leveling')
+        .addChannelOption((opt) =>
+          opt
+            .setName('channel')
+            .setDescription('Channel for level-up announcements')
+            .addChannelTypes(ChannelType.GuildText)
+            .setRequired(true)
         )
-        .addSubcommand((subcommand) =>
-            subcommand
-                .setName('dashboard')
-                .setDescription('Open the interactive leveling configuration dashboard'),
-        ),
-    category: 'Leveling',
+        .addIntegerOption((opt) =>
+          opt.setName('xp_min').setDescription('Minimum XP per message (default 15)').setMinValue(1).setMaxValue(500).setRequired(false)
+        )
+        .addIntegerOption((opt) =>
+          opt.setName('xp_max').setDescription('Maximum XP per message (default 25)').setMinValue(1).setMaxValue(500).setRequired(false)
+        )
+        .addStringOption((opt) =>
+          opt.setName('message').setDescription('Level-up template ({user}, {level})').setMaxLength(500).setRequired(false)
+        )
+        .addIntegerOption((opt) =>
+          opt.setName('xp_cooldown').setDescription('Cooldown seconds between XP awards (default 60)').setMinValue(0).setMaxValue(3600).setRequired(false)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('add')
+        .setDescription('Add levels to a member')
+        .addUserOption((opt) => opt.setName('user').setDescription('Target member').setRequired(true))
+        .addIntegerOption((opt) => opt.setName('levels').setDescription('Levels to add').setMinValue(1).setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('remove')
+        .setDescription('Remove levels from a member')
+        .addUserOption((opt) => opt.setName('user').setDescription('Target member').setRequired(true))
+        .addIntegerOption((opt) => opt.setName('levels').setDescription('Levels to remove').setMinValue(1).setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('set')
+        .setDescription('Set a member exact level')
+        .addUserOption((opt) => opt.setName('user').setDescription('Target member').setRequired(true))
+        .addIntegerOption((opt) => opt.setName('level').setDescription('Exact level').setMinValue(0).setRequired(true))
+    ),
+  category: 'Leveling',
 
-    async execute(interaction, config, client) {
-        try {
-            const deferred = await InteractionHelper.safeDefer(interaction, {
-                flags: MessageFlags.Ephemeral,
-            });
-            if (!deferred) return;
+  async execute(interaction, config, client) {
+    const sub = interaction.options.getSubcommand();
+    if (sub === 'add') return levelAdd.execute(interaction, config, client);
+    if (sub === 'remove') return levelRemove.execute(interaction, config, client);
+    if (sub === 'set') return levelSet.execute(interaction, config, client);
 
-            if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-                return await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [
-                        errorEmbed(
-                            'Missing Permissions',
-                            'You need the **Manage Server** permission to use this command.',
-                        ),
-                    ],
-                });
-            }
+    try {
+      const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      if (!deferred) return;
 
-            const subcommand = interaction.options.getSubcommand();
+      if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Missing Permissions', 'Manage Server permission is required.')]
+        });
+      }
 
-            if (subcommand === 'dashboard') {
-                return levelDashboard.execute(interaction, config, client);
-            }
+      const channel = interaction.options.getChannel('channel', true);
+      const xpMin = interaction.options.getInteger('xp_min') ?? 15;
+      const xpMax = interaction.options.getInteger('xp_max') ?? 25;
+      const message = interaction.options.getString('message') ?? '{user} leveled up to **Level {level}**!';
+      const xpCooldown = interaction.options.getInteger('xp_cooldown') ?? 60;
 
-            if (subcommand === 'setup') {
-                const channel = interaction.options.getChannel('channel');
-                const xpMin = interaction.options.getInteger('xp_min') ?? 15;
-                const xpMax = interaction.options.getInteger('xp_max') ?? 25;
-                const message =
-                    interaction.options.getString('message') ??
-                    '{user} has leveled up to level {level}!';
-                const xpCooldown = interaction.options.getInteger('xp_cooldown') ?? 60;
+      if (xpMin > xpMax) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Invalid XP Range', `Min XP (${xpMin}) cannot exceed Max XP (${xpMax}).`)]
+        });
+      }
 
-                if (xpMin > xpMax) {
-                    return await InteractionHelper.safeEditReply(interaction, {
-                        embeds: [
-                            errorEmbed(
-                                'Invalid XP Range',
-                                `Minimum XP (**${xpMin}**) cannot be greater than maximum XP (**${xpMax}**).`,
-                            ),
-                        ],
-                    });
-                }
+      if (!botHasPermission(channel, ['SendMessages', 'EmbedLinks'])) {
+        throw new TitanBotError(
+          'Bot missing permissions in channel',
+          ErrorTypes.PERMISSION,
+          `Missing SendMessages/EmbedLinks permission in ${channel}.`
+        );
+      }
 
-                if (!botHasPermission(channel, ['SendMessages', 'EmbedLinks'])) {
-                    throw new TitanBotError(
-                        'Bot missing permissions in the specified channel',
-                        ErrorTypes.PERMISSION,
-                        `I need **SendMessages** and **EmbedLinks** permissions in ${channel} to send level-up notifications.`,
-                    );
-                }
+      const existingConfig = await getLevelingConfig(client, interaction.guildId);
+      const newConfig = {
+        ...existingConfig,
+        configured: true,
+        enabled: true,
+        levelUpChannel: channel.id,
+        xpRange: { min: xpMin, max: xpMax },
+        xpCooldown,
+        levelUpMessage: message,
+        announceLevelUp: true
+      };
 
-                const existingConfig = await getLevelingConfig(client, interaction.guildId);
+      await saveLevelingConfig(client, interaction.guildId, newConfig);
 
-                if (existingConfig.configured) {
-                    return await InteractionHelper.safeEditReply(interaction, {
-                        embeds: [
-                            errorEmbed(
-                                'Leveling System Already Active',
-                                `The leveling system is already set up on this server (level-up notifications go to <#${existingConfig.levelUpChannel}>).\n\nUse \`/level dashboard\` to adjust any settings.`,
-                            ),
-                        ],
-                    });
-                }
-
-                const newConfig = {
-                    ...existingConfig,
-                    configured: true,
-                    enabled: true,
-                    levelUpChannel: channel.id,
-                    xpRange: { min: xpMin, max: xpMax },
-                    xpCooldown: xpCooldown,
-                    levelUpMessage: message,
-                    announceLevelUp: true,
-                };
-
-                await saveLevelingConfig(client, interaction.guildId, newConfig);
-
-                logger.info(`Leveling system set up in guild ${interaction.guildId}`, {
-                    channelId: channel.id,
-                    xpMin,
-                    xpMax,
-                    xpCooldown,
-                    userId: interaction.user.id,
-                });
-
-                return await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [
-                        createEmbed({
-                            title: '✅ Leveling System Set Up',
-                            description:
-                                `The leveling system is now **enabled** and ready to go.\n\n` +
-                                `**Level-up Channel:** ${channel}\n` +
-                                `**XP per Message:** ${xpMin} – ${xpMax}\n` +
-                                `**XP Cooldown:** ${xpCooldown}s\n` +
-                                `**Level-up Message:** \`${message}\`\n\n` +
-                                `Use \`/level dashboard\` to adjust any of these settings at any time.`,
-                            color: 'success',
-                        }),
-                    ],
-                });
-            }
-        } catch (error) {
-            logger.error('Level command error:', error);
-            await handleInteractionError(interaction, error, {
-                type: 'command',
-                commandName: 'level',
-            });
-        }
-    },
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          cozyEmbed({
+            symbol: '◇',
+            title: 'Leveling Configured',
+            lines: [
+              `**Channel** ${channel}`,
+              `**XP Range** ${xpMin} – ${xpMax} (${xpCooldown}s cooldown)`,
+              `**Message** \`${message}\``
+            ],
+            footer: 'Prometheus Leveling · #0e0d0d',
+            color: '#0e0d0d'
+          })
+        ]
+      });
+    } catch (error) {
+      logger.error('Level setup error:', error);
+      await handleInteractionError(interaction, error, { type: 'command', commandName: 'level' });
+    }
+  }
 };

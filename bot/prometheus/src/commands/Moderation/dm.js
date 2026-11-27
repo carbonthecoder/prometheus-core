@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, ChannelType, MessageFlags } from 'discord.js';
-import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
+import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed, cozyEmbed } from '../../utils/embeds.js';
 import { logEvent } from '../../utils/moderation.js';
 import { logger } from '../../utils/logger.js';
 import { sanitizeMarkdown } from '../../utils/sanitization.js';
@@ -76,15 +76,14 @@ export default {
             
             const sanitized = sanitizeMarkdown(message);
 
-            const dmChannel = await targetUser.createDM();
-            
-            await dmChannel.send({
+            await targetUser.send({
                 embeds: [
-                    successEmbed(
-                        anonymous ? "Message from the Staff Team" : `Message from ${interaction.user.tag}`,
-                        sanitized
-                    ).setFooter({
-                        text: `You cannot reply to this message. | Logger ID: ${interaction.id}`
+                    cozyEmbed({
+                        symbol: '◇',
+                        title: anonymous ? 'Staff Message' : `Message from ${interaction.user.tag}`,
+                        lines: [sanitized],
+                        footer: `Server: ${interaction.guild.name} · #0e0d0d`,
+                        color: '#0e0d0d'
                     })
                 ]
             });

@@ -1,52 +1,64 @@
-import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { handleInteractionError } from '../../utils/errorHandler.js';
-import { getColor } from '../../config/bot.js';
-
+import { SlashCommandBuilder } from 'discord.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
-    data: new SlashCommandBuilder()
-        .setName('google')
-        .setDescription('Search Google')
-        .addStringOption(option => 
-            option.setName('query')
-                .setDescription('What would you like to search for?')
-                .setRequired(true)),
-    async execute(interaction) {
-        try {
-            const query = interaction.options.getString('query');
-            const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
-            
-            const embed = createEmbed({
-                title: 'Google Search',
-                description: `[Search for "${query}"](${searchUrl})`,
-                color: 'info'
-            })
-            .setFooter({ text: 'Google Search Results' });
+  data: new SlashCommandBuilder()
+    .setName('google')
+    .setDescription('Search the web with instant summary and direct link')
+    .addStringOption((opt) =>
+      opt.setName('query').setDescription('Search query').setRequired(true)
+    ),
 
-            await InteractionHelper.safeReply(interaction, { embeds: [embed] });
-            
-            logger.info('Google search link generated', {
-                userId: interaction.user.id,
-                query: query,
-                guildId: interaction.guildId,
-                commandName: 'google'
-            });
-        } catch (error) {
-            logger.error('Error in google command', {
-                error: error.message,
-                stack: error.stack,
-                userId: interaction.user.id,
-                guildId: interaction.guildId,
-                commandName: 'google'
-            });
-            await handleInteractionError(interaction, error, {
-                commandName: 'google',
-                source: 'google_search'
-            });
+  async execute(interaction) {
+    await InteractionHelper.safeDefer(interaction);
+
+    try {
+      const query = interaction.options.getString('query', true).trim();
+      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      let snippet = null;
+      let sourceUrl = searchUrl;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      try {
+        const res = await fetch(
+          `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data.AbstractText) {
+            snippet = data.AbstractText.slice(0, 450);
+            if (data.AbstractURL) sourceUrl = data.AbstractURL;
+          } else if (data.RelatedTopics?.[0]?.Text) {
+            snippet = data.RelatedTopics[0].Text.slice(0, 450);
+            if (data.RelatedTopics[0].FirstURL) sourceUrl = data.RelatedTopics[0].FirstURL;
+          }
         }
-    },
+      } catch {} finally {
+        clearTimeout(timer);
+      }
+
+      const lines = snippet
+        ? [snippet, `**Links** [Open Source](${sourceUrl}) · [Search Google](${searchUrl})`]
+        : [`**Direct Search** [View Google Results for "${query}"](${searchUrl})`];
+
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          cozyEmbed({
+            symbol: '◇',
+            title: `Search: ${query.slice(0, 80)}`,
+            lines,
+            footer: 'Prometheus Search · #0e0d0d',
+            color: '#0e0d0d'
+          })
+        ]
+      });
+    } catch (err) {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Search Error', err.message)]
+      });
+    }
+  }
 };
-
-

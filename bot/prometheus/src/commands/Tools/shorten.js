@@ -1,138 +1,92 @@
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { handleInteractionError } from '../../utils/errorHandler.js';
-import { getColor } from '../../config/bot.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
+async function fetchTextTimeout(url, ms = 3500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'PrometheusBot/2.0' }
+    });
+    const text = await res.text();
+    return { ok: res.ok, text: text.trim() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default {
-    data: new SlashCommandBuilder()
-        .setName("shorten")
-        .setDescription("Shorten a URL using is.gd")
-        .addStringOption(option =>
-            option
-                .setName("url")
-                .setDescription("The URL to shorten")
-                .setRequired(true)
-        )
-        .addStringOption(option =>
-            option
-                .setName("custom")
-                .setDescription("Custom URL ending (optional)")
-                .setRequired(false)
-        )
-        .setDMPermission(false),
-    category: "Tools",
+  data: new SlashCommandBuilder()
+    .setName('shorten')
+    .setDescription('Shorten any URL cleanly')
+    .addStringOption((opt) => opt.setName('url').setDescription('Full https:// URL').setRequired(true))
+    .addStringOption((opt) => opt.setName('custom').setDescription('Optional custom alias (is.gd)').setRequired(false)),
 
-    async execute(interaction) {
-        const deferSuccess = await InteractionHelper.safeDefer(interaction, {
-            flags: MessageFlags.Ephemeral
+  async execute(interaction) {
+    await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+
+    try {
+      const url = interaction.options.getString('url', true).trim();
+      const custom = interaction.options.getString('custom')?.trim();
+
+      try {
+        const parsed = new URL(url);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid protocol');
+      } catch {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Invalid URL', 'Provide a full URL starting with http:// or https://')]
         });
-        if (!deferSuccess) {
-            logger.warn(`Shorten interaction defer failed`, {
-                userId: interaction.user.id,
-                guildId: interaction.guildId,
-                commandName: 'shorten'
-            });
-            return;
-        }
+      }
 
+      if (custom && !/^[a-zA-Z0-9_-]+$/.test(custom)) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Invalid Alias', 'Custom alias may only contain letters, numbers, underscores, and hyphens.')]
+        });
+      }
+
+      let shortUrl = null;
+
+      // Primary: is.gd
+      try {
+        const apiUrl = `https://is.gd/create.php?format=simple&url=${encodeURIComponent(url)}${custom ? `&shorturl=${encodeURIComponent(custom)}` : ''}`;
+        const r = await fetchTextTimeout(apiUrl, 3000);
+        if (r.ok && r.text.startsWith('http')) shortUrl = r.text;
+      } catch {}
+
+      // Fallback: tinyurl (works cleanly when is.gd blocks datacenter IPs)
+      if (!shortUrl && !custom) {
         try {
-            const url = interaction.options.getString("url");
-            const custom = interaction.options.getString("custom");
+          const r = await fetchTextTimeout(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(url)}`, 3000);
+          if (r.ok && r.text.startsWith('http')) shortUrl = r.text;
+        } catch {}
+      }
 
-            try {
-                new URL(url);
-            } catch (e) {
-                const embed = errorEmbed("Invalid URL", "Invalid URL format. Include http:// or https://");
-                embed.setColor(getColor('error'));
-                return InteractionHelper.safeEditReply(interaction, {
-                    embeds: [embed],
-                });
-            }
+      if (!shortUrl) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Shortener Unavailable', 'Could not shorten that URL right now.')]
+        });
+      }
 
-            if (custom && !/^[a-zA-Z0-9_-]+$/.test(custom)) {
-                const embed = errorEmbed("Invalid Custom URL", "Custom URL can only contain letters, numbers, underscores, and hyphens.");
-                embed.setColor(getColor('error'));
-                return InteractionHelper.safeEditReply(interaction, {
-                    embeds: [embed],
-                });
-            }
-
-            let apiUrl = `https://is.gd/create.php?format=simple&url=${encodeURIComponent(url)}`;
-            if (custom) {
-                apiUrl += `&shorturl=${encodeURIComponent(custom)}`;
-            }
-
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 10000);
-
-            let response;
-            try {
-                response = await fetch(apiUrl, {
-                    signal: controller.signal,
-                    headers: {
-                        'User-Agent': 'TitanBot URL Shortener/1.0'
-                    }
-                });
-            } catch (networkError) {
-                const message = networkError?.name === 'AbortError'
-                    ? 'The URL shortener timed out. Please try again in a moment.'
-                    : 'Unable to reach the URL shortener service right now. Please try again later.';
-                const embed = errorEmbed('Network Error', message);
-                embed.setColor(getColor('error'));
-                return InteractionHelper.safeEditReply(interaction, {
-                    embeds: [embed],
-                });
-            } finally {
-                clearTimeout(timeout);
-            }
-
-            if (!response.ok) {
-                const embed = errorEmbed('URL Shortening Failed', `Shortener service returned HTTP ${response.status}. Please try again later.`);
-                embed.setColor(getColor('error'));
-                return InteractionHelper.safeEditReply(interaction, {
-                    embeds: [embed],
-                });
-            }
-
-            const shortUrl = await response.text();
-
-            try {
-                new URL(shortUrl);
-            } catch (e) {
-                if (shortUrl.includes("already exists")) {
-                    const embed = errorEmbed("URL Already Taken", "That custom URL is already taken. Try a different one.");
-                    embed.setColor(getColor('error'));
-                    return InteractionHelper.safeEditReply(interaction, {
-                        embeds: [embed],
-                    });
-                } else if (shortUrl.includes("invalid")) {
-                    const embed = errorEmbed("Invalid URL", "Invalid URL. Include http:// or https://");
-                    embed.setColor(getColor('error'));
-                    return InteractionHelper.safeEditReply(interaction, {
-                        embeds: [embed],
-                    });
-                }
-                const embed = errorEmbed("URL Shortening Failed", `URL shortening failed: ${shortUrl}`);
-                embed.setColor(getColor('error'));
-                return InteractionHelper.safeEditReply(interaction, {
-                    embeds: [embed],
-                });
-            }
-
-            const embed = successEmbed("URL Shortened", `Here's your shortened URL: ${shortUrl}`);
-            embed.setColor(getColor('success'));
-            await InteractionHelper.safeEditReply(interaction, {
-                embeds: [embed],
-            });
-        } catch (error) {
-            await handleInteractionError(interaction, error, {
-                type: 'command',
-                commandName: 'shorten'
-            });
-        }
-    },
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          cozyEmbed({
+            symbol: '◇',
+            title: 'Link Shortened',
+            lines: [
+              `**Short URL** ${shortUrl}`,
+              `**Original** \`${url.slice(0, 75)}${url.length > 75 ? '...' : ''}\``
+            ],
+            footer: 'Prometheus Tools · #0e0d0d',
+            color: '#0e0d0d'
+          })
+        ]
+      });
+    } catch (err) {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Shortener Error', err.message)]
+      });
+    }
+  }
 };
-
-

@@ -4,13 +4,13 @@
 
 
 import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags } from 'discord.js';
-import { logger } from '../../utils/logger.js';
-import { handleInteractionError, TitanBotError, ErrorTypes } from '../../utils/errorHandler.js';
-import { checkUserPermissions } from '../../utils/permissionGuard.js';
-import { removeLevels, getUserLevelData, getLevelingConfig } from '../../services/leveling.js';
-import { createEmbed } from '../../utils/embeds.js';
+import { logger } from '../../../utils/logger.js';
+import { handleInteractionError, TitanBotError, ErrorTypes } from '../../../utils/errorHandler.js';
+import { checkUserPermissions } from '../../../utils/permissionGuard.js';
+import { removeLevels, getUserLevelData, getLevelingConfig } from '../../../services/leveling.js';
+import { createEmbed } from '../../../utils/embeds.js';
 
-import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { InteractionHelper } from '../../../utils/interactionHelper.js';
 export default {
   data: new SlashCommandBuilder()
     .setName('levelremove')

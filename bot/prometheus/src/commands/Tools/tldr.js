@@ -1,47 +1,49 @@
 import { SlashCommandBuilder } from 'discord.js';
 import { summarizeChannel } from '../../services/aiService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { createEmbed } from '../../utils/embeds.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('tldr')
-        .setDescription('Summons the AI to summarize the last 100 messages in this channel.'),
-        
-    async execute(interaction) {
-        await interaction.deferReply();
+  data: new SlashCommandBuilder()
+    .setName('tldr')
+    .setDescription('Summarize recent messages in the current channel'),
 
-        try {
-            const messages = await interaction.channel.messages.fetch({ limit: 100 });
-            
-            // Filter out bot messages and system messages to focus on actual drama
-            const userMessages = messages
-                .filter(m => !m.author.bot && !m.system && m.content.length > 0)
-                .map(m => ({ author: m.author.username, content: m.content }))
-                .reverse(); // Chronological order
+  async execute(interaction) {
+    await InteractionHelper.safeDefer(interaction);
 
-            if (userMessages.length < 5) {
-                return InteractionHelper.safeEditReply(interaction, {
-                    content: "Bro, this chat is dead. There's nothing to summarize. Go outside.",
-                    ephemeral: true
-                });
-            }
+    try {
+      const fetched = await interaction.channel.messages.fetch({ limit: 100 });
+      const msgList = typeof fetched?.values === 'function' ? [...fetched.values()] : [];
 
-            const summary = await summarizeChannel(userMessages);
+      const userMessages = msgList
+        .filter((m) => !m.author?.bot && !m.system && m.content?.trim().length > 0)
+        .map((m) => ({ author: m.author.username, content: m.content.trim() }))
+        .reverse();
 
-            const embed = createEmbed({
-                title: "📜 Channel TL;DR (Neural Summary)",
-                description: summary,
-                color: "primary"
-            }).setFooter({ text: "Powered by Gemini AI", iconURL: "https://cdn-icons-png.flaticon.com/512/2083/2083213.png" });
+      if (userMessages.length === 0) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Nothing to Summarize', 'No recent user messages found in this channel.')]
+        });
+      }
 
-            await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
-        } catch (error) {
-            console.error(error);
-            await InteractionHelper.safeEditReply(interaction, {
-                content: "Failed to generate summary. The AI is probably tired.",
-                ephemeral: true
-            });
-        }
+      const summary = await summarizeChannel(userMessages);
+
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          cozyEmbed({
+            symbol: '◇',
+            title: 'Channel TL;DR',
+            subtitle: `#${interaction.channel?.name || 'channel'}`,
+            lines: summary.split('\n'),
+            footer: 'Prometheus Summary · #0e0d0d',
+            color: '#0e0d0d'
+          })
+        ]
+      });
+    } catch (err) {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Summary Failed', err.message)]
+      });
     }
+  }
 };

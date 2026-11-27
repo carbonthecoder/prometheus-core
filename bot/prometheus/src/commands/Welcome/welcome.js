@@ -1,150 +1,170 @@
-import { getColor } from '../../config/bot.js';
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, EmbedBuilder, MessageFlags } from 'discord.js';
-import { errorEmbed } from '../../utils/embeds.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 import { getWelcomeConfig, updateWelcomeConfig } from '../../utils/database.js';
 import { formatWelcomeMessage } from '../../utils/welcome.js';
 import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('welcome')
-        .setDescription('Configure the welcome system')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('setup')
-                .setDescription('Set up the welcome message')
-                .addChannelOption(option =>
-                    option.setName('channel')
-                        .setDescription('The channel to send welcome messages to')
-                        .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(true))
-                .addStringOption(option =>
-                    option.setName('message')
-                        .setDescription('Welcome message. Variables: {user}, {username}, {server}, {memberCount}')
-                        .setRequired(true))
-                .addStringOption(option =>
-                    option.setName('image')
-                        .setDescription('URL of the image to include in the welcome message')
-                        .setRequired(false))
-                .addBooleanOption(option =>
-                    option.setName('ping')
-                        .setDescription('Whether to ping the user in the welcome message')
-                        .setRequired(false))),
+  data: new SlashCommandBuilder()
+    .setName('welcome')
+    .setDescription('Configure member join and goodbye messages')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand((sub) =>
+      sub
+        .setName('setup')
+        .setDescription('Configure welcome messages on member join')
+        .addChannelOption((opt) =>
+          opt.setName('channel').setDescription('Target channel').addChannelTypes(ChannelType.GuildText).setRequired(true)
+        )
+        .addStringOption((opt) =>
+          opt.setName('message').setDescription('Variables: {user}, {username}, {server}, {memberCount}').setRequired(true)
+        )
+        .addStringOption((opt) =>
+          opt.setName('image').setDescription('Optional banner/image URL').setRequired(false)
+        )
+        .addBooleanOption((opt) =>
+          opt.setName('ping').setDescription('Ping joining member').setRequired(false)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('goodbye')
+        .setDescription('Configure goodbye messages when a member leaves')
+        .addChannelOption((opt) =>
+          opt.setName('channel').setDescription('Target channel').addChannelTypes(ChannelType.GuildText).setRequired(true)
+        )
+        .addStringOption((opt) =>
+          opt.setName('message').setDescription('Variables: {user}, {username}, {server}, {memberCount}').setRequired(true)
+        )
+        .addStringOption((opt) =>
+          opt.setName('image').setDescription('Optional image URL').setRequired(false)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('disable')
+        .setDescription('Disable welcome and/or goodbye messages')
+        .addStringOption((opt) =>
+          opt
+            .setName('target')
+            .setDescription('Which system to disable')
+            .setRequired(true)
+            .addChoices(
+              { name: 'Welcome', value: 'welcome' },
+              { name: 'Goodbye', value: 'goodbye' },
+              { name: 'Both', value: 'both' }
+            )
+        )
+    ),
 
-    async execute(interaction) {
+  async execute(interaction, config, client) {
+    const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+    if (!deferSuccess) return;
+
+    if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Missing Permissions', 'Manage Server is required to configure `/welcome`.')]
+      });
+    }
+
+    const sub = interaction.options.getSubcommand();
+    const guild = interaction.guild;
+    const resolvedClient = client || interaction.client;
+
+    try {
+      if (sub === 'disable') {
+        const target = interaction.options.getString('target', true);
+        const patch = {};
+        if (target === 'welcome' || target === 'both') patch.enabled = false;
+        if (target === 'goodbye' || target === 'both') patch.goodbyeEnabled = false;
+        await updateWelcomeConfig(resolvedClient, guild.id, patch);
+
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            cozyEmbed({
+              symbol: '◇',
+              title: 'Greet Disabled',
+              lines: [`**Updated** ${target.toUpperCase()} disabled.`],
+              footer: 'Prometheus Welcome · #0e0d0d',
+              color: '#0e0d0d'
+            })
+          ]
+        });
+      }
+
+      const channel = interaction.options.getChannel('channel', true);
+      const message = interaction.options.getString('message', true).trim();
+      const image = interaction.options.getString('image')?.trim();
+      const ping = interaction.options.getBoolean('ping') ?? false;
+
+      if (!message) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Invalid Input', 'Message template cannot be empty.')]
+        });
+      }
+
+      if (image) {
         try {
-            const deferSuccess = await InteractionHelper.safeDefer(interaction);
-            if (!deferSuccess) {
-                logger.warn(`Welcome interaction defer failed`, {
-                    userId: interaction.user.id,
-                    guildId: interaction.guildId,
-                    commandName: 'welcome'
-                });
-                return;
-            }
-        } catch (deferError) {
-            logger.error(`Welcome defer error`, { error: deferError.message });
-            return;
+          new URL(image);
+        } catch {
+          return InteractionHelper.safeEditReply(interaction, {
+            embeds: [errorEmbed('Invalid URL', 'Image URL must start with http:// or https://')]
+          });
         }
+      }
 
-        const { options, guild, client } = interaction;
+      if (sub === 'goodbye') {
+        await updateWelcomeConfig(resolvedClient, guild.id, {
+          goodbyeEnabled: true,
+          goodbyeChannelId: channel.id,
+          goodbyeMessage: message,
+          goodbyeImage: image || undefined
+        });
 
-        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-            return await InteractionHelper.safeEditReply(interaction, {
-                embeds: [errorEmbed('Missing Permissions', 'You need the **Manage Server** permission to use `/welcome`.')],
-                flags: MessageFlags.Ephemeral
-            });
-        }
+        const preview = formatWelcomeMessage(message, { user: interaction.user, guild });
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            cozyEmbed({
+              symbol: '◇',
+              title: 'Goodbye Configured',
+              lines: [`**Channel** ${channel}`, `**Preview** ${preview}`],
+              footer: 'Prometheus Welcome · #0e0d0d',
+              color: '#0e0d0d'
+            })
+          ]
+        });
+      }
 
-        const subcommand = options.getSubcommand();
+      await updateWelcomeConfig(resolvedClient, guild.id, {
+        enabled: true,
+        channelId: channel.id,
+        welcomeMessage: message,
+        welcomeImage: image || undefined,
+        welcomePing: ping
+      });
 
-        if (subcommand === 'setup') {
-            const channel = options.getChannel('channel');
-            const message = options.getString('message');
-            const image = options.getString('image');
-            const ping = options.getBoolean('ping') ?? false;
-
-            const existingConfig = await getWelcomeConfig(client, guild.id);
-            if (existingConfig?.channelId) {
-                logger.info(`[Welcome] Setup blocked because config already exists in channel ${existingConfig.channelId} for guild ${guild.id}`);
-                return await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [errorEmbed(
-                        'Welcome Setup Already Exists',
-                        `Welcome is already configured for <#${existingConfig.channelId}>. Use **/welcome config** to customize channel, message, ping, or image.`
-                    )],
-                    flags: MessageFlags.Ephemeral
-                });
-            }
-            
-            if (!message || message.trim().length === 0) {
-                logger.warn(`[Welcome] Empty message provided by ${interaction.user.tag} in ${guild.name}`);
-                return await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [errorEmbed('Invalid Input', 'Welcome message cannot be empty')],
-                    flags: MessageFlags.Ephemeral
-                });
-            }
-
-            
-            if (image) {
-                try {
-                    new URL(image);
-                } catch (e) {
-                    logger.warn(`[Welcome] Invalid image URL provided by ${interaction.user.tag}: ${image}`);
-                    return await InteractionHelper.safeEditReply(interaction, {
-                        embeds: [errorEmbed('Invalid Image URL', 'Please provide a valid image URL (must start with http:// or https://')],
-                        flags: MessageFlags.Ephemeral
-                    });
-                }
-            }
-
-            try {
-                await updateWelcomeConfig(client, guild.id, {
-                    enabled: true,
-                    channelId: channel.id,
-                    welcomeMessage: message,
-                    welcomeImage: image || undefined,
-                    welcomePing: ping
-                });
-
-                logger.info(`[Welcome] Setup configured by ${interaction.user.tag} for guild ${guild.name} (${guild.id})`);
-
-                const previewMessage = formatWelcomeMessage(message, {
-                    user: interaction.user,
-                    guild
-                });
-
-                const embed = new EmbedBuilder()
-                    .setColor(getColor('success'))
-                    .setTitle('✅ Welcome System Configured')
-                    .setDescription(`Welcome messages will now be sent to ${channel}`)
-                    .addFields(
-                        { name: 'Message Preview', value: previewMessage },
-                        { name: 'Ping User', value: ping ? '✅ Yes' : '❌ No' },
-                        { name: 'Status', value: '✅ Enabled' }
-                    )
-                    .setFooter({ text: 'Tip: Use /welcome config to customize welcome settings' });
-
-                if (image) {
-                    embed.setImage(image);
-                }
-
-                await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
-            } catch (error) {
-                logger.error(`[Welcome] Failed to setup welcome system for guild ${guild.id}:`, error);
-                await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [errorEmbed(
-                        'Setup Failed',
-                        'An error occurred while configuring the welcome system. Please try again.',
-                        { showDetails: true }
-                    )],
-                    flags: MessageFlags.Ephemeral
-                });
-            }
-        }
-    },
+      const preview = formatWelcomeMessage(message, { user: interaction.user, guild });
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          cozyEmbed({
+            symbol: '◇',
+            title: 'Welcome Configured',
+            lines: [
+              `**Channel** ${channel}`,
+              `**Ping** ${ping ? 'Yes' : 'No'}`,
+              `**Preview** ${preview}`
+            ],
+            footer: 'Prometheus Welcome · #0e0d0d',
+            color: '#0e0d0d'
+          })
+        ]
+      });
+    } catch (err) {
+      logger.error('Welcome command error:', err);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Setup Failed', err.message)]
+      });
+    }
+  }
 };
-
-
-

@@ -161,48 +161,73 @@ export function cozyEmbed({
 
 export function errorEmbed(message, error = null, options = {}) {
   const { showDetails = process.env.NODE_ENV !== 'production' } = options;
-  const lines = [`${message}`];
+  let title = 'Notice';
+  let body = message;
 
+  // Support legacy 2-string errorEmbed('Short Title', 'Longer description')
+  if (typeof error === 'string' && message && message.length < 48 && !message.includes('\n')) {
+    title = message;
+    body = error;
+    error = null;
+  }
+
+  const lines = body ? [`${body}`] : [];
   if (error && showDetails) {
     const detailText = typeof error === 'string' ? error : (error.message || String(error));
-    lines.push(formatCodeBlock(detailText));
+    if (detailText && detailText !== body) {
+      lines.push(formatCodeBlock(detailText));
+    }
   }
 
   return cozyEmbed({
     symbol: '◇',
-    title: 'Notice',
+    title,
     lines,
-    footer: 'System Alert · Accent #0e0d0d',
+    footer: 'Prometheus · #0e0d0d',
     color: '#0e0d0d'
   });
 }
 
+function normalizePair(arg1, arg2, fallbackTitle) {
+  if (!arg2) return { message: arg1, title: fallbackTitle };
+  // Detect legacy callers passing (shortTitle, multilineOrLongBody)
+  const a1Short = typeof arg1 === 'string' && arg1.length <= 52 && !arg1.includes('\n');
+  const a2Body = typeof arg2 === 'string' && (arg2.includes('\n') || arg2.length > arg1.length);
+  if (a1Short && a2Body) {
+    return { title: arg1, message: arg2 };
+  }
+  return { message: arg1, title: arg2 };
+}
+
 export function successEmbed(message, title = 'Success') {
+  const norm = normalizePair(message, title, 'Success');
   return cozyEmbed({
     symbol: '◇',
-    title,
-    lines: [message],
-    footer: 'Prometheus Core · Accent #0e0d0d',
+    title: norm.title,
+    lines: norm.message ? norm.message.split('\n') : [],
+    footer: 'Prometheus · #0e0d0d',
     color: '#0e0d0d'
   });
 }
 
 export function infoEmbed(message, title = 'Information') {
+  const norm = normalizePair(message, title, 'Information');
   return cozyEmbed({
     symbol: '◇',
-    title,
-    lines: [message],
-    footer: 'Prometheus Core · Accent #0e0d0d',
+    title: norm.title,
+    lines: norm.message ? norm.message.split('\n') : [],
+    footer: 'Prometheus · #0e0d0d',
     color: '#0e0d0d'
   });
 }
 
 export function warningEmbed(message, title = 'Warning') {
+  const norm = normalizePair(message, title, 'Warning');
   return cozyEmbed({
     symbol: '◇',
-    title,
-    lines: [message],
-    footer: 'Security Warning · Accent #0e0d0d',
+    title: norm.title,
+    lines: norm.message ? norm.message.split('\n') : [],
+    footer: 'Prometheus · #0e0d0d',
     color: '#0e0d0d'
   });
 }

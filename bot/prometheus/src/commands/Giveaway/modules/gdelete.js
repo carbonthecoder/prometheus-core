@@ -1,11 +1,11 @@
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
-import { errorEmbed, successEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { TitanBotError, ErrorTypes, handleInteractionError } from '../../utils/errorHandler.js';
-import { getGuildGiveaways, deleteGiveaway } from '../../utils/giveaways.js';
-import { logEvent, EVENT_TYPES } from '../../services/loggingService.js';
+import { errorEmbed, successEmbed } from '../../../utils/embeds.js';
+import { logger } from '../../../utils/logger.js';
+import { TitanBotError, ErrorTypes, handleInteractionError } from '../../../utils/errorHandler.js';
+import { getGuildGiveaways, deleteGiveaway } from '../../../utils/giveaways.js';
+import { logEvent, EVENT_TYPES } from '../../../services/loggingService.js';
 
-import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { InteractionHelper } from '../../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("gdelete")

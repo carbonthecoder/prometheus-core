@@ -1,17 +1,17 @@
 import { SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, ChannelType, MessageFlags } from 'discord.js';
-import { errorEmbed, successEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { TitanBotError, ErrorTypes, handleInteractionError } from '../../utils/errorHandler.js';
-import { saveGiveaway } from '../../utils/giveaways.js';
+import { errorEmbed, successEmbed } from '../../../utils/embeds.js';
+import { logger } from '../../../utils/logger.js';
+import { TitanBotError, ErrorTypes, handleInteractionError } from '../../../utils/errorHandler.js';
+import { saveGiveaway } from '../../../utils/giveaways.js';
 import { 
     parseDuration, 
     validatePrize, 
     validateWinnerCount,
     createGiveawayEmbed, 
     createGiveawayButtons 
-} from '../../services/giveawayService.js';
-import { logEvent, EVENT_TYPES } from '../../services/loggingService.js';
-import { InteractionHelper } from '../../utils/interactionHelper.js';
+} from '../../../services/giveawayService.js';
+import { logEvent, EVENT_TYPES } from '../../../services/loggingService.js';
+import { InteractionHelper } from '../../../utils/interactionHelper.js';
 
 export default {
     data: new SlashCommandBuilder()

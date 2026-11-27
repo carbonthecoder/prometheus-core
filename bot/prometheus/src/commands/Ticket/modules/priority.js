@@ -1,22 +1,31 @@
-import { getColor } from '../../config/bot.js';
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
-import { errorEmbed, successEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { handleInteractionError } from '../../utils/errorHandler.js';
-import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { getTicketPermissionContext } from '../../utils/ticketPermissions.js';
-import { closeTicket } from '../../services/ticket.js';
+import { getColor } from '../../../config/bot.js';
+import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
+import { errorEmbed, successEmbed } from '../../../utils/embeds.js';
+import { logger } from '../../../utils/logger.js';
+import { handleInteractionError } from '../../../utils/errorHandler.js';
+import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { getTicketPermissionContext } from '../../../utils/ticketPermissions.js';
+import { updateTicketPriority } from '../../../services/ticket.js';
+
 export default {
     data: new SlashCommandBuilder()
-        .setName("close")
-        .setDescription("Closes the current ticket.")
-        .setDMPermission(false)
+        .setName("priority")
+        .setDescription("Sets the priority level for the current support ticket.")
         .addStringOption((option) =>
             option
-                .setName("reason")
-                .setDescription("The reason for closing the ticket.")
-                .setRequired(false),
-        ),
+                .setName("level")
+                .setDescription("The priority level for the ticket.")
+                .setRequired(true)
+                .addChoices(
+                    { name: "🔴 Urgent", value: "urgent" },
+                    { name: "🟠 High", value: "high" },
+                    { name: "🟡 Medium", value: "medium" },
+                    { name: "🟢 Low", value: "low" },
+                    { name: "⚪ None", value: "none" },
+                ),
+            )
+        .setDMPermission(false),
+    category: "Ticket",
 
     async execute(interaction, guildConfig, client) {
         try {
@@ -38,28 +47,24 @@ export default {
                 });
             }
 
-            if (!permissionContext.canCloseTicket) {
+            if (!permissionContext.canManageTicket) {
                 return await InteractionHelper.safeEditReply(interaction, {
                     embeds: [
                         errorEmbed(
                             "Permission Denied",
-                            "You need the `Manage Channels` permission, the configured `Ticket Staff Role`, or be the ticket creator to close this ticket.",
+                            "You need the `Manage Channels` permission or the configured `Ticket Staff Role` to change ticket priority.",
                         ),
                     ],
                 });
             }
 
-            const channel = interaction.channel;
-            const reason =
-                interaction.options?.getString("reason") ||
-                "Closed via command without a specific reason.";
-
-            const result = await closeTicket(channel, interaction.user, reason);
+            const priorityLevel = interaction.options.getString("level");
+            const result = await updateTicketPriority(interaction.channel, priorityLevel, interaction.user);
             
             if (!result.success) {
-                logger.warn('Ticket close failed - not a valid ticket channel', {
+                logger.warn('Priority update failed - not a valid ticket channel', {
                     userId: interaction.user.id,
-                    channelId: channel.id,
+                    channelId: interaction.channel.id,
                     guildId: interaction.guildId,
                     error: result.error
                 });
@@ -76,38 +81,39 @@ export default {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     successEmbed(
-                        "Ticket Closed!",
-                        "This ticket has been closed successfully.",
+                        "Priority Updated",
+                        `Ticket priority set to **${priorityLevel.toUpperCase()}**.`,
                     ),
                 ],
             });
 
-            logger.info('Ticket closed successfully', {
+            logger.info('Ticket priority updated successfully', {
                 userId: interaction.user.id,
                 userTag: interaction.user.tag,
-                channelId: channel.id,
-                channelName: channel.name,
+                channelId: interaction.channel.id,
+                channelName: interaction.channel.name,
                 guildId: interaction.guildId,
-                reason: reason,
-                commandName: 'close'
+                priority: priorityLevel,
+                commandName: 'priority'
             });
 
         } catch (error) {
-            logger.error('Error executing close command', {
+            logger.error('Error executing priority command', {
                 error: error.message,
                 stack: error.stack,
                 userId: interaction.user.id,
                 channelId: interaction.channel?.id,
                 guildId: interaction.guildId,
-                commandName: 'close'
+                commandName: 'priority'
             });
             await handleInteractionError(interaction, error, {
-                commandName: 'close',
-                source: 'ticket_close_command'
+                commandName: 'priority',
+                source: 'ticket_priority_command'
             });
         }
     },
 };
+
 
 
 

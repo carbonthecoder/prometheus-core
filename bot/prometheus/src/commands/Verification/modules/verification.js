@@ -1,14 +1,14 @@
-import { botConfig, getColor } from '../../config/bot.js';
+import { botConfig, getColor } from '../../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
-import { createEmbed, errorEmbed, infoEmbed, successEmbed } from '../../utils/embeds.js';
-import { getGuildConfig, setGuildConfig } from '../../services/guildConfig.js';
-import { handleInteractionError, withErrorHandling, createError, ErrorTypes } from '../../utils/errorHandler.js';
-import { removeVerification, verifyUser } from '../../services/verificationService.js';
-import { ContextualMessages } from '../../utils/messageTemplates.js';
-import { logger } from '../../utils/logger.js';
-import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { getWelcomeConfig } from '../../utils/database.js';
-import verificationDashboard from './modules/verification_dashboard.js';
+import { createEmbed, errorEmbed, infoEmbed, successEmbed } from '../../../utils/embeds.js';
+import { getGuildConfig, setGuildConfig } from '../../../services/guildConfig.js';
+import { handleInteractionError, withErrorHandling, createError, ErrorTypes } from '../../../utils/errorHandler.js';
+import { removeVerification, verifyUser } from '../../../services/verificationService.js';
+import { ContextualMessages } from '../../../utils/messageTemplates.js';
+import { logger } from '../../../utils/logger.js';
+import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { getWelcomeConfig } from '../../../utils/database.js';
+import verificationDashboard from './verification_dashboard.js';
 
 export default {
     data: new SlashCommandBuilder()

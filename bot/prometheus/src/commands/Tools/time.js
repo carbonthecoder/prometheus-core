@@ -1,67 +1,89 @@
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { getColor } from '../../config/bot.js';
+import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
 export default {
-    data: new SlashCommandBuilder()
-        .setName('time')
-        .setDescription('Get the current time in different timezones')
-        .addStringOption(option =>
-            option.setName('timezone')
-                .setDescription('The timezone to display (e.g., UTC, America/New_York)')
-                .setRequired(false)),
+  data: new SlashCommandBuilder()
+    .setName('time')
+    .setDescription('Check timezone clocks or current Unix timestamps')
+    .addSubcommand((sub) =>
+      sub
+        .setName('world')
+        .setDescription('Check current date & time in a specific timezone')
+        .addStringOption((opt) =>
+          opt.setName('timezone').setDescription('e.g. UTC, America/New_York, Asia/Tokyo').setRequired(false)
+        )
+    )
+    .addSubcommand((sub) =>
+      sub.setName('unix').setDescription('Get current Unix epoch seconds, milliseconds, and Discord tags')
+    ),
 
-    async execute(interaction) {
-        await InteractionHelper.safeExecute(
-            interaction,
-            async () => {
-                const timezone = interaction.options.getString('timezone') || 'UTC';
+  async execute(interaction) {
+    await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
 
-                let timeString;
-                try {
-                    timeString = new Date().toLocaleString('en-US', {
-                        timeZone: timezone,
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                        timeZoneName: 'short'
-                    });
-                } catch (error) {
-                    logger.warn(`Invalid timezone requested: ${timezone}`);
-                    const embed = errorEmbed('Invalid Timezone', 'Invalid timezone. Please use a valid timezone identifier (e.g., UTC, America/New_York, Europe/London)');
-                    embed.setColor(getColor('error'));
-                    await InteractionHelper.safeEditReply(interaction, {
-                        embeds: [embed],
-                    });
-                    return;
-                }
+    try {
+      const sub = interaction.options.getSubcommand();
+      const now = new Date();
+      const unix = Math.floor(now.getTime() / 1000);
 
-                const now = new Date();
-                const unixTimestamp = Math.floor(now.getTime() / 1000);
+      if (sub === 'unix') {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            cozyEmbed({
+              symbol: '◇',
+              title: 'Unix Timestamp',
+              lines: [
+                `**Seconds** \`${unix}\``,
+                `**Milliseconds** \`${now.getTime()}\``,
+                `**Discord Tag** \`<t:${unix}:R>\` (<t:${unix}:R>)`,
+                `**ISO** \`${now.toISOString()}\``
+              ],
+              footer: 'Prometheus Tools · #0e0d0d',
+              color: '#0e0d0d'
+            })
+          ]
+        });
+      }
 
-                const embed = successEmbed(
-                    '🕒 Current Time',
-                    `**${timezone}:** ${timeString}\n` +
-                    `**Unix Timestamp:** \`${unixTimestamp}\`\n` +
-                    `**ISO String:** \`${now.toISOString()}\``
-                );
+      const timezone = interaction.options.getString('timezone') || 'UTC';
+      let formatted;
+      try {
+        formatted = now.toLocaleString('en-US', {
+          timeZone: timezone,
+          weekday: 'short',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          timeZoneName: 'short'
+        });
+      } catch {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [errorEmbed('Invalid Timezone', 'Use an IANA timezone like `UTC`, `America/New_York`, or `Europe/London`.')]
+        });
+      }
 
-                await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
-            },
-            'Failed to get current time. Please try again.',
-            {
-                autoDefer: true,
-                deferOptions: { flags: MessageFlags.Ephemeral }
-            }
-        );
-    },
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          cozyEmbed({
+            symbol: '◇',
+            title: `Clock: ${timezone}`,
+            lines: [
+              `**Time** ${formatted}`,
+              `**Unix** \`${unix}\``,
+              `**ISO** \`${now.toISOString()}\``
+            ],
+            footer: 'Prometheus Tools · #0e0d0d',
+            color: '#0e0d0d'
+          })
+        ]
+      });
+    } catch (err) {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [errorEmbed('Time Error', err.message)]
+      });
+    }
+  }
 };
-
-
-
-

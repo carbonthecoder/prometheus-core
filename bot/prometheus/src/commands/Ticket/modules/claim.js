@@ -1,31 +1,16 @@
-import { getColor } from '../../config/bot.js';
+import { getColor } from '../../../config/bot.js';
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
-import { errorEmbed, successEmbed } from '../../utils/embeds.js';
-import { logger } from '../../utils/logger.js';
-import { handleInteractionError } from '../../utils/errorHandler.js';
-import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { getTicketPermissionContext } from '../../utils/ticketPermissions.js';
-import { updateTicketPriority } from '../../services/ticket.js';
-
+import { errorEmbed, successEmbed } from '../../../utils/embeds.js';
+import { logger } from '../../../utils/logger.js';
+import { handleInteractionError } from '../../../utils/errorHandler.js';
+import { InteractionHelper } from '../../../utils/interactionHelper.js';
+import { getTicketPermissionContext } from '../../../utils/ticketPermissions.js';
+import { claimTicket } from '../../../services/ticket.js';
 export default {
     data: new SlashCommandBuilder()
-        .setName("priority")
-        .setDescription("Sets the priority level for the current support ticket.")
-        .addStringOption((option) =>
-            option
-                .setName("level")
-                .setDescription("The priority level for the ticket.")
-                .setRequired(true)
-                .addChoices(
-                    { name: "🔴 Urgent", value: "urgent" },
-                    { name: "🟠 High", value: "high" },
-                    { name: "🟡 Medium", value: "medium" },
-                    { name: "🟢 Low", value: "low" },
-                    { name: "⚪ None", value: "none" },
-                ),
-            )
+        .setName("claim")
+        .setDescription("Claims an open ticket, assigning it to you.")
         .setDMPermission(false),
-    category: "Ticket",
 
     async execute(interaction, guildConfig, client) {
         try {
@@ -52,19 +37,19 @@ export default {
                     embeds: [
                         errorEmbed(
                             "Permission Denied",
-                            "You need the `Manage Channels` permission or the configured `Ticket Staff Role` to change ticket priority.",
+                            "You need the `Manage Channels` permission or the configured `Ticket Staff Role` to claim tickets.",
                         ),
                     ],
                 });
             }
 
-            const priorityLevel = interaction.options.getString("level");
-            const result = await updateTicketPriority(interaction.channel, priorityLevel, interaction.user);
+            const channel = interaction.channel;
+            const result = await claimTicket(channel, interaction.user);
             
             if (!result.success) {
-                logger.warn('Priority update failed - not a valid ticket channel', {
+                logger.warn('Ticket claim failed - not a valid ticket channel', {
                     userId: interaction.user.id,
-                    channelId: interaction.channel.id,
+                    channelId: channel.id,
                     guildId: interaction.guildId,
                     error: result.error
                 });
@@ -81,39 +66,37 @@ export default {
             await InteractionHelper.safeEditReply(interaction, {
                 embeds: [
                     successEmbed(
-                        "Priority Updated",
-                        `Ticket priority set to **${priorityLevel.toUpperCase()}**.`,
+                        "Ticket Claimed!",
+                        "You have successfully claimed this ticket.",
                     ),
                 ],
             });
 
-            logger.info('Ticket priority updated successfully', {
+            logger.info('Ticket claimed successfully', {
                 userId: interaction.user.id,
                 userTag: interaction.user.tag,
-                channelId: interaction.channel.id,
-                channelName: interaction.channel.name,
+                channelId: channel.id,
+                channelName: channel.name,
                 guildId: interaction.guildId,
-                priority: priorityLevel,
-                commandName: 'priority'
+                commandName: 'claim'
             });
 
         } catch (error) {
-            logger.error('Error executing priority command', {
+            logger.error('Error executing claim command', {
                 error: error.message,
                 stack: error.stack,
                 userId: interaction.user.id,
                 channelId: interaction.channel?.id,
                 guildId: interaction.guildId,
-                commandName: 'priority'
+                commandName: 'claim'
             });
             await handleInteractionError(interaction, error, {
-                commandName: 'priority',
-                source: 'ticket_priority_command'
+                commandName: 'claim',
+                source: 'ticket_claim_command'
             });
         }
     },
 };
-
 
 
 
