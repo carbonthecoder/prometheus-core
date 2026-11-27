@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import postgresDb from '../utils/postgresDatabase.js';
+import { pgDb as postgresDb } from '../utils/postgresDatabase.js';
 import { pgConfig } from '../config/postgres.js';
 import { logger } from '../utils/logger.js';
 
