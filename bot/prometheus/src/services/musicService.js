@@ -42,7 +42,7 @@ function formatDuration(sec) {
 }
 
 /**
- * Resolves a search string, YouTube URL, or direct stream URL into playable track metadata + stream URL.
+ * Resolves a search string, YouTube/SoundCloud URL, or direct stream URL into playable track metadata + stream URL.
  */
 export async function resolveTrack(query, requestedBy) {
   const cleanQuery = query.trim();
@@ -60,13 +60,17 @@ export async function resolveTrack(query, requestedBy) {
     };
   }
 
-  // 2. yt-dlp lookup (most resilient against YouTube signature changes)
   const ytDlp = resolveYtDlpBinary();
-  const target = /^https?:\/\//i.test(cleanQuery) ? cleanQuery : `ytsearch1:${cleanQuery}`;
-  try {
+  const isUrl = /^https?:\/\//i.test(cleanQuery);
+  const cookiesArgs = process.env.YTDLP_COOKIES_PATH && fs.existsSync(process.env.YTDLP_COOKIES_PATH)
+    ? ['--cookies', process.env.YTDLP_COOKIES_PATH]
+    : [];
+
+  async function runYtDlpLookup(target) {
     const { stdout } = await execFileAsync(
       ytDlp,
       [
+        ...cookiesArgs,
         '--no-playlist',
         '--no-warnings',
         '-f',
@@ -77,7 +81,6 @@ export async function resolveTrack(query, requestedBy) {
       ],
       { timeout: 15000, maxBuffer: 1024 * 1024 }
     );
-
     const line = stdout.trim().split('\n')[0];
     if (line && line.includes('|||')) {
       const [title, durRaw, webpageUrl, thumbnail, streamUrl] = line.split('|||');
@@ -93,11 +96,46 @@ export async function resolveTrack(query, requestedBy) {
         };
       }
     }
-  } catch (err) {
-    logger.warn(`[MUSIC] yt-dlp lookup skipped/failed (${err.message}), trying play-dl...`);
+    return null;
   }
 
-  // 3. Fallback: play-dl search/info
+  // 2. Try direct URL (or YouTube search if cookies are configured)
+  if (isUrl || cookiesArgs.length > 0) {
+    const primaryTarget = isUrl ? cleanQuery : `ytsearch1:${cleanQuery}`;
+    try {
+      const hit = await runYtDlpLookup(primaryTarget);
+      if (hit) return hit;
+    } catch (err) {
+      logger.warn(`[MUSIC] Primary yt-dlp lookup failed (${err.message.split('\n')[0]}), falling back to SoundCloud...`);
+    }
+  }
+
+  // 3. If user pasted a YouTube URL that hit datacenter bot-check, resolve its title via YouTube oEmbed
+  let searchTerm = cleanQuery;
+  if (isUrl && /(youtube\.com|youtu\.be)/i.test(cleanQuery)) {
+    try {
+      const oembedRes = await fetch(
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(cleanQuery)}&format=json`
+      );
+      if (oembedRes.ok) {
+        const meta = await oembedRes.json();
+        if (meta?.title) searchTerm = meta.title;
+      }
+    } catch {}
+  }
+
+  // 4. SoundCloud cookie-free search via yt-dlp (reliable on VPS datacenter IPs)
+  if (!isUrl || searchTerm !== cleanQuery || /soundcloud\.com/i.test(cleanQuery)) {
+    try {
+      const scTarget = /soundcloud\.com/i.test(cleanQuery) ? cleanQuery : `scsearch1:${searchTerm}`;
+      const hit = await runYtDlpLookup(scTarget);
+      if (hit) return hit;
+    } catch (err) {
+      logger.warn(`[MUSIC] SoundCloud lookup failed (${err.message.split('\n')[0]}), trying play-dl...`);
+    }
+  }
+
+  // 5. Fallback: play-dl
   try {
     const validation = play.yt_validate(cleanQuery);
     let videoUrl = cleanQuery;
@@ -106,7 +144,7 @@ export async function resolveTrack(query, requestedBy) {
     if (validation === 'video') {
       info = await play.video_basic_info(cleanQuery);
     } else {
-      const searched = await play.search(cleanQuery, { limit: 1, source: { youtube: 'video' } });
+      const searched = await play.search(searchTerm, { limit: 1, source: { youtube: 'video' } });
       if (!searched || searched.length === 0) {
         throw new Error('No matching tracks found.');
       }
@@ -117,7 +155,7 @@ export async function resolveTrack(query, requestedBy) {
     const details = info?.video_details;
     const stream = await play.stream(videoUrl, { discordPlayerCompatibility: true });
     return {
-      title: details?.title || cleanQuery,
+      title: details?.title || searchTerm,
       url: videoUrl,
       webpageUrl: videoUrl,
       duration: details?.durationRaw || formatDuration(details?.durationInSec),
