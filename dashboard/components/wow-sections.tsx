@@ -55,7 +55,7 @@ const PREVIEW_TABS = [
       "Export: Full dark-mode HTML transcript attached on close",
       "Protection: Blacklist & max-open-tickets per user enforced",
     ],
-    accent: "#6544BA",
+    accent: "#B5FF84",
   },
 ] as const;
 
@@ -78,6 +78,9 @@ const DEFAULT_SHIELDS = [
   "21-MODE LIVE VC & CHAT TRACKING",
 ];
 
+const CARD_HOVER =
+  "transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5FF84] hover:bg-[#1C1C1F]";
+
 export function WowSections() {
   const [tab, setTab] = useState<(typeof PREVIEW_TABS)[number]["id"]>("antinuke");
   const activePreview = PREVIEW_TABS.find((t) => t.id === tab) || PREVIEW_TABS[0];
@@ -85,11 +88,11 @@ export function WowSections() {
   return (
     <div className="divide-y divide-[#282828]">
       {/* 1. SEE IT IN DISCORD INTERACTIVE PREVIEW */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
-            <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-3">
-              [ 02 // LIVE SAPPHIRE DARK-MODE UI ]
+            <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
+              SAPPHIRE DARK-MODE UI
             </p>
             <h2 className="font-pixel text-2xl sm:text-3xl text-[#ECECEC] uppercase">
               SEE IT IN DISCORD.
@@ -101,10 +104,10 @@ export function WowSections() {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`pixel-btn px-3 py-2 text-[10px] sm:text-xs uppercase border cursor-pointer ${
+                className={`px-3 py-2 text-[10px] sm:text-xs uppercase border cursor-pointer transition-all duration-200 ${
                   tab === t.id
                     ? "bg-[#B5FF84] text-black border-[#B5FF84] font-bold"
-                    : "bg-[#171717] text-[#ECECEC] border-[#282828] hover:border-[#B5FF84]"
+                    : "bg-[#171717] text-[#ECECEC] border-[#282828] hover:border-[#B5FF84] hover:-translate-y-0.5"
                 }`}
               >
                 {t.label}
@@ -113,21 +116,21 @@ export function WowSections() {
           </div>
         </div>
 
-        <div className="bg-[#121214] border-2 border-[#282828] p-5 sm:p-8">
+        <div className={`bg-[#121214] border-2 border-[#282828] p-5 sm:p-7 ${CARD_HOVER}`}>
           <div className="bg-[#2B2D31] border-l-4 p-5 sm:p-6" style={{ borderColor: activePreview.accent }}>
             <div className="flex items-center justify-between gap-4 mb-3">
               <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 bg-[#171717] text-[#B5FF84] border border-[#282828]">
-                PROMETHEUS APP &bull; {activePreview.badge}
+                PROMETHEUS &bull; {activePreview.badge}
               </span>
-              <span className="text-[10px] text-[#ECECEC]/40 uppercase">LIVE DISCORD PREVIEW</span>
+              <span className="text-[10px] text-[#ECECEC]/40 uppercase">DISCORD PREVIEW</span>
             </div>
-            <h3 className="font-pixel text-sm sm:text-base text-[#ECECEC] mb-4 uppercase">
+            <h3 className="font-pixel text-sm sm:text-base text-[#ECECEC] mb-3 uppercase">
               {activePreview.title}
             </h3>
-            <div className="space-y-2 text-xs sm:text-sm text-[#ECECEC]/85 font-mono">
+            <div className="space-y-1.5 text-xs sm:text-sm text-[#ECECEC]/85">
               {activePreview.lines.map((line) => (
                 <p key={line} className="leading-relaxed">
-                  &gt; {line}
+                  &bull; {line}
                 </p>
               ))}
             </div>
@@ -136,33 +139,32 @@ export function WowSections() {
       </section>
 
       {/* 2. 0.4s ANTI-NUKE + DEFAULT SHIELDS + X2-X4 CHAT REWARDS */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left: 0.4s Anti-Nuke Timeline & x2-x4 Chat Rewards */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-6">
-            <div className="bg-[#171717] border border-[#282828] p-6 sm:p-8">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84] mb-3">
+            <div className={`bg-[#171717] border border-[#282828] p-6 ${CARD_HOVER}`}>
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">
                 <Shield className="w-4 h-4" />
-                <span>[ 03 // 0.4S ANTI-NUKE KILL-SWITCH ]</span>
+                <span>0.4S ANTI-NUKE KILL-SWITCH</span>
               </div>
-              <h3 className="font-pixel text-lg sm:text-xl text-[#ECECEC] uppercase mb-5">
+              <h3 className="font-pixel text-base sm:text-lg text-[#ECECEC] uppercase mb-4">
                 WHAT HAPPENS WHEN A ROGUE ADMIN SNAPS
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-[#101012] border border-[#282828] p-4">
-                  <p className="font-pixel text-xs text-[#B5FF84] mb-2">0.0S</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className={`bg-[#101012] border border-[#282828] p-4 ${CARD_HOVER}`}>
+                  <p className="font-pixel text-xs text-[#B5FF84] mb-1.5">0.0S</p>
                   <p className="text-xs text-[#ECECEC]/80 uppercase leading-relaxed">
                     ROGUE MOD DELETES A CHANNEL, ROLE, OR CREATES A WEBHOOK.
                   </p>
                 </div>
-                <div className="bg-[#101012] border border-[#282828] p-4">
-                  <p className="font-pixel text-xs text-[#B5FF84] mb-2">0.2S</p>
+                <div className={`bg-[#101012] border border-[#282828] p-4 ${CARD_HOVER}`}>
+                  <p className="font-pixel text-xs text-[#B5FF84] mb-1.5">0.2S</p>
                   <p className="text-xs text-[#ECECEC]/80 uppercase leading-relaxed">
                     AUDIT-LOG ENGINE FLAGS UNPERMITTED ACTOR &amp; STRIPS ALL ROLES.
                   </p>
                 </div>
-                <div className="bg-[#101012] border border-[#282828] p-4">
-                  <p className="font-pixel text-xs text-[#B5FF84] mb-2">0.4S</p>
+                <div className={`bg-[#101012] border border-[#282828] p-4 ${CARD_HOVER}`}>
+                  <p className="font-pixel text-xs text-[#B5FF84] mb-1.5">0.4S</p>
                   <p className="text-xs text-[#ECECEC]/80 uppercase leading-relaxed">
                     ACTOR BANNED/QUARANTINED &amp; ROGUE BOTS/WEBHOOKS WIPED.
                   </p>
@@ -170,27 +172,27 @@ export function WowSections() {
               </div>
             </div>
 
-            <div className="bg-[#171717] border border-[#282828] p-6 sm:p-8">
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84] mb-3">
+            <div className={`bg-[#171717] border border-[#282828] p-6 ${CARD_HOVER}`}>
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">
                 <Zap className="w-4 h-4" />
-                <span>[ 04 // DYNAMIC CHAT MULTIPLIER ]</span>
+                <span>DYNAMIC CHAT MULTIPLIER</span>
               </div>
-              <h3 className="font-pixel text-lg sm:text-xl text-[#ECECEC] uppercase mb-4">
+              <h3 className="font-pixel text-base sm:text-lg text-[#ECECEC] uppercase mb-3">
                 X2 &rarr; X3 &rarr; X4 ACTIVE CHAT REWARDS
               </h3>
               <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed mb-4">
                 ACTIVE MEMBERS EARN AUTOMATIC XP &amp; COIN DROPS AS THEY CHAT MORE OR HOLD DAILY STREAKS:
               </p>
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="bg-[#101012] border border-[#282828] p-3">
+                <div className={`bg-[#101012] border border-[#282828] p-3 ${CARD_HOVER}`}>
                   <p className="font-pixel text-base text-[#B5FF84]">X2</p>
                   <p className="text-[10px] text-[#ECECEC]/70 uppercase mt-1">15+ MSGS / 3D STREAK</p>
                 </div>
-                <div className="bg-[#101012] border border-[#282828] p-3">
+                <div className={`bg-[#101012] border border-[#282828] p-3 ${CARD_HOVER}`}>
                   <p className="font-pixel text-base text-[#B5FF84]">X3</p>
                   <p className="text-[10px] text-[#ECECEC]/70 uppercase mt-1">50+ MSGS / 7D STREAK</p>
                 </div>
-                <div className="bg-[#101012] border border-[#B5FF84] p-3">
+                <div className={`bg-[#101012] border border-[#B5FF84]/60 p-3 ${CARD_HOVER}`}>
                   <p className="font-pixel text-base text-[#B5FF84]">X4</p>
                   <p className="text-[10px] text-[#ECECEC]/70 uppercase mt-1">120+ MSGS / 14D STREAK</p>
                 </div>
@@ -198,25 +200,24 @@ export function WowSections() {
             </div>
           </div>
 
-          {/* Right: 7 Zero-Setup Shields On By Default */}
-          <div className="lg:col-span-5 bg-[#121214] border-2 border-[#282828] p-6 sm:p-8 flex flex-col justify-between">
+          <div className={`lg:col-span-5 bg-[#121214] border border-[#282828] p-6 flex flex-col justify-between ${CARD_HOVER}`}>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-3">
-                [ ON BY DEFAULT // ZERO SETUP ]
+              <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">
+                ON BY DEFAULT &bull; ZERO SETUP
               </p>
-              <h3 className="font-pixel text-lg sm:text-xl text-[#ECECEC] uppercase mb-5">
+              <h3 className="font-pixel text-base sm:text-lg text-[#ECECEC] uppercase mb-4">
                 7 SHIELDS ACTIVE THE SECOND YOU JOIN
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {DEFAULT_SHIELDS.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-xs uppercase text-[#ECECEC]/85">
+                  <li key={item} className="flex items-start gap-2.5 text-xs uppercase text-[#ECECEC]/85">
                     <Check className="w-4 h-4 text-[#B5FF84] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <p className="mt-6 pt-4 border-t border-[#282828] text-[10px] uppercase tracking-widest text-[#ECECEC]/50">
+            <p className="mt-5 pt-4 border-t border-[#282828] text-[10px] uppercase tracking-widest text-[#ECECEC]/50">
               CUSTOMIZE BYPASSES &amp; MEDIA CHANNELS ANYTIME WITH /AUTOMOD
             </p>
           </div>
@@ -224,15 +225,15 @@ export function WowSections() {
       </section>
 
       {/* 3. ONE BOT VS. 5 SUBSCRIPTIONS */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
-        <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-3">
-          [ 05 // NO PAYWALLS ON BASICS ]
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+        <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
+          NO PAYWALLS ON BASICS
         </p>
-        <h2 className="font-pixel text-2xl sm:text-3xl text-[#ECECEC] uppercase mb-8">
+        <h2 className="font-pixel text-2xl sm:text-3xl text-[#ECECEC] uppercase mb-6">
           ONE BOT VS. 5 SUBSCRIPTIONS.
         </h2>
 
-        <div className="border border-[#282828] bg-[#171717] overflow-x-auto">
+        <div className="border border-[#282828] bg-[#171717] overflow-x-auto transition-all duration-200 hover:border-[#B5FF84]">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#282828] bg-[#121214] text-[10px] uppercase tracking-widest text-[#ECECEC]/60">
@@ -243,7 +244,7 @@ export function WowSections() {
             </thead>
             <tbody className="divide-y divide-[#282828] text-xs uppercase">
               {COMPARISON_ROWS.map((row) => (
-                <tr key={row.feature} className="hover:bg-[#1D1D1F]">
+                <tr key={row.feature} className="transition-colors hover:bg-[#1D1D1F]">
                   <td className="p-4 text-[#ECECEC]">{row.feature}</td>
                   <td className="p-4 text-[#B5FF84] font-bold">{row.prom}</td>
                   <td className="p-4 text-[#ECECEC]/50">{row.others}</td>
@@ -255,12 +256,12 @@ export function WowSections() {
       </section>
 
       {/* 4. DO YOU HATE CHECKING GMAIL? COMPANION BOT HOOK */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
-        <div className="bg-[#121214] border-2 border-[#6544BA] p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-12">
+        <div className={`bg-[#121214] border-2 border-[#282828] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${CARD_HOVER}`}>
           <div>
             <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">
-              <Mail className="w-4 h-4 text-[#6544BA]" />
-              <span>COMPANION PROJECT // GMAIL &rarr; DISCORD</span>
+              <Mail className="w-4 h-4 text-[#B5FF84]" />
+              <span>COMPANION PROJECT &bull; GMAIL TO DISCORD</span>
             </div>
             <h2 className="font-pixel text-xl sm:text-2xl text-[#ECECEC] uppercase mb-2">
               DO YOU HATE CHECKING GMAIL?
@@ -271,7 +272,7 @@ export function WowSections() {
           </div>
           <Link
             href="/mail"
-            className="pixel-btn bg-[#6544BA] hover:bg-[#B5FF84] text-white hover:text-black font-bold text-xs sm:text-sm uppercase px-6 py-4 border border-[#6544BA] inline-flex items-center justify-center gap-2 shrink-0"
+            className="pixel-btn bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs sm:text-sm uppercase px-6 py-3.5 border border-[#B5FF84] inline-flex items-center justify-center gap-2 shrink-0 transition-all duration-200 hover:-translate-y-0.5"
           >
             <span>SEE THE MAIL BOT</span>
             <ArrowRight className="w-4 h-4" />
@@ -280,10 +281,10 @@ export function WowSections() {
       </section>
 
       {/* 5. PRICING SECTION */}
-      <section id="pricing" className="max-w-[1440px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-3">
-            [ 06 // ZERO RECURRING FEES ]
+      <section id="pricing" className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
+            ZERO RECURRING FEES
           </p>
           <h2 className="font-pixel text-2xl sm:text-4xl text-[#ECECEC] uppercase mb-3">
             PAY ONCE. OWN IT FOREVER.
@@ -294,13 +295,12 @@ export function WowSections() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Card 1: 7-Day Trial */}
-          <div className="bg-[#171717] border border-[#282828] p-6 sm:p-8 flex flex-col justify-between">
+          <div className={`bg-[#171717] border border-[#282828] p-6 sm:p-7 flex flex-col justify-between ${CARD_HOVER}`}>
             <div>
               <p className="text-[10px] uppercase tracking-widest text-[#ECECEC]/50 mb-2">TRIAL</p>
               <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">7-DAY FULL TRIAL</h3>
-              <p className="font-pixel text-3xl text-[#B5FF84] mb-6">$0</p>
-              <ul className="space-y-2.5 text-xs uppercase text-[#ECECEC]/80">
+              <p className="font-pixel text-3xl text-[#B5FF84] mb-5">$0</p>
+              <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/80">
                 <li>&bull; ALL 437 COMMANDS UNLOCKED</li>
                 <li>&bull; RUN /TRIAL START IN DISCORD</li>
                 <li>&bull; NO CREDIT CARD REQUIRED</li>
@@ -309,21 +309,20 @@ export function WowSections() {
             </div>
             <Link
               href="/commands"
-              className="mt-8 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3"
+              className="mt-6 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3 transition-all duration-200"
             >
               TRY /TRIAL START
             </Link>
           </div>
 
-          {/* Card 2: Lifetime Server Key */}
-          <div className="bg-[#171717] border-2 border-[#B5FF84] mint-hard-shadow p-6 sm:p-8 flex flex-col justify-between relative">
+          <div className={`bg-[#171717] border-2 border-[#B5FF84] mint-hard-shadow p-6 sm:p-7 flex flex-col justify-between relative ${CARD_HOVER}`}>
             <div>
               <span className="inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 bg-[#B5FF84] text-black font-bold mb-3">
                 MOST POPULAR
               </span>
               <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">LIFETIME SERVER KEY</h3>
-              <p className="font-pixel text-3xl text-[#B5FF84] mb-6">$15 <span className="text-xs text-[#ECECEC]/50">ONE-TIME</span></p>
-              <ul className="space-y-2.5 text-xs uppercase text-[#ECECEC]/85">
+              <p className="font-pixel text-3xl text-[#B5FF84] mb-5">$15 <span className="text-xs text-[#ECECEC]/50">ONE-TIME</span></p>
+              <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/85">
                 <li>&bull; PERMANENT 1-SERVER UNLOCK</li>
                 <li>&bull; TRANSFERABLE ANYTIME (/LICENSE TRANSFER)</li>
                 <li>&bull; ALL 437+ COMMANDS &amp; UPDATES</li>
@@ -332,19 +331,18 @@ export function WowSections() {
             </div>
             <a
               href="#waitlist"
-              className="mt-8 pixel-btn block text-center bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs uppercase py-3 border border-[#B5FF84]"
+              className="mt-6 pixel-btn block text-center bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs uppercase py-3 border border-[#B5FF84] transition-all duration-200"
             >
               CLAIM LIFETIME KEY
             </a>
           </div>
 
-          {/* Card 3: Network Pack */}
-          <div className="bg-[#171717] border border-[#282828] p-6 sm:p-8 flex flex-col justify-between">
+          <div className={`bg-[#171717] border border-[#282828] p-6 sm:p-7 flex flex-col justify-between ${CARD_HOVER}`}>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-[#6544BA] mb-2">NETWORK PACK</p>
+              <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">NETWORK PACK</p>
               <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">3 LIFETIME KEYS</h3>
-              <p className="font-pixel text-3xl text-[#ECECEC] mb-6">$35 <span className="text-xs text-[#ECECEC]/50">ONE-TIME</span></p>
-              <ul className="space-y-2.5 text-xs uppercase text-[#ECECEC]/80">
+              <p className="font-pixel text-3xl text-[#ECECEC] mb-5">$35 <span className="text-xs text-[#ECECEC]/50">ONE-TIME</span></p>
+              <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/80">
                 <li>&bull; 3 SEPARATE LIFETIME SERVER KEYS</li>
                 <li>&bull; MAIN + COMMUNITY + STAFF SERVERS</li>
                 <li>&bull; FULL KEY TRANSFER SUPPORT</li>
@@ -353,7 +351,7 @@ export function WowSections() {
             </div>
             <a
               href="#waitlist"
-              className="mt-8 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3"
+              className="mt-6 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3 transition-all duration-200"
             >
               GET 3-KEY PACK
             </a>

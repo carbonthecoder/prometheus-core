@@ -41,9 +41,9 @@ export default function CommandsPage() {
     <div className="min-h-screen pixel-grid-bg flex flex-col">
       <PixelNavbar />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-14 sm:py-20">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-10 sm:py-14">
         {/* Top Meta Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-10 text-[10px] sm:text-xs uppercase tracking-widest">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 text-[10px] sm:text-xs uppercase tracking-widest">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-[#ECECEC]/70 hover:text-[#B5FF84] transition-colors"
@@ -52,16 +52,16 @@ export default function CommandsPage() {
             <span>BACK TO HOME</span>
           </Link>
           <span className="text-[#B5FF84]">
-            [ 8 CORE MODULES &bull; 200+ SLASH COMMANDS ]
+            {filtered.length} / {COMMANDS.length} COMMANDS
           </span>
         </div>
 
         {/* Staggered Display Header */}
-        <h1 className="font-pixel text-[#ECECEC] text-2xl sm:text-5xl xl:text-6xl leading-[1.3] tracking-tight uppercase mb-12 select-none">
-          ALL 200+
+        <h1 className="font-pixel text-[#ECECEC] text-2xl sm:text-5xl xl:text-6xl leading-[1.3] tracking-tight uppercase mb-8 select-none">
+          ALL {COMMANDS.length}
           <br />
           <span className="flex flex-wrap justify-between gap-x-8">
-            <span>SLASH</span>
+            <span>PROMETHEUS</span>
             <span>COMMANDS</span>
           </span>
         </h1>
@@ -138,24 +138,24 @@ export default function CommandsPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((cmd) => (
               <div
                 key={cmd.name}
-                className="bg-[#171717] border border-[#282828] hover:border-[#B5FF84] p-5 space-y-3"
+                className="bg-[#171717] border border-[#282828] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5FF84] hover:bg-[#1C1C1F] hover:shadow-[0_6px_20px_rgba(181,255,132,0.08)] p-5 space-y-3"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-pixel text-sm text-[#B5FF84]">
-                    /{cmd.name}
+                  <span className="font-pixel text-xs sm:text-sm text-[#B5FF84] break-all">
+                    {cmd.name}
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 border border-[#282828] text-[#ECECEC]/60 uppercase">
+                  <span className="text-[10px] px-2 py-0.5 border border-[#282828] text-[#ECECEC]/60 uppercase shrink-0">
                     {cmd.module}
                   </span>
                 </div>
-                <p className="text-xs text-[#ECECEC]/80 uppercase">
+                <p className="text-xs text-[#ECECEC]/80 uppercase leading-relaxed">
                   {cmd.description}
                 </p>
-                <div className="text-[11px] bg-[#101012] border border-[#282828] px-3 py-2 text-[#ECECEC]/90">
+                <div className="text-[11px] bg-[#101012] border border-[#282828] px-3 py-2 text-[#ECECEC]/90 break-all">
                   {cmd.syntax}
                 </div>
               </div>

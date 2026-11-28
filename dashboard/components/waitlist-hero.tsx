@@ -45,21 +45,15 @@ export function WaitlistHero() {
   return (
     <section
       id="waitlist"
-      className="relative max-w-[1440px] mx-auto px-4 sm:px-8 pt-14 pb-20 sm:pt-24 sm:pb-28 border-b border-[#282828]"
+      className="relative max-w-[1440px] mx-auto px-4 sm:px-8 pt-10 pb-12 sm:pt-16 sm:pb-16 border-b border-[#282828]"
     >
       {/* Left/Right decorative pixel corners */}
-      <div className="hidden lg:block absolute top-12 left-8 w-3 h-3 bg-[#B5FF84]" />
-      <div className="hidden lg:block absolute top-12 right-8 w-3 h-3 bg-[#6544BA]" />
+      <div className="hidden lg:block absolute top-8 left-8 w-3 h-3 bg-[#B5FF84]" />
+      <div className="hidden lg:block absolute top-8 right-8 w-3 h-3 bg-[#B5FF84]/40" />
 
       <div className="max-w-3xl mx-auto text-center">
-        {/* Top Pill Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#282828] bg-[#1D1D1F] text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-6">
-          <span className="inline-block w-2 h-2 bg-[#B5FF84]" />
-          <span>LIVE NOW &bull; 437 COMMANDS &bull; ZERO MONTHLY TAX</span>
-        </div>
-
         {/* Display Headline */}
-        <h1 className="font-pixel text-[#ECECEC] text-2xl sm:text-4xl md:text-5xl leading-[1.25] tracking-tight uppercase mb-5">
+        <h1 className="font-pixel text-[#ECECEC] text-2xl sm:text-4xl md:text-5xl leading-[1.25] tracking-tight uppercase mb-4">
           REPLACE 8 BOTS WITH ONE.
         </h1>
 
@@ -67,27 +61,26 @@ export function WaitlistHero() {
           437 COMMANDS. ANTI-NUKE, 21-MODE LEADERBOARDS, 24/7 VC, TICKETS, AND ECONOMY IN ONE DARK-MODE BOT.
         </p>
 
-        {/* Live Telemetry Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10px] uppercase tracking-widest text-[#ECECEC]/70 mb-8">
-          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] text-[#B5FF84]">100 SLASH PARENTS</span>
-          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214]">359 ACTIONS</span>
-          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214]">78 ! PREFIX</span>
-          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214]">24/7 VOICE</span>
-          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] text-[#B5FF84]">ZERO BLOAT</span>
+        {/* Clean Feature Pills */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10px] uppercase tracking-widest text-[#ECECEC]/70 mb-7">
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] text-[#B5FF84] transition-colors hover:border-[#B5FF84]">100 SLASH PARENTS</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] transition-colors hover:border-[#B5FF84]">359 ACTIONS</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] transition-colors hover:border-[#B5FF84]">78 ! PREFIX</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] transition-colors hover:border-[#B5FF84]">24/7 VOICE</span>
         </div>
 
         {/* Dual Primary CTAs */}
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8">
           <Link
             href="#pricing"
-            className="pixel-btn bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs sm:text-sm uppercase px-6 py-3.5 border border-[#B5FF84] inline-flex items-center gap-2"
+            className="pixel-btn bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs sm:text-sm uppercase px-6 py-3.5 border border-[#B5FF84] inline-flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5"
           >
             <span>GET LIFETIME KEY</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />
           </Link>
           <Link
             href="/commands"
-            className="pixel-btn bg-[#171717] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs sm:text-sm uppercase px-6 py-3.5 border-2 border-[#282828] inline-flex items-center gap-2"
+            className="pixel-btn bg-[#171717] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs sm:text-sm uppercase px-6 py-3.5 border-2 border-[#282828] inline-flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5"
           >
             <Terminal className="w-4 h-4 text-[#B5FF84]" />
             <span>EXPLORE 437 COMMANDS</span>
@@ -95,16 +88,16 @@ export function WaitlistHero() {
         </div>
 
         {/* Quick Key Request / Early Access Box */}
-        <div className="bg-[#171717] border-2 border-[#ECECEC] mint-hard-shadow p-6 sm:p-10 text-left relative">
-          <div className="flex items-center justify-between text-[10px] tracking-widest uppercase text-[#ECECEC]/50 mb-4">
-            <span className="text-[#B5FF84]">[ 00 // INSTANT TRIAL OR KEY ]</span>
-            <span>NO DASHBOARD &bull; ALL IN DISCORD</span>
+        <div className="bg-[#171717] border-2 border-[#ECECEC] mint-hard-shadow p-6 sm:p-8 text-left relative transition-all duration-200 hover:border-[#B5FF84]">
+          <div className="flex items-center justify-between text-[10px] tracking-widest uppercase text-[#ECECEC]/50 mb-3">
+            <span className="text-[#B5FF84]">INSTANT TRIAL OR KEY</span>
+            <span>ALL IN DISCORD &bull; ZERO DASHBOARD BLOAT</span>
           </div>
 
-          <h2 className="font-pixel text-lg sm:text-2xl text-[#ECECEC] mb-3 uppercase">
+          <h2 className="font-pixel text-lg sm:text-2xl text-[#ECECEC] mb-2 uppercase">
             REQUEST A LICENSE OR 7-DAY TRIAL
           </h2>
-          <p className="text-xs sm:text-sm text-[#ECECEC]/75 uppercase leading-relaxed mb-6">
+          <p className="text-xs sm:text-sm text-[#ECECEC]/75 uppercase leading-relaxed mb-5">
             RUN <span className="text-[#B5FF84]">/TRIAL START</span> INSIDE DISCORD FOR 7 DAYS FREE, OR DROP YOUR HANDLE BELOW FOR A LIFETIME SERVER KEY.
           </p>
 

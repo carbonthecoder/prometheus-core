@@ -49,8 +49,18 @@ const CORE_MODULES: ModuleSlide[] = [
   },
   {
     num: "08",
-    title: "AUTOMATION &\nUTILITIES",
+    title: "AUTOMATION &\nBACKUPS",
     desc: "AUTO-THREAD, AUTO-DELETE CHANNELS, STICKY MESSAGES, SUGGESTION APPROVALS, JSON SERVER BACKUPS & ROLLBACKS, AND 25+ LOOKUP TOOLS.",
+  },
+  {
+    num: "09",
+    title: "78 PREFIX\nSHORTCUTS",
+    desc: "INSTANT !PLAY, !247, !LB, !PURGE, !BAN, !MUTE, !QUARANTINE, !VC LOCK, AND !ACTIVITY SHORTCUTS ALONGSIDE ALL 359 SLASH ACTIONS.",
+  },
+  {
+    num: "10",
+    title: "MULTI-SERVER\nLICENSING",
+    desc: "7-DAY FREE TRIAL VIA /TRIAL START, INSTANT /ACTIVATE KEYS, AND /LICENSE TRANSFER TO MOVE YOUR LIFETIME KEY ANYTIME.",
   },
 ];
 
@@ -207,7 +217,7 @@ export function ModulesShowcase() {
           >
             <div>
               <p className="text-[10px] text-[#B5FF84] uppercase tracking-widest mb-1">
-                437 COMMANDS &bull; 8 MODULES
+                437 COMMANDS &bull; 10 MODULES
               </p>
               <p className="text-xs sm:text-sm uppercase text-[#ECECEC] group-hover:text-[#B5FF84] transition-colors">
                 WANNA SEE THE ALL COMMANDS?
