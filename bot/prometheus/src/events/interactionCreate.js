@@ -11,6 +11,7 @@ import { validateChatInputPayloadOrThrow } from '../utils/commandInputValidation
 import { enforceAbuseProtection, formatCooldownDuration } from '../utils/abuseProtection.js';
 import { isGuildLicensed } from '../services/licensingService.js';
 import { handleHelpSelect } from '../commands/Core/help.js';
+import { handleLeaderboardSelect } from '../commands/Leveling/leaderboard.js';
 
 function withTraceContext(context = {}, traceContext = {}) {
   return {
@@ -412,9 +413,10 @@ export default {
             }, interactionTraceContext));
           }
         } else if (interaction.isStringSelectMenu()) {
-          if (interaction.customId === 'help_dyn_cat') {
+          if (interaction.customId === 'help_dyn_cat' || interaction.customId === 'lb_switch') {
             try {
-              await handleHelpSelect(interaction, client);
+              if (interaction.customId === 'help_dyn_cat') await handleHelpSelect(interaction, client);
+              else await handleLeaderboardSelect(interaction, client);
             } catch (error) {
               await handleInteractionError(interaction, error, withTraceContext({
                 type: 'select_menu',

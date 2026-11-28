@@ -21,7 +21,7 @@ import { handleAutomationMessage } from '../services/automationService.js';
 import { handleHoneypotMessage } from '../commands/Moderation/trap.js';
 import { recordAnalyticsMessage } from '../commands/ServerStats/analytics.js';
 import { handlePrefixCommand } from '../services/prefixService.js';
-import { recordUserMessage } from '../services/activityService.js';
+import { recordBump, recordUserMessage } from '../services/activityService.js';
 
 const activeEvents = new Map(); // Tracks if an event is currently running in a channel
 
@@ -37,6 +37,14 @@ export default {
       if (!message.guild) {
         await ModmailService.handleUserDm(message, client);
         return;
+      }
+
+      // Auto-track Disboard /bump confirmations before ignoring bot messages
+      if (message.author.id === '302050872383242240' && message.interaction?.user?.id) {
+        const desc = `${message.embeds?.[0]?.description || ''} ${message.content || ''}`.toLowerCase();
+        if (desc.includes('bump done')) {
+          recordBump(client, message.guild.id, message.interaction.user.id).catch(() => {});
+        }
       }
 
       if (message.author.bot) return;
@@ -69,7 +77,15 @@ export default {
       }
 
       recordAnalyticsMessage(client, message.guild.id).catch(() => {});
-      recordUserMessage(client, message.guild.id, message.author.id).catch(() => {});
+      recordUserMessage(client, message.guild.id, message.author.id, message.channel.id, message.attachments?.size || 0)
+        .then((res) => {
+          if (res?.tierUnlocked) {
+            message.reply({
+              content: `⚡ <@${message.author.id}> unlocked **${res.tierUnlocked.label}**! Earning **${res.tierUnlocked.mult}x** XP & chat coin drops.`
+            }).then((m) => setTimeout(() => m.delete().catch(() => {}), 8000)).catch(() => {});
+          }
+        })
+        .catch(() => {});
 
       handleAutomationMessage(message, client).catch((err) => {
         logger.debug('[AUTOMATION] handleMessage error:', err?.message);

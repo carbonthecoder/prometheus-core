@@ -1,5 +1,6 @@
 import { Events, EmbedBuilder } from 'discord.js';
 import { logger } from '../utils/logger.js';
+import { recordReactionStat } from '../services/activityService.js';
 
 const STARBOARD_THRESHOLD = 3;
 const starboardedMessages = new Set();
@@ -17,6 +18,10 @@ export default {
     
     async execute(reaction, user) {
         if (user?.bot) return;
+        if (reaction.message?.guildId) {
+            const eKey = reaction.emoji?.id ? `<${reaction.emoji.animated ? 'a' : ''}:${reaction.emoji.name}:${reaction.emoji.id}>` : reaction.emoji?.name;
+            recordReactionStat(reaction.client, reaction.message.guildId, user.id, reaction.message?.author?.id, eKey).catch(() => {});
+        }
         if (reaction.partial) {
             try {
                 await reaction.fetch();

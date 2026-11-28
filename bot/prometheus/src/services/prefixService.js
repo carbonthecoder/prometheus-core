@@ -614,11 +614,24 @@ async function handleVoiceEconomyPrefix(cmd, args, message, client, prefix) {
     return true;
   }
 
-  if (cmd === 'lb' || cmd === 'leaderboard') {
+  if (cmd === 'lb' || cmd === 'leaderboard' || cmd === 'activity' || cmd === 'profile') {
+    if (cmd === 'activity' || cmd === 'profile') {
+      const target = message.mentions.users.first() || message.author;
+      const embed = await buildLeaderboardEmbed(message.guild, client, 'profile', target);
+      await message.reply({ embeds: [embed] }).catch(() => {});
+      return true;
+    }
     const rawType = (args[0] || 'level').toLowerCase();
-    const alias = { msgs: 'messages', msg: 'messages', chat: 'messages', voice: 'vc', cash: 'money', rich: 'money', bal: 'money', inv: 'invites', boost: 'boosters', streak: 'streaks', bump: 'bumps' };
+    const alias = {
+      msgs: 'messages', msg: 'messages', chat: 'messages',
+      msgs7d: 'messages_7d', msgs1d: 'messages_1d',
+      voice: 'vc', vc7d: 'vc_7d', activevc: 'vc_active', stream: 'vc_stream',
+      cash: 'money', rich: 'money', bal: 'money', inv: 'invites',
+      boost: 'boosters', streak: 'streaks', chatstreak: 'chat_streaks',
+      bump: 'bumps', ch: 'channels_text', vcch: 'channels_vc', react: 'reactions', staff: 'staff'
+    };
     const type = alias[rawType] || rawType;
-    const embed = await buildLeaderboardEmbed(message.guild, client, type);
+    const embed = await buildLeaderboardEmbed(message.guild, client, type, message.author);
     await message.reply({ embeds: [embed] }).catch(() => {});
     return true;
   }

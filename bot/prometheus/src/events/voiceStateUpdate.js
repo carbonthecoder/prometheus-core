@@ -46,13 +46,23 @@ export default {
 
         // Global VC time + Voice XP tracking (independent of Join-To-Create)
         if (!oldState.channel && newState.channel) {
-            voiceJoinTimes.set(sessionKey, Date.now());
+            voiceJoinTimes.set(sessionKey, {
+                joinedAt: Date.now(),
+                channelId: newState.channel.id,
+                wasMuted: Boolean(newState.selfMute || newState.selfDeaf),
+                wasStreaming: Boolean(newState.streaming)
+            });
         } else if (oldState.channel && !newState.channel && voiceJoinTimes.has(sessionKey)) {
-            const joinTime = voiceJoinTimes.get(sessionKey);
+            const sess = voiceJoinTimes.get(sessionKey);
             voiceJoinTimes.delete(sessionKey);
-            const secondsSpent = Math.floor((Date.now() - joinTime) / 1000);
+            const joinedAt = typeof sess === 'number' ? sess : sess.joinedAt;
+            const secondsSpent = Math.floor((Date.now() - joinedAt) / 1000);
             const minutesSpent = Math.floor(secondsSpent / 60);
-            recordVoiceSession(client, guildId, userId, secondsSpent).catch(() => {});
+            recordVoiceSession(client, guildId, userId, secondsSpent, {
+                channelId: sess?.channelId || oldState.channel.id,
+                wasMuted: Boolean(sess?.wasMuted || oldState.selfMute || oldState.selfDeaf),
+                wasStreaming: Boolean(sess?.wasStreaming || oldState.streaming)
+            }).catch(() => {});
             if (minutesSpent > 0) {
                 const coinsEarned = minutesSpent * 10;
                 EconomyService.addMoney(client, guildId, userId, coinsEarned, 'Voice Activity Reward').catch(() => {});
