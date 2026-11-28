@@ -24,6 +24,24 @@ export default {
     try {
         const { guild, user } = member;
 
+        // Quarantine rejoin protection + Alt-account age gate
+        try {
+            const qSaved = await member.client.db?.get(`quarantine:${guild.id}:${member.id}`).catch(() => null);
+            if (Array.isArray(qSaved)) {
+                const qRole = guild.roles.cache.find((r) => r.name === 'Quarantined');
+                if (qRole) await member.roles.add(qRole, 'Quarantine rejoin enforcement').catch(() => {});
+            }
+            const { getAutomodConfig } = await import('../services/automodService.js');
+            const am = await getAutomodConfig(member.client, guild.id);
+            if (am?.altageDays > 0 && !user.bot) {
+                const ageDays = (Date.now() - user.createdTimestamp) / 86400_000;
+                if (ageDays < am.altageDays) {
+                    await member.kick(`Account younger than ${am.altageDays} days (Alt-Age Gate)`).catch(() => {});
+                    return;
+                }
+            }
+        } catch {}
+
         // --- FORT KNOX RAID DETECTION ---
         if (!joinTracker.has(guild.id)) {
             joinTracker.set(guild.id, []);

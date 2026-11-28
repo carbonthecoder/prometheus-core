@@ -1,234 +1,195 @@
 import {
-    SlashCommandBuilder,
-    ActionRowBuilder,
-    ButtonBuilder,
-    ButtonStyle,
-} from "discord.js";
+  SlashCommandBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  StringSelectMenuBuilder
+} from 'discord.js';
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { createEmbed } from "../../utils/embeds.js";
-import {
-    createSelectMenu,
-} from "../../utils/components.js";
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
+import { sapphireCard, SAPPHIRE_COLORS } from '../../utils/embeds.js';
+import { ICONS } from '../../utils/icons.js';
+import { getGuildPrefix } from '../../services/prefixService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const CATEGORY_SELECT_ID = "help-category-select";
-const ALL_COMMANDS_ID = "help-all-commands";
-const BUG_REPORT_BUTTON_ID = "help-bug-report";
-const HELP_MENU_TIMEOUT_MS = 5 * 60 * 1000;
-
 const CATEGORY_ICONS = {
-    Core: "??",
-    Moderation: "???",
-    Economy: "??",
-    Fun: "??",
-    Leveling: "??",
-    Utility: "??",
-    Ticket: "??",
-    Welcome: "??",
-    Giveaway: "??",
-    Counter: "??",
-    Tools: "???",
-    Search: "??",
-    Reaction_Roles: "??",
-    Community: "??",
-    Birthday: "??",
-    Config: "??",
+  Core: ICONS.boost,
+  Moderation: ICONS.shield,
+  Music: ICONS.music,
+  Voice: ICONS.music,
+  JoinToCreate: ICONS.lock,
+  Economy: ICONS.claim,
+  Fun: ICONS.games,
+  Leveling: ICONS.boost,
+  Community: ICONS.show,
+  Giveaway: ICONS.claim,
+  Ticket: ICONS.queue,
+  Verification: ICONS.check,
+  Welcome: ICONS.show,
+  Reaction_roles: ICONS.loop,
+  ServerStats: ICONS.queue,
+  Logging: ICONS.shield,
+  Birthday: ICONS.claim,
+  Search: ICONS.tools,
+  Tools: ICONS.tools,
+  Utility: ICONS.tools
 };
 
+async function collectCommandsByCategory(client) {
+  const root = path.resolve(__dirname, '..');
+  const dirs = await fs.readdir(root, { withFileTypes: true });
+  const grouped = {};
+  let totalTop = 0;
+  let totalActions = 0;
 
-
-
-
-export async function createInitialHelpMenu(client) {
-    const commandsPath = path.join(__dirname, "../../commands");
-    const categoryDirs = (
-        await fs.readdir(commandsPath, { withFileTypes: true })
-    )
-        .filter((dirent) => dirent.isDirectory())
-        .map((dirent) => dirent.name)
-        .sort();
-
-    const options = [
-        {
-            label: "?? All Commands",
-            description: "View all available commands with pagination",
-            value: ALL_COMMANDS_ID,
-        },
-        ...categoryDirs.map((category) => {
-            const categoryName =
-                category.charAt(0).toUpperCase() +
-                category.slice(1).toLowerCase();
-            const icon = CATEGORY_ICONS[categoryName] || "??";
-            return {
-                label: `${icon} ${categoryName}`,
-                description: `View commands in the ${categoryName} category`,
-                value: category,
-            };
-        }),
-    ];
-
-    const botName = client?.user?.username || "Bot";
-    const embed = createEmbed({ 
-        title: `?? ${botName} Help Center`,
-        description: "Your all-in-one Discord companion for moderation, economy, fun, and server management.",
-        color: 'primary'
-    });
-
-    embed.addFields(
-        {
-            name: "??? **Moderation**",
-            value: "Server moderation, user management, and enforcement tools",
-            inline: true
-        },
-        {
-            name: "?? **Economy**",
-            value: "Currency system, shops, and virtual economy",
-            inline: true
-        },
-        {
-            name: "?? **Fun**",
-            value: "Games, entertainment, and interactive commands",
-            inline: true
-        },
-        {
-            name: "?? **Leveling**",
-            value: "User levels, XP system, and progression tracking",
-            inline: true
-        },
-        {
-            name: "?? **Tickets**",
-            value: "Support ticket system for server management",
-            inline: true
-        },
-        {
-            name: "?? **Giveaways**",
-            value: "Automated giveaway management and distribution",
-            inline: true
-        },
-        {
-            name: "?? **Welcome**",
-            value: "Member welcome messages and onboarding",
-            inline: true
-        },
-        {
-            name: "?? **Birthdays**",
-            value: "Birthday tracking and celebration features",
-            inline: true
-        },
-        {
-            name: "?? **Community**",
-            value: "Community tools, applications, and member engagement",
-            inline: true
-        },
-        {
-            name: "?? **Config**",
-            value: "Server and bot configuration management commands",
-            inline: true
-        },
-        {
-            name: "?? **Counter**",
-            value: "Live counter channel setup and counter controls",
-            inline: true
-        },
-        {
-            name: "??? **Join to Create**",
-            value: "Dynamic voice channel creation and management",
-            inline: true
-        },
-        {
-            name: "?? **Reaction Roles**",
-            value: "Self-assignable roles using reaction-role systems",
-            inline: true
-        },
-        {
-            name: "? **Verification**",
-            value: "Member verification workflows and access gating",
-            inline: true
-        },
-        {
-            name: "?? **Utilities**",
-            value: "Useful tools and server utilities",
-            inline: true
+  for (const d of dirs) {
+    if (!d.isDirectory()) continue;
+    const files = (await fs.readdir(path.join(root, d.name))).filter((f) => f.endsWith('.js'));
+    const list = [];
+    for (const f of files) {
+      const name = f.replace(/\.js$/, '');
+      const cmd = client.commands.get(name);
+      const json = cmd?.data?.toJSON?.();
+      if (!json) continue;
+      totalTop++;
+      const subs = (json.options || []).filter((o) => o.type === 1 || o.type === 2);
+      if (subs.length === 0) {
+        totalActions++;
+        list.push({ name: json.name, desc: json.description, subs: [] });
+      } else {
+        const subNames = [];
+        for (const s of subs) {
+          if (s.type === 2 && Array.isArray(s.options)) {
+            for (const g of s.options) {
+              subNames.push(`${s.name} ${g.name}`);
+              totalActions++;
+            }
+          } else {
+            subNames.push(s.name);
+            totalActions++;
+          }
         }
-    );
+        list.push({ name: json.name, desc: json.description, subs: subNames });
+      }
+    }
+    if (list.length > 0) grouped[d.name] = list;
+  }
 
-    embed.setFooter({ 
-        text: "Made with ??" 
-    });
-    embed.setTimestamp();
+  return { grouped, totalTop, totalActions };
+}
 
-    const bugReportButton = new ButtonBuilder()
-        .setCustomId(BUG_REPORT_BUTTON_ID)
-        .setLabel("Report Bug")
-        .setStyle(ButtonStyle.Danger);
+function buildCategoryEmbed(catName, items, prefix) {
+  const icon = CATEGORY_ICONS[catName] || ICONS.tools;
+  const lines = items.map((item) => {
+    const subStr = item.subs.length ? ` \`(${item.subs.slice(0, 6).join(', ')}${item.subs.length > 6 ? ', ...' : ''})\`` : '';
+    return `\`/${item.name}\`${subStr} — ${item.desc}`;
+  });
 
-    const supportButton = new ButtonBuilder()
-        .setLabel("Support Server")
-        .setURL("https://discord.gg/QnWNz2dKCE")
-        .setStyle(ButtonStyle.Link);
-
-    const touchpointButton = new ButtonBuilder()
-        .setLabel("Learn from Touchpoint")
-        .setURL("https://www.youtube.com/@TouchDisc")
-        .setStyle(ButtonStyle.Link);
-
-    const selectRow = createSelectMenu(
-        CATEGORY_SELECT_ID,
-        "Select to view the commands",
-        options,
-    );
-
-    const buttonRow = new ActionRowBuilder().addComponents([
-        bugReportButton,
-        supportButton,
-        touchpointButton,
-    ]);
-
-    return {
-        embeds: [embed],
-        components: [buttonRow, selectRow],
-    };
+  return sapphireCard({
+    author: { name: `${icon}  ${catName} Commands` },
+    title: `Default Prefix: ${prefix}  ·  Slash: /`,
+    lines: [lines.join('\n').slice(0, 3900)],
+    color: SAPPHIRE_COLORS.neutral
+  });
 }
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName("help")
-        .setDescription("Displays the help menu with all available commands"),
+  data: new SlashCommandBuilder()
+    .setName('help')
+    .setDescription('Browse all commands, subcommands, and prefix shortcuts')
+    .addStringOption((opt) =>
+      opt.setName('search').setDescription('Search a specific command name').setRequired(false)
+    ),
 
-    async execute(interaction, guildConfig, client) {
-        
-        const { MessageFlags } = await import('discord.js');
-        await InteractionHelper.safeDefer(interaction);
-        
-        const { embeds, components } = await createInitialHelpMenu(client);
+  async execute(interaction, config, client) {
+    await InteractionHelper.safeDefer(interaction);
+    const resolvedClient = client || interaction.client;
+    const prefix = await getGuildPrefix(resolvedClient, interaction.guildId);
+    const { grouped, totalTop, totalActions } = await collectCommandsByCategory(resolvedClient);
 
-        await InteractionHelper.safeEditReply(interaction, {
-            embeds,
-            components,
-        });
+    const query = interaction.options.getString('search')?.trim().toLowerCase();
+    if (query) {
+      const matches = [];
+      for (const [cat, items] of Object.entries(grouped)) {
+        for (const item of items) {
+          if (item.name.includes(query) || item.subs.some((s) => s.includes(query))) {
+            matches.push(`**/${item.name}** (${cat})${item.subs.length ? ` → \`${item.subs.join(', ')}\`` : ''}\n${item.desc}`);
+          }
+        }
+      }
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          sapphireCard({
+            author: { name: `${ICONS.tools}  Command Search: ${query}` },
+            lines: [matches.length ? matches.slice(0, 10).join('\n\n') : `No commands matched \`${query}\`.`],
+            color: SAPPHIRE_COLORS.accent
+          })
+        ]
+      });
+    }
 
-        setTimeout(async () => {
-            try {
-                const closedEmbed = createEmbed({
-                    title: "Help menu closed",
-                    description: "Help menu has been closed, use /help again.",
-                    color: "secondary",
-                });
+    const cats = Object.keys(grouped).sort();
+    const isVoiceContext = interaction.channel?.isVoiceBased?.();
 
-                await InteractionHelper.safeEditReply(interaction, {
-                    embeds: [closedEmbed],
-                    components: [],
-                });
-            } catch (error) {
-                
-            }
-        }, HELP_MENU_TIMEOUT_MS);
-    },
+    const buildOverview = () =>
+      sapphireCard({
+        author: { name: `${ICONS.boost}  Prometheus Command Center` },
+        title: `${totalTop} Slash Commands · ${totalActions} Total Actions`,
+        lines: [
+          `**Default Prefix:** \`${prefix}\` (e.g. \`${prefix}play\`, \`${prefix}snipe\`, \`${prefix}av\`, \`${prefix}bal\`, \`${prefix}qotd\`)`,
+          'Pick a category below to view every command and subcommand.',
+          '',
+          cats.map((c) => `${CATEGORY_ICONS[c] || ICONS.tools} **${c}** (\`${grouped[c].length}\`)`).join('  ·  ')
+        ],
+        color: SAPPHIRE_COLORS.accent
+      });
+
+    const select = new StringSelectMenuBuilder()
+      .setCustomId('help_dyn_cat')
+      .setPlaceholder('Select a command module...')
+      .addOptions(
+        cats.slice(0, 25).map((c) => ({
+          label: `${c} (${grouped[c].length})`,
+          value: c,
+          description: `View ${c} commands & subcommands`
+        }))
+      );
+
+    const btnRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('help_dyn_home').setLabel('Overview').setEmoji(ICONS.boost).setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId('help_dyn_vc').setLabel('Music & VC').setEmoji(ICONS.music).setStyle(ButtonStyle.Primary)
+    );
+
+    const initialEmbed = isVoiceContext && grouped.Music
+      ? buildCategoryEmbed('Music', [...(grouped.Music || []), ...(grouped.JoinToCreate || []), ...(grouped.Voice || [])], prefix)
+      : buildOverview();
+
+    const msg = await InteractionHelper.safeEditReply(interaction, {
+      embeds: [initialEmbed],
+      components: [new ActionRowBuilder().addComponents(select), btnRow]
+    });
+
+    if (!msg?.createMessageComponentCollector) return;
+    const collector = msg.createMessageComponentCollector({ time: 180_000 });
+    collector.on('collect', async (i) => {
+      if (i.user.id !== interaction.user.id) {
+        return i.reply({ content: 'Run `/help` yourself to browse commands.', ephemeral: true });
+      }
+      if (i.isStringSelectMenu() && i.customId === 'help_dyn_cat') {
+        const chosen = i.values[0];
+        return i.update({ embeds: [buildCategoryEmbed(chosen, grouped[chosen] || [], prefix)] });
+      }
+      if (i.customId === 'help_dyn_home') {
+        return i.update({ embeds: [buildOverview()] });
+      }
+      if (i.customId === 'help_dyn_vc') {
+        const vcItems = [...(grouped.Music || []), ...(grouped.JoinToCreate || []), ...(grouped.Voice || [])];
+        return i.update({ embeds: [buildCategoryEmbed('Music & Voice', vcItems, prefix)] });
+      }
+    });
+  }
 };
-
-

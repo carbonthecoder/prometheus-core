@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import { getGuildLicenseStatus, startTrialLicense } from '../../services/licensingService.js';
+import { syncGuildCommands } from '../../handlers/commandLoader.js';
 import { errorEmbed, sapphireCard, successEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
@@ -18,6 +19,7 @@ export default {
     if (sub === 'start') {
       try {
         const res = await startTrialLicense(interaction.guildId, interaction.user.id);
+        await syncGuildCommands(interaction.client, interaction.guild);
         return InteractionHelper.safeEditReply(interaction, {
           embeds: [
             successEmbed(

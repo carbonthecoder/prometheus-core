@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType } from 'discord.js';
 import { getAutomationConfig, saveAutomationConfig } from '../../services/automationService.js';
+import { setGuildPrefix } from '../../services/prefixService.js';
 import { errorEmbed, sapphireCard, successEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
@@ -62,6 +63,19 @@ export default {
     )
     .addSubcommand((s) =>
       s
+        .setName('prefix')
+        .setDescription('Change the server prefix (default: !)')
+        .addStringOption((o) => o.setName('symbol').setDescription('New prefix (e.g. ! , ?)').setRequired(true).setMaxLength(5))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('starboard')
+        .setDescription('Configure Starboard channel & star threshold')
+        .addChannelOption((o) => o.setName('channel').setDescription('Starboard channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+        .addIntegerOption((o) => o.setName('stars').setDescription('Stars required (1-25, default 3)').setMinValue(1).setMaxValue(25))
+    )
+    .addSubcommand((s) =>
+      s
         .setName('confess')
         .setDescription('Send an anonymous confession or set the confession channel')
         .addStringOption((o) => o.setName('message').setDescription('Anonymous confession text').setRequired(false))
@@ -76,6 +90,27 @@ export default {
     const resolvedClient = client || interaction.client;
     const cfg = await getAutomationConfig(resolvedClient, interaction.guildId);
     const isAdmin = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild);
+
+    if (sub === 'prefix') {
+      if (!isAdmin) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Manage Server permission required.')] });
+      const sym = interaction.options.getString('symbol', true);
+      const saved = await setGuildPrefix(resolvedClient, interaction.guildId, sym);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Prefix Updated', `Server prefix is now \`${saved}\`.`)]
+      });
+    }
+
+    if (sub === 'starboard') {
+      if (!isAdmin) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Manage Server permission required.')] });
+      const ch = interaction.options.getChannel('channel', true);
+      const stars = interaction.options.getInteger('stars') || 3;
+      cfg.starboardChannelId = ch.id;
+      cfg.starboardThreshold = stars;
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Starboard Configured', `Messages with **${stars}+** ⭐ post to <#${ch.id}>.`)]
+      });
+    }
 
     if (sub === 'afk') {
       const reason = interaction.options.getString('reason') || 'AFK';

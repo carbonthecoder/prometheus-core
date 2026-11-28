@@ -200,13 +200,15 @@ export async function handleEngagementMessage(message, client) {
   if (!cfg.enabled) return;
   if (cfg.channelIds?.length > 0 && !cfg.channelIds.includes(message.channel.id)) return;
 
-  const cur = channelCounters.get(message.channel.id) || { count: 0, lastDropAt: 0 };
+  const cur = channelCounters.get(message.channel.id) || { count: 0, lastDropAt: 0, speakers: new Set() };
   cur.count += 1;
+  cur.speakers.add(message.author.id);
 
   const now = Date.now();
-  if (cur.count >= (cfg.minMessages || 25) && now - cur.lastDropAt >= (cfg.cooldownMs || 120_000)) {
+  if (cur.count >= (cfg.minMessages || 25) && cur.speakers.size >= 2 && now - cur.lastDropAt >= (cfg.cooldownMs || 120_000)) {
     cur.count = 0;
     cur.lastDropAt = now;
+    cur.speakers.clear();
     channelCounters.set(message.channel.id, cur);
     await spawnDropInChannel(message.channel);
     return;

@@ -95,12 +95,34 @@ export default {
               if (!licenseExempt.has(interaction.commandName)) {
                 const licensed = await isGuildLicensed(interaction.guild.id);
                 if (!licensed) {
-                  throw createError(
-                    `Guild ${interaction.guild.id} is not licensed`,
-                    ErrorTypes.PERMISSION,
-                    '🔒 **License Required**: This server is not activated. An admin must run `/activate <key>` (or `/license transfer <key>`) to unlock commands.',
-                    withTraceContext({ commandName: interaction.commandName, guildId: interaction.guild.id }, interactionTraceContext)
+                  const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = await import('discord.js');
+                  const { sapphireCard, SAPPHIRE_COLORS } = await import('../utils/embeds.js');
+                  const { ICONS } = await import('../utils/icons.js');
+                  const row = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder()
+                      .setCustomId('lic_start_trial')
+                      .setLabel('Start 3-Day Free Trial')
+                      .setEmoji(ICONS.boost)
+                      .setStyle(ButtonStyle.Success),
+                    new ButtonBuilder()
+                      .setLabel('Get License')
+                      .setStyle(ButtonStyle.Link)
+                      .setURL('https://discord.gg/QnWNz2dKCE')
                   );
+                  return await InteractionHelper.safeEditReply(interaction, {
+                    embeds: [
+                      sapphireCard({
+                        author: { name: `${ICONS.shield}  License Required` },
+                        title: 'This Server Is Not Activated',
+                        lines: [
+                          'All **99** Prometheus commands unlock immediately after activation.',
+                          'Run `/activate <key>` or click below to start a **72-hour free trial**.'
+                        ],
+                        color: SAPPHIRE_COLORS.accent
+                      })
+                    ],
+                    components: [row]
+                  });
                 }
               }
 

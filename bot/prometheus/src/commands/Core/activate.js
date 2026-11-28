@@ -1,7 +1,9 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
 import { activateLicense } from '../../services/licensingService.js';
+import { syncGuildCommands } from '../../handlers/commandLoader.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { ICONS } from '../../utils/icons.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -18,19 +20,18 @@ export default {
     try {
       const key = interaction.options.getString('key', true).trim();
       const result = await activateLicense(interaction.guildId, key, interaction.user.id);
+      await syncGuildCommands(interaction.client, interaction.guild);
 
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [
           cozyEmbed({
-            symbol: '◇',
+            symbol: ICONS.check,
             title: 'Server Activated',
             lines: [
               `**Server** ${interaction.guild?.name || interaction.guildId}`,
               `**Key** \`${result.licenseKey.slice(0, 8)}••••••••\``,
               `**Status** Active · All commands unlocked`
-            ],
-            footer: 'Prometheus Licensing · #0e0d0d',
-            color: '#0e0d0d'
+            ]
           })
         ]
       });

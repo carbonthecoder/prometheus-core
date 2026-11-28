@@ -64,9 +64,21 @@ export default {
         const guild = message.guild;
         if (!guild) return;
 
-        // Try to find a channel named starboard
-        const starboardChannel = guild.channels.cache.find(c => c.name.toLowerCase() === 'starboard');
-        if (!starboardChannel) return;
+        let starboardChannel = null;
+        let threshold = STARBOARD_THRESHOLD;
+        try {
+            const { getAutomationConfig } = await import('../services/automationService.js');
+            const autoCfg = await getAutomationConfig(message.client, guild.id);
+            if (autoCfg?.starboardChannelId) {
+                starboardChannel = guild.channels.cache.get(autoCfg.starboardChannelId) || await guild.channels.fetch(autoCfg.starboardChannelId).catch(() => null);
+            }
+            if (autoCfg?.starboardThreshold) threshold = autoCfg.starboardThreshold;
+        } catch {}
+
+        if (!starboardChannel) {
+            starboardChannel = guild.channels.cache.find(c => c.name.toLowerCase() === 'starboard');
+        }
+        if (!starboardChannel || reaction.count < threshold) return;
 
         try {
             starboardedMessages.add(message.id);

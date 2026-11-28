@@ -7,6 +7,7 @@ import {
   revokeLicense,
   isBotDeveloper
 } from '../../services/licensingService.js';
+import { syncGuildCommands } from '../../handlers/commandLoader.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
@@ -75,6 +76,11 @@ export default {
       if (sub === 'transfer') {
         const key = interaction.options.getString('key', true).trim();
         const res = await transferLicense(key, interaction.guildId, interaction.user.id);
+        if (res.oldGuildId) {
+          const oldG = interaction.client.guilds.cache.get(res.oldGuildId);
+          if (oldG) await syncGuildCommands(interaction.client, oldG);
+        }
+        await syncGuildCommands(interaction.client, interaction.guild);
         return InteractionHelper.safeEditReply(interaction, {
           embeds: [
             cozyEmbed({

@@ -35,6 +35,18 @@ export default {
     )
     .addSubcommand((s) =>
       s
+        .setName('remove')
+        .setDescription('Remove a track from the queue by position')
+        .addIntegerOption((o) => o.setName('position').setDescription('Queue position (1+)').setMinValue(1).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('skipto')
+        .setDescription('Jump directly to a track in the queue')
+        .addIntegerOption((o) => o.setName('position').setDescription('Queue position (1+)').setMinValue(1).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
         .setName('playlist')
         .setDescription('Manage and play your saved playlists')
         .addStringOption((o) =>
@@ -102,6 +114,26 @@ export default {
       } catch {
         return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Could not fetch lyrics right now.')] });
       }
+    }
+
+    if (sub === 'remove') {
+      const pos = interaction.options.getInteger('position', true) - 1;
+      if (pos < 0 || pos >= queue.tracks.length) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Invalid queue position.')] });
+      }
+      const [removed] = queue.tracks.splice(pos, 1);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Removed', `Removed **${removed.title}** from queue.`)] });
+    }
+
+    if (sub === 'skipto') {
+      const pos = interaction.options.getInteger('position', true) - 1;
+      if (pos < 0 || pos >= queue.tracks.length) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Invalid queue position.')] });
+      }
+      queue.tracks.splice(0, pos);
+      const next = queue.tracks[0];
+      queue.skip();
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Skipped To', `Jumping to **${next?.title || 'track'}**.`)] });
     }
 
     if (sub === 'playlist') {

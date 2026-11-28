@@ -3,6 +3,26 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { Collection } from 'discord.js';
 import { logger } from '../utils/logger.js';
+import { isGuildLicensed } from '../services/licensingService.js';
+
+const PUBLIC_LICENSE_COMMANDS = new Set(['activate', 'trial', 'license', 'support']);
+let cachedAllCommands = [];
+
+export async function syncGuildCommands(client, guild) {
+    if (!guild || !cachedAllCommands.length) return;
+    try {
+        const licensed = await isGuildLicensed(guild.id);
+        if (licensed) {
+            logger.info(`Instant-syncing ${cachedAllCommands.length} slash commands to licensed guild: ${guild.name} (${guild.id})`);
+            await guild.commands.set(cachedAllCommands);
+        } else {
+            logger.info(`Hiding gated commands in unlicensed guild: ${guild.name} (${guild.id})`);
+            await guild.commands.set([]);
+        }
+    } catch (err) {
+        logger.error(`Failed to sync commands in guild ${guild.name}:`, err.message);
+    }
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -243,26 +263,22 @@ const registeredNames = new Set();
             logger.warn(`Command count (${commands.length}) exceeds Discord limit (${MAX_COMMANDS}), truncating for guild registration...`);
             commandsToRegister = commands.slice(0, MAX_COMMANDS);
         }
+        cachedAllCommands = commandsToRegister;
 
-        // Register to each accessible guild for instantaneous slash command sync
-        for (const [gid, g] of client.guilds.cache) {
-            try {
-                logger.info(`Instant-syncing ${commandsToRegister.length} slash commands to guild: ${g.name} (${gid})`);
-                await g.commands.set(commandsToRegister);
-                logger.info(`✅ Successfully registered commands to ${g.name}`);
-            } catch (err) {
-                logger.error(`Failed to register commands in guild ${g.name}:`, err.message);
-            }
-        }
-
-        // Also register globally
+        // Register ONLY public licensing/trial commands globally so unlicensed servers cannot see the full command list
+        const publicGlobals = commandsToRegister.filter((c) => PUBLIC_LICENSE_COMMANDS.has(c.name));
         try {
             if (client.application) {
-                await client.application.commands.set(commandsToRegister);
-                logger.info(`✅ Successfully registered global commands`);
+                await client.application.commands.set(publicGlobals);
+                logger.info(`✅ Registered ${publicGlobals.length} public global commands (activate/trial/license/support)`);
             }
         } catch (globalErr) {
             logger.debug('Global registration note:', globalErr.message);
+        }
+
+        // Sync full command list to licensed guilds and hide from unlicensed guilds
+        for (const [, g] of client.guilds.cache) {
+            await syncGuildCommands(client, g);
         }
     } catch (error) {
         logger.error('Error registering commands:', error);

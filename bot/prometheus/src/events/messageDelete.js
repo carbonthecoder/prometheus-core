@@ -15,6 +15,28 @@ export default {
       if (!message.guild) return;
       recordDeletedMessage(message);
 
+      if (!message.author?.bot && (message.mentions?.users?.size > 0 || message.mentions?.roles?.size > 0)) {
+        import('../services/automodService.js').then(async ({ getAutomodConfig }) => {
+          const am = await getAutomodConfig(message.client, message.guild.id).catch(() => null);
+          if (am?.ghostping && message.channel?.send) {
+            const { sapphireCard, SAPPHIRE_COLORS } = await import('../utils/embeds.js');
+            const targets = [
+              ...message.mentions.users.map((u) => `<@${u.id}>`),
+              ...message.mentions.roles.map((r) => `<@&${r.id}>`)
+            ].slice(0, 5).join(' ');
+            await message.channel.send({
+              embeds: [
+                sapphireCard({
+                  author: { name: 'Ghost Ping Detected' },
+                  lines: [`<@${message.author.id}> pinged ${targets} and deleted the message.`],
+                  color: SAPPHIRE_COLORS.warning
+                })
+              ]
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      }
+
       try {
         const reactionRoleData = await getReactionRoleMessage(message.client, message.guild.id, message.id);
         if (reactionRoleData) {

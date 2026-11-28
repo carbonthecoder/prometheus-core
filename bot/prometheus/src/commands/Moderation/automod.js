@@ -21,10 +21,17 @@ export default {
               { name: 'Anti-Invite', value: 'antiinvite' },
               { name: 'Anti-Link', value: 'antilink' },
               { name: 'Anti-Spam', value: 'antispam' },
+              { name: 'Ghost-Ping Alert', value: 'ghostping' },
               { name: 'Raid Mode', value: 'raidmode' }
             )
         )
         .addBooleanOption((o) => o.setName('enabled').setDescription('Turn on or off').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('altage')
+        .setDescription('Auto-kick accounts younger than X days on join (0 to disable)')
+        .addIntegerOption((o) => o.setName('days').setDescription('Minimum account age in days (0-90)').setMinValue(0).setMaxValue(90).setRequired(true))
     )
     .addSubcommand((s) =>
       s
@@ -54,6 +61,15 @@ export default {
       await setAutomodConfig(resolvedClient, interaction.guildId, cfg);
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed('AutoMod Updated', `**${rule}** is now **${enabled ? 'Enabled' : 'Disabled'}**.`)]
+      });
+    }
+
+    if (sub === 'altage') {
+      const days = interaction.options.getInteger('days', true);
+      cfg.altageDays = days;
+      await setAutomodConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Alt-Age Gate Updated', days > 0 ? `Accounts under **${days} day(s)** will be kicked on join.` : 'Alt-age gate disabled.')]
       });
     }
 

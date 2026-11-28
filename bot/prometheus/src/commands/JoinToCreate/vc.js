@@ -47,6 +47,12 @@ export default {
     .addSubcommand((s) => s.setName('claim').setDescription('Claim ownership if the VC owner left'))
     .addSubcommand((s) =>
       s
+        .setName('bitrate')
+        .setDescription('Set voice channel bitrate in kbps (8-384)')
+        .addIntegerOption((o) => o.setName('kbps').setDescription('Bitrate kbps').setMinValue(8).setMaxValue(384).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
         .setName('knock')
         .setDescription('Ask the owner of a locked VC for access')
         .addChannelOption((o) => o.setName('channel').setDescription('Locked voice channel').setRequired(true))
@@ -152,6 +158,13 @@ export default {
       await vc.setUserLimit(count);
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed('Limit Updated', `User limit set to **${count === 0 ? 'Unlimited' : count}**.`)]
+      });
+    }
+    if (sub === 'bitrate') {
+      const kbps = interaction.options.getInteger('kbps', true);
+      await vc.setBitrate(kbps * 1000).catch(() => {});
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Bitrate Updated', `Audio bitrate set to **${kbps} kbps**.`)]
       });
     }
     if (sub === 'permit') {

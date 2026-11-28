@@ -20,6 +20,7 @@ import { checkAutoMod } from '../services/automodService.js';
 import { handleAutomationMessage } from '../services/automationService.js';
 import { handleHoneypotMessage } from '../commands/Moderation/trap.js';
 import { recordAnalyticsMessage } from '../commands/ServerStats/analytics.js';
+import { handlePrefixCommand } from '../services/prefixService.js';
 
 const activeEvents = new Map(); // Tracks if an event is currently running in a channel
 
@@ -44,6 +45,9 @@ export default {
 
       const blocked = await checkAutoMod(message, client).catch(() => false);
       if (blocked) return;
+
+      const handledPrefix = await handlePrefixCommand(message, client).catch(() => false);
+      if (handledPrefix) return;
 
       recordAnalyticsMessage(client, message.guild.id).catch(() => {});
 

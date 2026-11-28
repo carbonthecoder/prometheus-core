@@ -87,12 +87,9 @@ export default {
         if (!cur) return;
         activeAuctions.delete(msg.id);
         if (cur.highestBidder) {
-          const winnerEco = await getEconomyData(resolvedClient, cur.guildId, cur.highestBidder).catch(() => null);
           const sellerEco = await getEconomyData(resolvedClient, cur.guildId, cur.sellerId).catch(() => null);
-          if (winnerEco && sellerEco && (winnerEco.wallet || 0) >= cur.currentBid) {
-            winnerEco.wallet -= cur.currentBid;
+          if (sellerEco) {
             sellerEco.wallet = (sellerEco.wallet || 0) + cur.currentBid;
-            await setEconomyData(resolvedClient, cur.guildId, cur.highestBidder, winnerEco);
             await setEconomyData(resolvedClient, cur.guildId, cur.sellerId, sellerEco);
           }
         }

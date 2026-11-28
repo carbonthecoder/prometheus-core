@@ -1,6 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { AudioPlayerStatus } from '@discordjs/voice';
 import { sapphireCard, SAPPHIRE_COLORS } from './embeds.js';
+import { ICONS } from './icons.js';
 
 export function getVoiceHumanCount(guild) {
   const vc = guild?.members?.me?.voice?.channel;
@@ -44,31 +45,31 @@ export function buildMusicButtons(queue, humanCount = 1, disabled = false) {
     new ButtonBuilder()
       .setCustomId('music_pause_resume')
       .setLabel(isPaused ? 'Resume' : 'Pause')
-      .setEmoji(isPaused ? '▶' : '⏸')
+      .setEmoji(isPaused ? ICONS.play : ICONS.pause)
       .setStyle(isPaused ? ButtonStyle.Success : ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_skip')
       .setLabel(skipLabel)
-      .setEmoji('⏭')
+      .setEmoji(ICONS.skip)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_loop')
       .setLabel(loopLabel)
-      .setEmoji('🔁')
+      .setEmoji(ICONS.loop)
       .setStyle(queue?.loopMode && queue.loopMode !== 'off' ? ButtonStyle.Primary : ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_shuffle')
       .setLabel('Shuffle')
-      .setEmoji('🔀')
+      .setEmoji(ICONS.shuffle)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_stop')
       .setLabel('Stop')
-      .setEmoji('⏹')
+      .setEmoji(ICONS.stop)
       .setStyle(ButtonStyle.Danger)
       .setDisabled(disabled)
   );
@@ -77,24 +78,25 @@ export function buildMusicButtons(queue, humanCount = 1, disabled = false) {
     new ButtonBuilder()
       .setCustomId('music_vol_down')
       .setLabel('-10%')
-      .setEmoji('🔉')
+      .setEmoji(ICONS.volDown)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_vol_up')
       .setLabel('+10%')
-      .setEmoji('🔊')
+      .setEmoji(ICONS.volUp)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_queue')
       .setLabel('Queue')
-      .setEmoji('📜')
+      .setEmoji(ICONS.queue)
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(disabled),
     new ButtonBuilder()
       .setCustomId('music_247')
       .setLabel(queue?.stay247 ? '24/7: On' : '24/7: Off')
+      .setEmoji(ICONS.boost)
       .setStyle(queue?.stay247 ? ButtonStyle.Success : ButtonStyle.Secondary)
       .setDisabled(disabled)
   );
