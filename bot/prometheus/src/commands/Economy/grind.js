@@ -1,0 +1,206 @@
+import { SlashCommandBuilder } from 'discord.js';
+import { getEconomyData, setEconomyData } from '../../utils/economy.js';
+import { getActiveMultipliers } from '../../services/boosterService.js';
+import { errorEmbed, infoEmbed, sapphireCard, successEmbed, warningEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
+import { InteractionHelper } from '../../utils/interactionHelper.js';
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName('grind')
+    .setDescription('Economy & social: work, crime, rob, weekly, rep, marry, clan')
+    .addSubcommand((s) => s.setName('work').setDescription('Work a shift for coins'))
+    .addSubcommand((s) => s.setName('crime').setDescription('Risk a heist for high reward or fine'))
+    .addSubcommand((s) =>
+      s
+        .setName('rob')
+        .setDescription('Attempt to rob a member’s wallet')
+        .addUserOption((o) => o.setName('user').setDescription('Target member').setRequired(true))
+    )
+    .addSubcommand((s) => s.setName('weekly').setDescription('Claim weekly coin reward'))
+    .addSubcommand((s) =>
+      s
+        .setName('rep')
+        .setDescription('Give +1 reputation to a member (12h cooldown)')
+        .addUserOption((o) => o.setName('user').setDescription('Member to rep').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('marry')
+        .setDescription('Marry another server member')
+        .addUserOption((o) => o.setName('user').setDescription('Partner').setRequired(true))
+    )
+    .addSubcommand((s) => s.setName('divorce').setDescription('End your current server marriage'))
+    .addSubcommand((s) =>
+      s
+        .setName('clan')
+        .setDescription('Create, join, or inspect server clans')
+        .addStringOption((o) =>
+          o.setName('action').setDescription('Action').setRequired(true).addChoices(
+            { name: 'Info', value: 'info' },
+            { name: 'Create', value: 'create' },
+            { name: 'Join', value: 'join' },
+            { name: 'Leave', value: 'leave' }
+          )
+        )
+        .addStringOption((o) => o.setName('name').setDescription('Clan name').setRequired(false))
+    ),
+
+  async execute(interaction, config, client) {
+    await InteractionHelper.safeDefer(interaction);
+    const resolvedClient = client || interaction.client;
+    const sub = interaction.options.getSubcommand();
+    const guildId = interaction.guildId;
+    const userId = interaction.user.id;
+    const eco = await getEconomyData(resolvedClient, guildId, userId);
+    const mult = await getActiveMultipliers(resolvedClient, guildId, userId);
+    const now = Date.now();
+
+    if (sub === 'work') {
+      if (eco.lastWork && now - eco.lastWork < 3600_000) {
+        const mins = Math.ceil((3600_000 - (now - eco.lastWork)) / 60_000);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Cooldown', `Rest for **${mins}m** before working again.`)] });
+      }
+      const pay = Math.round((150 + Math.floor(Math.random() * 200)) * mult.coinMultiplier);
+      eco.wallet = (eco.wallet || 0) + pay;
+      eco.lastWork = now;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Shift Complete', `Earned **+$${pay.toLocaleString()}** · Wallet: **$${eco.wallet.toLocaleString()}**`)] });
+    }
+
+    if (sub === 'crime') {
+      if (eco.lastCrime && now - eco.lastCrime < 7200_000) {
+        const mins = Math.ceil((7200_000 - (now - eco.lastCrime)) / 60_000);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Cooldown', `Wait **${mins}m** before your next job.`)] });
+      }
+      eco.lastCrime = now;
+      if (Math.random() < 0.55) {
+        const gain = Math.round((300 + Math.floor(Math.random() * 400)) * mult.coinMultiplier);
+        eco.wallet = (eco.wallet || 0) + gain;
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Success', `Pulled off the job for **+$${gain.toLocaleString()}**.`)] });
+      }
+      const fine = Math.min(eco.wallet || 0, 200);
+      eco.wallet = Math.max(0, (eco.wallet || 0) - fine);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Busted', `Caught and fined **-$${fine.toLocaleString()}**.`)] });
+    }
+
+    if (sub === 'rob') {
+      const target = interaction.options.getUser('user', true);
+      if (target.id === userId || target.bot) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Pick another human member.')] });
+      const targetMult = await getActiveMultipliers(resolvedClient, guildId, target.id);
+      if (targetMult.hasShield) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Shielded', `<@${target.id}> has an active **Robbery Shield**.`)] });
+      }
+      const targetEco = await getEconomyData(resolvedClient, guildId, target.id);
+      if ((targetEco.wallet || 0) < 100) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed(`<@${target.id}> doesn't have enough cash in their wallet.`)] });
+      }
+      if (Math.random() < 0.45) {
+        const stolen = Math.max(50, Math.floor(targetEco.wallet * 0.25));
+        targetEco.wallet -= stolen;
+        eco.wallet = (eco.wallet || 0) + stolen;
+        await setEconomyData(resolvedClient, guildId, target.id, targetEco);
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Robbery Success', `Stole **$${stolen.toLocaleString()}** from <@${target.id}>.`)] });
+      }
+      const penalty = Math.min(eco.wallet || 0, 150);
+      eco.wallet = Math.max(0, (eco.wallet || 0) - penalty);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Caught', `Paid **$${penalty}** fine to <@${target.id}>.`)] });
+    }
+
+    if (sub === 'weekly') {
+      const weekMs = 7 * 86400_000;
+      if (eco.lastWeekly && now - eco.lastWeekly < weekMs) {
+        const days = Math.ceil((weekMs - (now - eco.lastWeekly)) / 86400_000);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Cooldown', `Next weekly reward in **${days}d**.`)] });
+      }
+      const pay = Math.round(2500 * mult.coinMultiplier);
+      eco.wallet = (eco.wallet || 0) + pay;
+      eco.lastWeekly = now;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Weekly Claimed', `Received **+$${pay.toLocaleString()}**!`)] });
+    }
+
+    if (sub === 'rep') {
+      const target = interaction.options.getUser('user', true);
+      if (target.id === userId || target.bot) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Cannot rep yourself or a bot.')] });
+      const cdKey = `rep_cd:${guildId}:${userId}`;
+      const lastRep = (await resolvedClient.db?.get(cdKey).catch(() => 0)) || 0;
+      if (now - lastRep < 43200_000) return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Rep Cooldown', 'You can give reputation once every 12 hours.')] });
+      const repKey = `rep:${guildId}:${target.id}`;
+      const cur = ((await resolvedClient.db?.get(repKey).catch(() => 0)) || 0) + 1;
+      await resolvedClient.db?.set(repKey, cur);
+      await resolvedClient.db?.set(cdKey, now);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Reputation Given', `Gave +1 rep to <@${target.id}> (Total: **${cur}**).`)] });
+    }
+
+    if (sub === 'marry') {
+      const partner = interaction.options.getUser('user', true);
+      if (partner.id === userId || partner.bot) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Pick another human member.')] });
+      await resolvedClient.db?.set(`marriage:${guildId}:${userId}`, partner.id);
+      await resolvedClient.db?.set(`marriage:${guildId}:${partner.id}`, userId);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Married', `<@${userId}> & <@${partner.id}> are now married!`)]
+      });
+    }
+
+    if (sub === 'divorce') {
+      const cur = await resolvedClient.db?.get(`marriage:${guildId}:${userId}`).catch(() => null);
+      if (!cur) return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed('You are not married.')] });
+      await resolvedClient.db?.delete(`marriage:${guildId}:${userId}`);
+      await resolvedClient.db?.delete(`marriage:${guildId}:${cur}`);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Divorced', 'Marriage ended.')] });
+    }
+
+    if (sub === 'clan') {
+      const action = interaction.options.getString('action', true);
+      const name = interaction.options.getString('name')?.trim();
+      const clansKey = `clans:${guildId}`;
+      const clans = (await resolvedClient.db?.get(clansKey).catch(() => null)) || {};
+      const userClanKey = `user_clan:${guildId}:${userId}`;
+      const curClan = await resolvedClient.db?.get(userClanKey).catch(() => null);
+
+      if (action === 'info') {
+        const targetName = name || curClan;
+        const c = targetName ? clans[targetName] : null;
+        if (!c) return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed('No clan found. Create one with `/grind clan create`.')] });
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            sapphireCard({
+              title: `Clan: ${targetName}`,
+              color: SAPPHIRE_COLORS.accent,
+              fields: [
+                { name: 'Owner', value: `<@${c.ownerId}>`, inline: true },
+                { name: 'Members', value: `\`${c.members.length}\``, inline: true }
+              ]
+            })
+          ]
+        });
+      }
+      if (action === 'create') {
+        if (!name) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Provide a clan name.')] });
+        if (clans[name]) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Clan name already exists.')] });
+        clans[name] = { ownerId: userId, members: [userId], createdAt: now };
+        await resolvedClient.db?.set(clansKey, clans);
+        await resolvedClient.db?.set(userClanKey, name);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Clan Created', `Founded **${name}**!`)] });
+      }
+      if (action === 'join') {
+        if (!name || !clans[name]) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Clan not found.')] });
+        if (!clans[name].members.includes(userId)) clans[name].members.push(userId);
+        await resolvedClient.db?.set(clansKey, clans);
+        await resolvedClient.db?.set(userClanKey, name);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Joined Clan', `Welcome to **${name}**!`)] });
+      }
+      if (action === 'leave') {
+        if (!curClan || !clans[curClan]) return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed('You are not in a clan.')] });
+        clans[curClan].members = clans[curClan].members.filter((m) => m !== userId);
+        await resolvedClient.db?.set(clansKey, clans);
+        await resolvedClient.db?.delete(userClanKey);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Left Clan', `Left **${curClan}**.`)] });
+      }
+    }
+  }
+};

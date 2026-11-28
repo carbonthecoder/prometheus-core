@@ -1,0 +1,151 @@
+import { SlashCommandBuilder } from 'discord.js';
+import { musicService, resolveTrack } from '../../services/musicService.js';
+import { errorEmbed, infoEmbed, sapphireCard, successEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
+import { InteractionHelper } from '../../utils/interactionHelper.js';
+
+export default {
+  data: new SlashCommandBuilder()
+    .setName('musicpro')
+    .setDescription('Audio filters, replay, lyrics, and personal playlists')
+    .addSubcommand((s) => s.setName('replay').setDescription('Replay the current track from the beginning'))
+    .addSubcommand((s) =>
+      s
+        .setName('lyrics')
+        .setDescription('Search lyrics for the current track or a query')
+        .addStringOption((o) => o.setName('query').setDescription('Song title').setRequired(false))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('filter')
+        .setDescription('Apply an FFmpeg audio filter')
+        .addStringOption((o) =>
+          o
+            .setName('preset')
+            .setDescription('Audio filter')
+            .setRequired(true)
+            .addChoices(
+              { name: 'Off', value: 'off' },
+              { name: 'Bass Boost', value: 'bassboost' },
+              { name: 'Nightcore', value: 'nightcore' },
+              { name: 'Slowed', value: 'slowed' },
+              { name: 'Vaporwave', value: 'vaporwave' },
+              { name: '8D Audio', value: '8d' }
+            )
+        )
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('playlist')
+        .setDescription('Manage and play your saved playlists')
+        .addStringOption((o) =>
+          o
+            .setName('action')
+            .setDescription('Action')
+            .setRequired(true)
+            .addChoices(
+              { name: 'List', value: 'list' },
+              { name: 'Add Current Track', value: 'add' },
+              { name: 'Play', value: 'play' },
+              { name: 'Delete', value: 'delete' }
+            )
+        )
+        .addStringOption((o) => o.setName('name').setDescription('Playlist name').setRequired(false))
+    ),
+
+  async execute(interaction, config, client) {
+    await InteractionHelper.safeDefer(interaction);
+    const resolvedClient = client || interaction.client;
+    const sub = interaction.options.getSubcommand();
+    const queue = musicService.getQueue(interaction.guildId);
+
+    if (sub === 'replay') {
+      if (!queue.currentTrack) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Nothing is playing.')] });
+      const cur = queue.currentTrack;
+      queue.currentTrack = null;
+      queue.tracks.unshift(cur);
+      await queue.playNext();
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Replaying', `Restarted **${cur.title}**.`)] });
+    }
+
+    if (sub === 'filter') {
+      const preset = interaction.options.getString('preset', true);
+      queue.audioFilter = preset;
+      if (queue.currentTrack) {
+        const cur = queue.currentTrack;
+        queue.currentTrack = null;
+        queue.tracks.unshift(cur);
+        await queue.playNext();
+      }
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Filter Applied', `Audio filter set to **${preset}**.`)]
+      });
+    }
+
+    if (sub === 'lyrics') {
+      const query = interaction.options.getString('query') || queue.currentTrack?.title;
+      if (!query) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Provide a song title or play a track first.')] });
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        const hit = Array.isArray(data) ? data.find((d) => d.plainLyrics) : null;
+        if (!hit) return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed(`No lyrics found for **${query}**.`)] });
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            sapphireCard({
+              author: { name: hit.artistName || 'Lyrics' },
+              title: hit.trackName || query,
+              lines: [hit.plainLyrics.slice(0, 3500)],
+              color: SAPPHIRE_COLORS.neutral
+            })
+          ]
+        });
+      } catch {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Could not fetch lyrics right now.')] });
+      }
+    }
+
+    if (sub === 'playlist') {
+      const action = interaction.options.getString('action', true);
+      const name = (interaction.options.getString('name') || 'favorites').trim().toLowerCase();
+      const key = `playlists:${interaction.user.id}`;
+      const lists = (await resolvedClient.db?.get(key).catch(() => null)) || {};
+
+      if (action === 'list') {
+        const entries = Object.entries(lists).map(([n, tracks]) => `• \`${n}\` (${tracks.length} tracks)`);
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [sapphireCard({ title: 'Your Playlists', lines: [entries.length ? entries.join('\n') : 'No saved playlists yet.'] })]
+        });
+      }
+      if (action === 'add') {
+        if (!queue.currentTrack) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Play a track first to add it.')] });
+        lists[name] = lists[name] || [];
+        lists[name].push({ title: queue.currentTrack.title, query: queue.currentTrack.webpageUrl || queue.currentTrack.title });
+        await resolvedClient.db?.set(key, lists);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Saved', `Added **${queue.currentTrack.title}** to \`${name}\`.`)] });
+      }
+      if (action === 'delete') {
+        delete lists[name];
+        await resolvedClient.db?.set(key, lists);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Deleted', `Removed playlist \`${name}\`.`)] });
+      }
+      if (action === 'play') {
+        const tracks = lists[name];
+        const vc = interaction.member?.voice?.channel;
+        if (!tracks?.length) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Playlist \`${name}\` is empty.`)] });
+        if (!vc) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Join a voice channel first.')] });
+        await queue.connect(vc);
+        let queued = 0;
+        for (const item of tracks.slice(0, 10)) {
+          try {
+            const t = await resolveTrack(item.query || item.title, interaction.user);
+            queue.enqueue(t);
+            queued++;
+          } catch {}
+        }
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [successEmbed('Playlist Loaded', `Queued **${queued}** tracks from \`${name}\`.`)]
+        });
+      }
+    }
+  }
+};

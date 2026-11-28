@@ -245,6 +245,7 @@ class GuildQueue {
     this.pausedForEmptyVc = false;
     this.channelId = null;
     this.skipVotes = new Set();
+    this.audioFilter = 'off';
   }
 
   ensurePlayer() {
@@ -407,6 +408,17 @@ class GuildQueue {
       } else {
         const resolvedBinary = resolveFfmpegBinary();
         const isHls = /\.m3u8(\?|$)/i.test(track.url);
+        const filterMap = {
+          bassboost: 'bass=g=8,dynaudnorm=f=150',
+          nightcore: 'asetrate=48000*1.2,aresample=48000,atempo=1.05',
+          slowed: 'asetrate=48000*0.85,aresample=48000',
+          vaporwave: 'asetrate=48000*0.8,aresample=48000',
+          '8d': 'apulsator=hz=0.125'
+        };
+        const afParts = [];
+        if (filterMap[this.audioFilter]) afParts.push(filterMap[this.audioFilter]);
+        if (this.volume !== 1) afParts.push(`volume=${this.volume.toFixed(2)}`);
+
         const ffmpegArgs = [
           ...(isHls
             ? []
@@ -416,7 +428,7 @@ class GuildQueue {
           '-vn',
           '-loglevel',
           'warning',
-          ...(this.volume !== 1 ? ['-af', `volume=${this.volume.toFixed(2)}`] : []),
+          ...(afParts.length ? ['-af', afParts.join(',')] : []),
           '-c:a',
           'libopus',
           '-b:a',

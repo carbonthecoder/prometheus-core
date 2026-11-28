@@ -16,6 +16,8 @@ import { broadcastWormhole } from '../commands/Tools/wormhole.js';
 
 import { ModmailService } from '../services/modmailService.js';
 import { handleEngagementMessage } from '../services/engagementService.js';
+import { checkAutoMod } from '../services/automodService.js';
+import { handleAutomationMessage } from '../services/automationService.js';
 
 const activeEvents = new Map(); // Tracks if an event is currently running in a channel
 
@@ -34,6 +36,13 @@ export default {
       }
 
       if (message.author.bot) return;
+
+      const blocked = await checkAutoMod(message, client).catch(() => false);
+      if (blocked) return;
+
+      handleAutomationMessage(message, client).catch((err) => {
+        logger.debug('[AUTOMATION] handleMessage error:', err?.message);
+      });
 
       handleEngagementMessage(message, client).catch((err) => {
         logger.debug('[ENGAGEMENT] handleMessage error:', err?.message);
