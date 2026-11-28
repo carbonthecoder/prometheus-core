@@ -11,9 +11,9 @@ import { logger } from '../utils/logger.js';
 import EconomyService from '../services/economyService.js';
 import { musicService } from '../services/musicService.js';
 import { sendVcControlPanel } from '../utils/vcPanel.js';
-import { recordVoiceSession } from '../services/activityService.js';
+import { activeVoiceSessions, recordVoiceSession } from '../services/activityService.js';
 
-const voiceJoinTimes = new Map(); // Tracks when users join voice channels
+const voiceJoinTimes = activeVoiceSessions; // Shared live VC session map
 const channelCreationCooldown = new Map();
 const VOICE_CREATE_COOLDOWN_MS = 2000;
 const DEFAULT_VOICE_BITRATE = 64000;

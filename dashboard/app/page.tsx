@@ -2,6 +2,7 @@ import React from "react";
 import { PixelNavbar } from "@/components/pixel-navbar";
 import { WaitlistHero } from "@/components/waitlist-hero";
 import { ModulesShowcase } from "@/components/modules-showcase";
+import { WowSections } from "@/components/wow-sections";
 import { FaqSection } from "@/components/faq-accordion";
 import { PixelFooter } from "@/components/pixel-footer";
 
@@ -23,6 +24,7 @@ export default function HomePage() {
       <main className="relative z-10 flex-1">
         <WaitlistHero />
         <ModulesShowcase />
+        <WowSections />
         <FaqSection />
       </main>
 

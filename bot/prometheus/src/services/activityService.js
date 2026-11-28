@@ -27,6 +27,27 @@ export function computeChatTier(todayCount = 0, streak = 0) {
 }
 
 const chatRewardCooldowns = new Map();
+export const activeVoiceSessions = new Map(); // `${guildId}:${userId}` -> { joinedAt, channelId, wasMuted, wasStreaming }
+
+export function getLiveVoiceSeconds(guildId, userId) {
+  const sess = activeVoiceSessions.get(`${guildId}:${userId}`);
+  if (!sess) return 0;
+  const started = typeof sess === 'number' ? sess : sess.joinedAt;
+  return Math.max(0, Math.floor((Date.now() - started) / 1000));
+}
+
+export function getAllLiveVoiceSeconds(guildId) {
+  const out = {};
+  const prefix = `${guildId}:`;
+  for (const [k, sess] of activeVoiceSessions.entries()) {
+    if (!k.startsWith(prefix)) continue;
+    const uid = k.slice(prefix.length);
+    const started = typeof sess === 'number' ? sess : sess.joinedAt;
+    const secs = Math.max(0, Math.floor((Date.now() - started) / 1000));
+    if (secs > 0) out[uid] = secs;
+  }
+  return out;
+}
 
 export async function recordUserMessage(client, guildId, userId, channelId, mediaCount = 0) {
   if (!client?.db || !guildId || !userId) return { mult: 1, tierUnlocked: null };

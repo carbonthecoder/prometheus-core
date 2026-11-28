@@ -8,9 +8,10 @@ export function PixelNavbar() {
   const pathname = usePathname();
 
   const navItems = [
-    { label: "WAITLIST", href: "/#waitlist" },
     { label: "MODULES", href: "/#modules" },
+    { label: "PRICING", href: "/#pricing" },
     { label: "COMMANDS", href: "/commands" },
+    { label: "MAIL BOT", href: "/mail" },
     { label: "FAQ", href: "/faq" },
   ];
 
@@ -28,7 +29,7 @@ export function PixelNavbar() {
             PROMETHEUS
           </span>
           <span className="hidden md:inline-block text-[10px] px-2 py-0.5 border border-[#282828] bg-[#1F1F1F] text-[#B5FF84] uppercase tracking-wider">
-            IN CONSTRUCTION
+            LIVE &bull; 437 CMDS
           </span>
         </Link>
 

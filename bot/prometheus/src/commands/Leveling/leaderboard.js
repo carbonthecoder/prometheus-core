@@ -1,6 +1,6 @@
 import { ActionRowBuilder, SlashCommandBuilder, StringSelectMenuBuilder } from 'discord.js';
 import { getLeaderboard, getLevelingConfig, getUserLevelData } from '../../services/leveling.js';
-import { computeChatTier, formatDurationHours, sumDays } from '../../services/activityService.js';
+import { computeChatTier, formatDurationHours, getAllLiveVoiceSeconds, getLiveVoiceSeconds, sumDays } from '../../services/activityService.js';
 import { infoEmbed, sapphireCard, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { ICONS } from '../../utils/icons.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
@@ -52,10 +52,18 @@ export async function buildLeaderboardEmbed(guild, client, type = 'level', targe
     ]);
 
     const m = msgMap?.[targetUser.id] || { total: 0, daily: {}, channels: {}, media: 0, streak: 0 };
+    const liveSecs = getLiveVoiceSeconds(guildId, targetUser.id);
     const vRaw = vcMap?.[targetUser.id];
     const v = typeof vRaw === 'number'
-      ? { total: vRaw, active: vRaw, muted: 0, stream: 0, daily: {}, channels: {} }
-      : (vRaw || { total: 0, active: 0, muted: 0, stream: 0, daily: {}, channels: {} });
+      ? { total: vRaw + liveSecs, active: vRaw + liveSecs, muted: 0, stream: 0, daily: {}, channels: {} }
+      : {
+          total: (vRaw?.total || 0) + liveSecs,
+          active: (vRaw?.active || 0) + liveSecs,
+          muted: vRaw?.muted || 0,
+          stream: vRaw?.stream || 0,
+          daily: vRaw?.daily || {},
+          channels: vRaw?.channels || {}
+        };
 
     const todayMsgs = sumDays(m.daily, 1);
     const weekMsgs = sumDays(m.daily, 7);
@@ -85,7 +93,20 @@ export async function buildLeaderboardEmbed(guild, client, type = 'level', targe
     const mode = type === 'vc_7d' ? '7d' : type === 'vc_active' ? 'active' : type === 'vc_stream' ? 'stream' : 'total';
     const titles = { total: 'Most VC Hours (All-Time)', '7d': 'Most VC Hours (7 Days)', active: 'Most Active Mic VC Hours', stream: 'Most Streaming Hours' };
     const map = (await client.db?.get(`vc_stats:${guildId}`).catch(() => null)) || {};
-    const top = Object.entries(map)
+    const liveAll = getAllLiveVoiceSeconds(guildId);
+    const merged = { ...map };
+    for (const [uid, live] of Object.entries(liveAll)) {
+      if (mode === 'stream') continue;
+      const cur = merged[uid];
+      if (typeof cur === 'number') merged[uid] = cur + live;
+      else if (cur) merged[uid] = { ...cur, total: (cur.total || 0) + live, active: (cur.active || 0) + live, daily: cur.daily };
+      else merged[uid] = { total: live, active: live, muted: 0, stream: 0, daily: {} };
+      if (mode === '7d') {
+        const d = new Date().toISOString().slice(0, 10);
+        merged[uid].daily = { ...(merged[uid].daily || {}), [d]: (merged[uid].daily?.[d] || 0) + live };
+      }
+    }
+    const top = Object.entries(merged)
       .map(([uid, entry]) => [uid, getVcSeconds(entry, mode)])
       .filter(([, s]) => s > 0)
       .sort((a, b) => b[1] - a[1])

@@ -5,15 +5,9 @@ import Link from "next/link";
 import { ArrowLeft, Search, Terminal } from "lucide-react";
 import { PixelNavbar } from "@/components/pixel-navbar";
 import { PixelFooter } from "@/components/pixel-footer";
+import { COMMANDS, type CommandEntry } from "@/lib/commands-data";
 
-export interface CommandEntry {
-  name: string;
-  module: string;
-  syntax: string;
-  description: string;
-  permission: string;
-  responsePreview: string;
-}
+export type { CommandEntry };
 
 const MODULES = [
   "ALL",
@@ -25,13 +19,8 @@ const MODULES = [
   "LEVELING",
   "ECONOMY",
   "UTILITIES",
+  "PREFIX (!)",
 ] as const;
-
-/**
- * Populate this array as Prometheus commands are finalized.
- * All module filter tabs and search automatically bind to this list.
- */
-const COMMANDS: CommandEntry[] = [];
 
 export default function CommandsPage() {
   const [selectedModule, setSelectedModule] = useState<string>("ALL");

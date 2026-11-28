@@ -55,29 +55,57 @@ export function WaitlistHero() {
         {/* Top Pill Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#282828] bg-[#1D1D1F] text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-6">
           <span className="inline-block w-2 h-2 bg-[#B5FF84]" />
-          <span>PRIVATE BOT &bull; WAITLIST OPEN</span>
+          <span>LIVE NOW &bull; 437 COMMANDS &bull; ZERO MONTHLY TAX</span>
         </div>
 
         {/* Display Headline */}
-        <h1 className="font-pixel text-[#ECECEC] text-3xl sm:text-5xl md:text-6xl leading-[1.2] tracking-tight uppercase mb-8">
-          COMING SOON!
+        <h1 className="font-pixel text-[#ECECEC] text-2xl sm:text-4xl md:text-5xl leading-[1.25] tracking-tight uppercase mb-5">
+          REPLACE 8 BOTS WITH ONE.
         </h1>
 
-        {/* Waitlist Box in Mint/Graphite System */}
+        <p className="text-xs sm:text-sm text-[#ECECEC]/75 uppercase leading-relaxed max-w-2xl mx-auto mb-6">
+          437 COMMANDS. ANTI-NUKE, 21-MODE LEADERBOARDS, 24/7 VC, TICKETS, AND ECONOMY IN ONE DARK-MODE BOT.
+        </p>
+
+        {/* Live Telemetry Bar */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[10px] uppercase tracking-widest text-[#ECECEC]/70 mb-8">
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] text-[#B5FF84]">100 SLASH PARENTS</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214]">359 ACTIONS</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214]">78 ! PREFIX</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214]">24/7 VOICE</span>
+          <span className="px-2.5 py-1 border border-[#282828] bg-[#121214] text-[#B5FF84]">ZERO BLOAT</span>
+        </div>
+
+        {/* Dual Primary CTAs */}
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10">
+          <Link
+            href="#pricing"
+            className="pixel-btn bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs sm:text-sm uppercase px-6 py-3.5 border border-[#B5FF84] inline-flex items-center gap-2"
+          >
+            <span>GET LIFETIME KEY</span>
+            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+          </Link>
+          <Link
+            href="/commands"
+            className="pixel-btn bg-[#171717] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs sm:text-sm uppercase px-6 py-3.5 border-2 border-[#282828] inline-flex items-center gap-2"
+          >
+            <Terminal className="w-4 h-4 text-[#B5FF84]" />
+            <span>EXPLORE 437 COMMANDS</span>
+          </Link>
+        </div>
+
+        {/* Quick Key Request / Early Access Box */}
         <div className="bg-[#171717] border-2 border-[#ECECEC] mint-hard-shadow p-6 sm:p-10 text-left relative">
-          {/* Corner micro-index tag */}
           <div className="flex items-center justify-between text-[10px] tracking-widest uppercase text-[#ECECEC]/50 mb-4">
-            <span className="text-[#B5FF84]">[ 00 // LAUNCH ACCESS ]</span>
+            <span className="text-[#B5FF84]">[ 00 // INSTANT TRIAL OR KEY ]</span>
             <span>NO DASHBOARD &bull; ALL IN DISCORD</span>
           </div>
 
           <h2 className="font-pixel text-lg sm:text-2xl text-[#ECECEC] mb-3 uppercase">
-            JOIN OUR WAITLIST!
+            REQUEST A LICENSE OR 7-DAY TRIAL
           </h2>
           <p className="text-xs sm:text-sm text-[#ECECEC]/75 uppercase leading-relaxed mb-6">
-            PRIVATE ALL-ROUNDER DISCORD BOT IN CONSTRUCTION. ONE-TIME PURCHASE
-            FOR LIFETIME ACCESS TO ALL 200+ COMMANDS ACROSS 8 CORE MODULES. ZERO
-            MONTHLY FEES.
+            RUN <span className="text-[#B5FF84]">/TRIAL START</span> INSIDE DISCORD FOR 7 DAYS FREE, OR DROP YOUR HANDLE BELOW FOR A LIFETIME SERVER KEY.
           </p>
 
           <form
@@ -134,7 +162,7 @@ export function WaitlistHero() {
             className="pixel-btn inline-flex items-center gap-2.5 px-4 py-2.5 bg-[#171717] border border-[#282828] hover:border-[#B5FF84] text-xs uppercase text-[#ECECEC] hover:text-[#B5FF84]"
           >
             <Terminal className="w-4 h-4 text-[#B5FF84]" />
-            <span>COMMANDS (200+)</span>
+            <span>COMMANDS (437)</span>
           </Link>
           <Link
             href="/faq"
