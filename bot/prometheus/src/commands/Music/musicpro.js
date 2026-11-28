@@ -47,6 +47,21 @@ export default {
     )
     .addSubcommand((s) =>
       s
+        .setName('move')
+        .setDescription('Move a track to a different queue position')
+        .addIntegerOption((o) => o.setName('from').setDescription('From position').setMinValue(1).setRequired(true))
+        .addIntegerOption((o) => o.setName('to').setDescription('To position').setMinValue(1).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('search')
+        .setDescription('Search and queue a track')
+        .addStringOption((o) => o.setName('query').setDescription('Song query').setRequired(true))
+    )
+    .addSubcommand((s) => s.setName('clearfilters').setDescription('Reset all audio filters'))
+    .addSubcommand((s) => s.setName('status').setDescription('Show active filter, loop, and volume'))
+    .addSubcommand((s) =>
+      s
         .setName('playlist')
         .setDescription('Manage and play your saved playlists')
         .addStringOption((o) =>
@@ -134,6 +149,55 @@ export default {
       const next = queue.tracks[0];
       queue.skip();
       return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Skipped To', `Jumping to **${next?.title || 'track'}**.`)] });
+    }
+
+    if (sub === 'move') {
+      const from = interaction.options.getInteger('from', true) - 1;
+      const to = interaction.options.getInteger('to', true) - 1;
+      if (from < 0 || from >= queue.tracks.length || to < 0 || to >= queue.tracks.length) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Invalid queue positions.')] });
+      }
+      const [item] = queue.tracks.splice(from, 1);
+      queue.tracks.splice(to, 0, item);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Moved', `Moved **${item.title}** to \`#${to + 1}\`.`)] });
+    }
+
+    if (sub === 'search') {
+      const q = interaction.options.getString('query', true);
+      const vc = interaction.member?.voice?.channel;
+      if (!vc) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Join a voice channel first.')] });
+      const track = await resolveTrack(q, interaction.user);
+      await queue.connect(vc);
+      queue.enqueue(track);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Queued', `Found & queued **${track.title}** (\`${track.duration || 'Stream'}\`).`)] });
+    }
+
+    if (sub === 'clearfilters') {
+      queue.audioFilter = 'off';
+      if (queue.currentTrack) {
+        const cur = queue.currentTrack;
+        queue.currentTrack = null;
+        queue.tracks.unshift(cur);
+        await queue.playNext();
+      }
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Filters Reset', 'Audio filter set to `off`.')] });
+    }
+
+    if (sub === 'status') {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [
+          sapphireCard({
+            title: 'Music Engine Status',
+            fields: [
+              { name: 'Filter', value: `\`${queue.audioFilter || 'off'}\``, inline: true },
+              { name: 'Loop', value: `\`${queue.loopMode}\``, inline: true },
+              { name: 'Volume', value: `\`${Math.round((queue.volume ?? 1) * 100)}%\``, inline: true },
+              { name: '24/7', value: `\`${queue.stay247 ? 'On' : 'Off'}\``, inline: true },
+              { name: 'Queued', value: `\`${queue.tracks.length}\``, inline: true }
+            ]
+          })
+        ]
+      });
     }
 
     if (sub === 'playlist') {

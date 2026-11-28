@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
-import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, AttachmentBuilder } from 'discord.js';
+import { cozyEmbed, errorEmbed, successEmbed } from '../../utils/embeds.js';
 import { getGuildConfig, updateGuildConfig } from '../../services/guildConfig.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { logger } from '../../utils/logger.js';
@@ -68,6 +68,26 @@ export default {
               { name: 'None', value: 'none' }
             )
         )
+    )
+    .addSubcommand((sub) =>
+      sub.setName('add').setDescription('Add a user to the current ticket')
+        .addUserOption((o) => o.setName('user').setDescription('User to add').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('remove').setDescription('Remove a user from the current ticket')
+        .addUserOption((o) => o.setName('user').setDescription('User to remove').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('rename').setDescription('Rename the current ticket channel')
+        .addStringOption((o) => o.setName('name').setDescription('New channel name').setRequired(true).setMaxLength(80))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('transcript').setDescription('Export an HTML transcript of the current ticket')
+    )
+    .addSubcommand((sub) =>
+      sub.setName('blacklist').setDescription('Blacklist or unblacklist a user from opening tickets')
+        .addUserOption((o) => o.setName('user').setDescription('Target user').setRequired(true))
+        .addBooleanOption((o) => o.setName('blocked').setDescription('Block user?').setRequired(true))
     ),
   category: 'ticket',
 
@@ -76,6 +96,38 @@ export default {
     if (sub === 'claim') return ticketClaim.execute(interaction, config, client);
     if (sub === 'close') return ticketClose.execute(interaction, config, client);
     if (sub === 'priority') return ticketPriority.execute(interaction, config, client);
+
+    if (sub === 'add' || sub === 'remove') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const u = interaction.options.getUser('user', true);
+      await interaction.channel.permissionOverwrites.edit(u.id, { ViewChannel: sub === 'add', SendMessages: sub === 'add' });
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Ticket Updated', `${sub === 'add' ? 'Added' : 'Removed'} <@${u.id}>.`)] });
+    }
+    if (sub === 'rename') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const name = interaction.options.getString('name', true).trim().toLowerCase().replace(/\s+/g, '-');
+      await interaction.channel.setName(name);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Ticket Renamed', `Renamed to \`#${name}\`.`)] });
+    }
+    if (sub === 'transcript') {
+      await InteractionHelper.safeDefer(interaction);
+      const msgs = await interaction.channel.messages.fetch({ limit: 100 });
+      const rows = [...msgs.values()].reverse().map((m) => `<div style="margin:6px 0"><b>${m.author?.tag || 'User'}</b>: ${String(m.content || '').replace(/</g, '&lt;')}</div>`).join('');
+      const html = `<!doctype html><html><body style="background:#171717;color:#ececec;font-family:monospace;padding:24px"><h2>Transcript: #${interaction.channel.name}</h2>${rows}</body></html>`;
+      const att = new AttachmentBuilder(Buffer.from(html, 'utf8'), { name: `transcript-${interaction.channel.name}.html` });
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Transcript Exported', 'Attached HTML transcript below.')], files: [att] });
+    }
+    if (sub === 'blacklist') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const u = interaction.options.getUser('user', true);
+      const blocked = interaction.options.getBoolean('blocked', true);
+      const resolvedClient = client || interaction.client;
+      const list = new Set((await resolvedClient.db?.get(`ticket_bl:${interaction.guildId}`).catch(() => null)) || []);
+      if (blocked) list.add(u.id);
+      else list.delete(u.id);
+      await resolvedClient.db?.set(`ticket_bl:${interaction.guildId}`, [...list]);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Ticket Blacklist', `${blocked ? 'Blocked' : 'Unblocked'} <@${u.id}>.`)] });
+    }
 
     try {
       const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });

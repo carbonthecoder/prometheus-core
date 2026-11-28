@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
-import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
+import { cozyEmbed, errorEmbed, successEmbed } from '../../utils/embeds.js';
 import { getLevelingConfig, saveLevelingConfig } from '../../services/leveling.js';
 import { botHasPermission } from '../../utils/permissionGuard.js';
 import { TitanBotError, ErrorTypes, handleInteractionError } from '../../utils/errorHandler.js';
@@ -59,6 +59,15 @@ export default {
         .setDescription('Set a member exact level')
         .addUserOption((opt) => opt.setName('user').setDescription('Target member').setRequired(true))
         .addIntegerOption((opt) => opt.setName('level').setDescription('Exact level').setMinValue(0).setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('reward').setDescription('Set or remove a role reward for reaching a level')
+        .addIntegerOption((o) => o.setName('level').setDescription('Target level').setMinValue(1).setRequired(true))
+        .addRoleOption((o) => o.setName('role').setDescription('Role to grant (leave blank to remove)'))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('voicexp').setDescription('Toggle Voice XP for active voice channel members')
+        .addBooleanOption((o) => o.setName('enabled').setDescription('Enable or disable').setRequired(true))
     ),
   category: 'Leveling',
 
@@ -67,6 +76,30 @@ export default {
     if (sub === 'add') return levelAdd.execute(interaction, config, client);
     if (sub === 'remove') return levelRemove.execute(interaction, config, client);
     if (sub === 'set') return levelSet.execute(interaction, config, client);
+
+    if (sub === 'reward') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const lvl = interaction.options.getInteger('level', true);
+      const role = interaction.options.getRole('role');
+      const resolvedClient = client || interaction.client;
+      const rewards = (await resolvedClient.db?.get(`level_rewards:${interaction.guildId}`).catch(() => null)) || {};
+      if (role) rewards[lvl] = role.id;
+      else delete rewards[lvl];
+      await resolvedClient.db?.set(`level_rewards:${interaction.guildId}`, rewards);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Level Reward Updated', role ? `Level \`${lvl}\` → <@&${role.id}>` : `Removed reward for Level \`${lvl}\`.`)]
+      });
+    }
+
+    if (sub === 'voicexp') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const enabled = interaction.options.getBoolean('enabled', true);
+      const resolvedClient = client || interaction.client;
+      await resolvedClient.db?.set(`voicexp:${interaction.guildId}`, enabled);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Voice XP Updated', `Voice XP is now **${enabled ? 'Enabled' : 'Disabled'}**.`)]
+      });
+    }
 
     try {
       const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });

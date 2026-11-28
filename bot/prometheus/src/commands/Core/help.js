@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { sapphireCard, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { ICONS } from '../../utils/icons.js';
-import { getGuildPrefix } from '../../services/prefixService.js';
+import { getGuildPrefix, PREFIX_COMMAND_COUNT } from '../../services/prefixService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -112,7 +112,7 @@ function buildHomeEmbed(grouped, totalActions, prefix, clientId) {
     title: "Hey, I'm Prometheus",
     lines: [
       `• My prefix for this server is \`${prefix}\``,
-      `• Total commands: \`${totalActions}\``,
+      `• Total commands: \`${totalActions + PREFIX_COMMAND_COUNT}\``,
       '',
       verticalList,
       '',
@@ -185,24 +185,26 @@ export default {
       ? buildCategoryEmbed('Music', [...(grouped.Music || []), ...(grouped.JoinToCreate || []), ...(grouped.Voice || [])], prefix)
       : buildHomeEmbed(grouped, totalActions, prefix, resolvedClient?.user?.id);
 
-    const msg = await InteractionHelper.safeEditReply(interaction, {
+    await InteractionHelper.safeEditReply(interaction, {
       embeds: [initialEmbed],
       components: [new ActionRowBuilder().addComponents(select)]
     });
-
-    if (!msg?.createMessageComponentCollector) return;
-    const collector = msg.createMessageComponentCollector({ time: 180_000 });
-    collector.on('collect', async (i) => {
-      if (i.user.id !== interaction.user.id) {
-        return i.reply({ content: 'Run `/help` yourself to browse commands.', ephemeral: true });
-      }
-      if (i.isStringSelectMenu() && i.customId === 'help_dyn_cat') {
-        const chosen = i.values[0];
-        if (chosen === '__home__') {
-          return i.update({ embeds: [buildHomeEmbed(grouped, totalActions, prefix, resolvedClient?.user?.id)] });
-        }
-        return i.update({ embeds: [buildCategoryEmbed(chosen, grouped[chosen] || [], prefix)] });
-      }
-    });
   }
 };
+
+export async function handleHelpSelect(interaction, client) {
+  const resolvedClient = client || interaction.client;
+  const prefix = await getGuildPrefix(resolvedClient, interaction.guildId);
+  const { grouped, totalActions } = await collectCommandsByCategory(resolvedClient);
+  const chosen = interaction.values?.[0];
+
+  if (chosen === '__home__') {
+    return interaction.update({
+      embeds: [buildHomeEmbed(grouped, totalActions, prefix, resolvedClient?.user?.id)]
+    });
+  }
+
+  return interaction.update({
+    embeds: [buildCategoryEmbed(chosen, grouped[chosen] || [], prefix)]
+  });
+}

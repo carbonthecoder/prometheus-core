@@ -80,7 +80,47 @@ export default {
         .setDescription('Send an anonymous confession or set the confession channel')
         .addStringOption((o) => o.setName('message').setDescription('Anonymous confession text').setRequired(false))
         .addChannelOption((o) => o.setName('channel').setDescription('[Admin] Set confession channel').addChannelTypes(ChannelType.GuildText).setRequired(false))
-    ),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('event')
+        .setDescription('Create an interactive Event RSVP card')
+        .addStringOption((o) => o.setName('title').setDescription('Event title').setRequired(true))
+        .addStringOption((o) => o.setName('when').setDescription('Date/time text').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('schedule')
+        .setDescription('Schedule a delayed announcement in this channel')
+        .addIntegerOption((o) => o.setName('minutes').setDescription('Delay in minutes').setMinValue(1).setMaxValue(1440).setRequired(true))
+        .addStringOption((o) => o.setName('message').setDescription('Announcement text').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('bumpreminder')
+        .setDescription('Enable/disable 2-hour Disboard bump reminder in this channel')
+        .addBooleanOption((o) => o.setName('enabled').setDescription('Enable or disable').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('autoslowmode')
+        .setDescription('Toggle adaptive channel slowmode during chat spikes')
+        .addBooleanOption((o) => o.setName('enabled').setDescription('Enable or disable').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('alerts')
+        .setDescription('Set channel for GitHub / YouTube / Twitch alerts')
+        .addChannelOption((o) => o.setName('channel').setDescription('Alert channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+        .addStringOption((o) => o.setName('source').setDescription('Platform').setRequired(true).addChoices(
+          { name: 'YouTube', value: 'youtube' },
+          { name: 'Twitch', value: 'twitch' },
+          { name: 'GitHub', value: 'github' }
+        ))
+        .addStringOption((o) => o.setName('handle').setDescription('Channel or repo handle').setRequired(true))
+    )
+    .addSubcommand((s) => s.setName('afklist').setDescription('View currently AFK members in this server'))
+    .addSubcommand((s) => s.setName('tagclear').setDescription('[Admin] Clear all server tags')),
 
   async execute(interaction, config, client) {
     const sub = interaction.options.getSubcommand();
@@ -228,6 +268,59 @@ export default {
       else cfg.autoresponders[trigger] = reply;
       await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
       return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('AutoResponder Updated', reply ? `Added \`${trigger}\`.` : `Removed \`${trigger}\`.`)] });
+    }
+
+    if (sub === 'event') {
+      const title = interaction.options.getString('title', true);
+      const when = interaction.options.getString('when', true);
+      await interaction.channel.send({
+        embeds: [sapphireCard({ title, lines: [`**When:** \`${when}\``, `**Host:** <@${interaction.user.id}>`], color: SAPPHIRE_COLORS.accent })]
+      });
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Event Posted', `Created **${title}**.`)] });
+    }
+
+    if (sub === 'schedule') {
+      const mins = interaction.options.getInteger('minutes', true);
+      const text = interaction.options.getString('message', true);
+      setTimeout(() => {
+        interaction.channel?.send({ embeds: [sapphireCard({ title: 'Scheduled Announcement', lines: [text], color: SAPPHIRE_COLORS.accent })] }).catch(() => {});
+      }, mins * 60_000);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Scheduled', `Message will post in **${mins}m**.`)] });
+    }
+
+    if (sub === 'bumpreminder') {
+      const enabled = interaction.options.getBoolean('enabled', true);
+      cfg.bumpChannelId = enabled ? interaction.channelId : null;
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Bump Reminder', enabled ? `Enabled in <#${interaction.channelId}>.` : 'Disabled.')] });
+    }
+
+    if (sub === 'autoslowmode') {
+      const enabled = interaction.options.getBoolean('enabled', true);
+      cfg.autoslowmode = enabled;
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('AutoSlowmode', enabled ? 'Enabled.' : 'Disabled.')] });
+    }
+
+    if (sub === 'alerts') {
+      const ch = interaction.options.getChannel('channel', true);
+      const source = interaction.options.getString('source', true);
+      const handle = interaction.options.getString('handle', true);
+      cfg.alerts = cfg.alerts || {};
+      cfg.alerts[`${source}:${handle}`] = ch.id;
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Alert Saved', `${source} \`${handle}\` → <#${ch.id}>.`)] });
+    }
+
+    if (sub === 'afklist') {
+      const entries = Object.entries(cfg.afk || {}).map(([id, v]) => `• <@${id}> — ${v.reason}`);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'AFK Members', lines: [entries.length ? entries.slice(0, 20).join('\n') : 'No one is AFK.'] })] });
+    }
+
+    if (sub === 'tagclear') {
+      cfg.tags = {};
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Tags Cleared', 'All server tags deleted.')] });
     }
   }
 };

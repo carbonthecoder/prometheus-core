@@ -17,6 +17,19 @@ export default {
         .addUserOption((o) => o.setName('user').setDescription('Target member').setRequired(true))
     )
     .addSubcommand((s) => s.setName('weekly').setDescription('Claim weekly coin reward'))
+    .addSubcommand((s) => s.setName('monthly').setDescription('Claim monthly coin reward'))
+    .addSubcommand((s) => s.setName('fish').setDescription('Go fishing for coins'))
+    .addSubcommand((s) => s.setName('mine').setDescription('Mine ores for coins'))
+    .addSubcommand((s) => s.setName('dig').setDescription('Dig for buried coins'))
+    .addSubcommand((s) =>
+      s.setName('gift').setDescription('Send a coin gift to another member')
+        .addUserOption((o) => o.setName('user').setDescription('Recipient').setRequired(true))
+        .addIntegerOption((o) => o.setName('amount').setDescription('Coins').setMinValue(10).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('bio').setDescription('Set your profile bio')
+        .addStringOption((o) => o.setName('text').setDescription('Bio text').setRequired(true).setMaxLength(120))
+    )
     .addSubcommand((s) =>
       s
         .setName('rep')
@@ -121,6 +134,52 @@ export default {
       eco.lastWeekly = now;
       await setEconomyData(resolvedClient, guildId, userId, eco);
       return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Weekly Claimed', `Received **+$${pay.toLocaleString()}**!`)] });
+    }
+
+    if (sub === 'monthly') {
+      const mMs = 30 * 86400_000;
+      if (eco.lastMonthly && now - eco.lastMonthly < mMs) {
+        const days = Math.ceil((mMs - (now - eco.lastMonthly)) / 86400_000);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Cooldown', `Next monthly reward in **${days}d**.`)] });
+      }
+      const pay = Math.round(10000 * mult.coinMultiplier);
+      eco.wallet = (eco.wallet || 0) + pay;
+      eco.lastMonthly = now;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Monthly Claimed', `Received **+$${pay.toLocaleString()}**!`)] });
+    }
+
+    if (sub === 'fish' || sub === 'mine' || sub === 'dig') {
+      const cdField = `last_${sub}`;
+      if (eco[cdField] && now - eco[cdField] < 45_000) {
+        const secs = Math.ceil((45_000 - (now - eco[cdField])) / 1000);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Cooldown', `Wait **${secs}s** before you ${sub} again.`)] });
+      }
+      const pay = Math.round((60 + Math.floor(Math.random() * 140)) * mult.coinMultiplier);
+      eco.wallet = (eco.wallet || 0) + pay;
+      eco[cdField] = now;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      const verb = sub === 'fish' ? 'Caught a haul worth' : sub === 'mine' ? 'Mined ore worth' : 'Dug up treasure worth';
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed(sub.toUpperCase(), `${verb} **+$${pay}**!`)] });
+    }
+
+    if (sub === 'gift') {
+      const target = interaction.options.getUser('user', true);
+      const amt = interaction.options.getInteger('amount', true);
+      if (target.id === userId || target.bot) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Pick another human member.')] });
+      if ((eco.wallet || 0) < amt) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${amt}** in wallet.`)] });
+      const targetEco = await getEconomyData(resolvedClient, guildId, target.id);
+      eco.wallet -= amt;
+      targetEco.wallet = (targetEco.wallet || 0) + amt;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      await setEconomyData(resolvedClient, guildId, target.id, targetEco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Gift Sent', `Gifted **$${amt.toLocaleString()}** to <@${target.id}>.`)] });
+    }
+
+    if (sub === 'bio') {
+      const text = interaction.options.getString('text', true).trim();
+      await resolvedClient.db?.set(`bio:${guildId}:${userId}`, text);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Bio Saved', text)] });
     }
 
     if (sub === 'rep') {
