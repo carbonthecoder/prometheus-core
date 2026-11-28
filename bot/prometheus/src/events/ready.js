@@ -5,6 +5,7 @@ import { reconcileReactionRoleMessages } from "../services/reactionRoleService.j
 import { InviteService } from "../services/inviteService.js";
 import { sweepExpiredLicenses } from "../services/licensingService.js";
 import { syncGuildCommands } from "../handlers/commandLoader.js";
+import { musicService } from "../services/musicService.js";
 
 export default {
   name: Events.ClientReady,
@@ -20,6 +21,14 @@ export default {
 
       for (const guild of client.guilds.cache.values()) {
         InviteService.initGuildInvites(guild).catch(() => {});
+        client.db?.get(`music_247:${guild.id}`).then(async (cfg) => {
+          if (!cfg?.enabled || !cfg?.channelId) return;
+          const vc = guild.channels.cache.get(cfg.channelId);
+          if (!vc) return;
+          const q = musicService.getQueue(guild.id);
+          await q.connect(vc).catch(() => {});
+          q.stay247 = true;
+        }).catch(() => {});
       }
 
       setInterval(() => {

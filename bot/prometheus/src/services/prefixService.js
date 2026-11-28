@@ -9,6 +9,7 @@ import { getEconomyData, setEconomyData } from '../utils/economy.js';
 import { getAutomationConfig, saveAutomationConfig } from './automationService.js';
 import { QOTD_PROMPTS } from './engagementService.js';
 import { ICONS } from '../utils/icons.js';
+import { buildLeaderboardEmbed } from '../commands/Leveling/leaderboard.js';
 
 export const DEFAULT_PREFIX = '!';
 
@@ -21,7 +22,7 @@ export const PREFIX_COMMANDS = [
   'purge', 'kick', 'ban', 'unban', 'mute', 'unmute', 'role', 'lock', 'unlock', 'slowmode', 'nuke', 'quarantine', 'unquarantine', 'warn', 'clearwarns', 'nick',
   'vc lock', 'vc unlock', 'vc hide', 'vc show', 'vc claim',
   'tclose', 'tclaim', 'trename',
-  'bal', 'work', 'crime', 'daily', 'weekly', 'monthly', 'fish', 'mine', 'dig', 'rep', 'qotd', 'afk', 'level', 'rewards'
+  'bal', 'work', 'crime', 'daily', 'weekly', 'monthly', 'fish', 'mine', 'dig', 'rep', 'qotd', 'afk', 'level', 'rewards', 'lb'
 ];
 
 export const PREFIX_COMMAND_COUNT = PREFIX_COMMANDS.length;
@@ -160,8 +161,20 @@ async function handleMusicPrefix(cmd, args, message, prefix) {
   }
 
   if (cmd === '247') {
-    queue.stay247 = !queue.stay247;
-    await message.reply({ embeds: [successEmbed('24/7 Mode', `24/7 mode is now **${queue.stay247 ? 'Enabled' : 'Disabled'}**.`)] }).catch(() => {});
+    const sub = (args[0] || '').toLowerCase();
+    const key = `music_247:${message.guild.id}`;
+    if (sub === 'leave' || sub === 'off') {
+      queue.stay247 = false;
+      await message.client.db?.delete(key).catch(() => {});
+      queue.stop();
+      await message.reply({ embeds: [successEmbed('24/7 Mode Disabled', 'Left the voice channel.')] }).catch(() => {});
+      return true;
+    }
+    if (!vc) return message.reply({ embeds: [errorEmbed('Join a voice channel first (or use `/247`).')] }).catch(() => {});
+    await queue.connect(vc);
+    queue.stay247 = true;
+    await message.client.db?.set(key, { enabled: true, channelId: vc.id }).catch(() => {});
+    await message.reply({ embeds: [successEmbed('24/7 Mode Enabled', `Staying online in <#${vc.id}>. Use \`${prefix}247 leave\` to disconnect.`)] }).catch(() => {});
     return true;
   }
 
@@ -598,6 +611,15 @@ async function handleVoiceEconomyPrefix(cmd, args, message, client, prefix) {
     eco[field] = now;
     await setEconomyData(client, message.guild.id, message.author.id, eco);
     await message.reply({ embeds: [successEmbed(cmd.toUpperCase(), `Earned **+$${pay.toLocaleString()}**!`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'lb' || cmd === 'leaderboard') {
+    const rawType = (args[0] || 'level').toLowerCase();
+    const alias = { msgs: 'messages', msg: 'messages', chat: 'messages', voice: 'vc', cash: 'money', rich: 'money', bal: 'money', inv: 'invites', boost: 'boosters', streak: 'streaks', bump: 'bumps' };
+    const type = alias[rawType] || rawType;
+    const embed = await buildLeaderboardEmbed(message.guild, client, type);
+    await message.reply({ embeds: [embed] }).catch(() => {});
     return true;
   }
 

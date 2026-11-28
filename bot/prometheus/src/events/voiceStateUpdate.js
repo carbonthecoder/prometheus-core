@@ -11,6 +11,7 @@ import { logger } from '../utils/logger.js';
 import EconomyService from '../services/economyService.js';
 import { musicService } from '../services/musicService.js';
 import { sendVcControlPanel } from '../utils/vcPanel.js';
+import { recordVoiceSession } from '../services/activityService.js';
 
 const voiceJoinTimes = new Map(); // Tracks when users join voice channels
 const channelCreationCooldown = new Map();
@@ -39,8 +40,24 @@ export default {
 
         const guildId = newState.guild.id;
         const userId = newState.member.id;
+        const sessionKey = `${guildId}:${userId}`;
         const cooldownKey = `${guildId}-${userId}`;
         cleanupCooldownEntries();
+
+        // Global VC time + Voice XP tracking (independent of Join-To-Create)
+        if (!oldState.channel && newState.channel) {
+            voiceJoinTimes.set(sessionKey, Date.now());
+        } else if (oldState.channel && !newState.channel && voiceJoinTimes.has(sessionKey)) {
+            const joinTime = voiceJoinTimes.get(sessionKey);
+            voiceJoinTimes.delete(sessionKey);
+            const secondsSpent = Math.floor((Date.now() - joinTime) / 1000);
+            const minutesSpent = Math.floor(secondsSpent / 60);
+            recordVoiceSession(client, guildId, userId, secondsSpent).catch(() => {});
+            if (minutesSpent > 0) {
+                const coinsEarned = minutesSpent * 10;
+                EconomyService.addMoney(client, guildId, userId, coinsEarned, 'Voice Activity Reward').catch(() => {});
+            }
+        }
 
         try {
             const config = await getJoinToCreateConfig(client, guildId);
@@ -50,30 +67,10 @@ export default {
             }
 
             if (!oldState.channel && newState.channel) {
-                // --- VOICE ECONOMY: Record Join Time ---
-                voiceJoinTimes.set(userId, Date.now());
-                // ---------------------------------------
                 await handleVoiceJoin(client, newState, config);
             }
 
             if (oldState.channel && !newState.channel) {
-                // --- VOICE ECONOMY: Calculate and Reward ---
-                if (voiceJoinTimes.has(userId)) {
-                    const joinTime = voiceJoinTimes.get(userId);
-                    const minutesSpent = Math.floor((Date.now() - joinTime) / 60000);
-                    voiceJoinTimes.delete(userId);
-
-                    if (minutesSpent > 0) {
-                        const coinsEarned = minutesSpent * 10; // 10 coins per minute
-                        try {
-                            await EconomyService.addMoney(client, guildId, userId, coinsEarned, 'Voice Activity Reward');
-                            logger.info(`[VOICE ECONOMY] Awarded ${coinsEarned} coins to ${userId} for ${minutesSpent} minutes of voice chat.`);
-                        } catch (err) {
-                            logger.error(`[VOICE ECONOMY] Failed to reward user:`, err);
-                        }
-                    }
-                }
-                // -------------------------------------------
                 await handleVoiceLeave(client, oldState, config);
             }
 

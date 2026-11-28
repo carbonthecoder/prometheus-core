@@ -21,6 +21,7 @@ import { handleAutomationMessage } from '../services/automationService.js';
 import { handleHoneypotMessage } from '../commands/Moderation/trap.js';
 import { recordAnalyticsMessage } from '../commands/ServerStats/analytics.js';
 import { handlePrefixCommand } from '../services/prefixService.js';
+import { recordUserMessage } from '../services/activityService.js';
 
 const activeEvents = new Map(); // Tracks if an event is currently running in a channel
 
@@ -49,7 +50,26 @@ export default {
       const handledPrefix = await handlePrefixCommand(message, client).catch(() => false);
       if (handledPrefix) return;
 
+      // Extra-level security: Anti-mass-mention (>=5) & Anti-Discord-invite (for non-staff/non-permitted)
+      const isStaff = message.member?.permissions?.has('ManageMessages') || message.guild.ownerId === message.author.id;
+      if (!isStaff) {
+        const mentionTotal = (message.mentions?.users?.size || 0) + (message.mentions?.roles?.size || 0);
+        const hasInvite = /(?:discord\.gg|discord\.com\/invite)\/[a-zA-Z0-9-]+/i.test(message.content || '');
+        if (mentionTotal >= 5 || hasInvite) {
+          const permitList = (await client.db?.get(`permit:${message.guild.id}`).catch(() => null)) || [];
+          const isPermitted = Array.isArray(permitList) && permitList.includes(message.author.id);
+          if (!isPermitted) {
+            const amCfg = (await client.db?.get(`automod:${message.guild.id}`).catch(() => null)) || {};
+            if ((mentionTotal >= 5 && amCfg.antiMention !== false) || (hasInvite && amCfg.antiInvite)) {
+              await message.delete().catch(() => {});
+              return;
+            }
+          }
+        }
+      }
+
       recordAnalyticsMessage(client, message.guild.id).catch(() => {});
+      recordUserMessage(client, message.guild.id, message.author.id).catch(() => {});
 
       handleAutomationMessage(message, client).catch((err) => {
         logger.debug('[AUTOMATION] handleMessage error:', err?.message);
