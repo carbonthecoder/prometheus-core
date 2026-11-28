@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { createEmbed } from '../../utils/embeds.js';
+import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { sapphireCard, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { logger } from '../../utils/logger.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
 
@@ -21,13 +21,20 @@ export default {
       const user = interaction.options.getUser("target") || interaction.user;
       const avatarUrl = user.displayAvatarURL({ size: 2048, dynamic: true });
 
-      const embed = createEmbed({ 
-        title: `${user.username}'s Avatar`, 
-        description: `[Download Link](${avatarUrl})` 
-      })
-        .setImage(avatarUrl);
+      const embed = sapphireCard({
+        author: { name: user.username, iconURL: avatarUrl },
+        image: avatarUrl,
+        color: SAPPHIRE_COLORS.neutral
+      });
 
-      await InteractionHelper.safeReply(interaction, { embeds: [embed] });
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setLabel('Open Original')
+          .setStyle(ButtonStyle.Link)
+          .setURL(avatarUrl)
+      );
+
+      await InteractionHelper.safeReply(interaction, { embeds: [embed], components: [row] });
       logger.info(`Avatar command executed`, {
         userId: interaction.user.id,
         targetUserId: user.id,

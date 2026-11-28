@@ -1,17 +1,25 @@
 import { SlashCommandBuilder } from 'discord.js';
-import { cozyEmbed, errorEmbed, successEmbed } from '../../utils/embeds.js';
+import { errorEmbed, successEmbed, warningEmbed } from '../../utils/embeds.js';
 import { musicService } from '../../services/musicService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
   data: new SlashCommandBuilder()
     .setName('skip')
-    .setDescription('Skip the currently playing track'),
+    .setDescription('Vote to skip the current track (or force-skip for mods)')
+    .addBooleanOption((opt) =>
+      opt.setName('force').setDescription('Force skip immediately (requires Manage Channels)').setRequired(false)
+    ),
 
   async execute(interaction) {
     try {
       const deferSuccess = await InteractionHelper.safeDefer(interaction);
       if (!deferSuccess) return;
+
+      const voiceChannel = interaction.member?.voice?.channel;
+      if (!voiceChannel) {
+        return interaction.editReply({ embeds: [errorEmbed('Join the voice channel first.')] });
+      }
 
       const queue = musicService.getQueue(interaction.guildId);
       if (!queue.currentTrack) {
@@ -20,22 +28,30 @@ export default {
         });
       }
 
+      const force = interaction.options.getBoolean('force') || false;
       const skippedTitle = queue.currentTrack.title;
-      queue.skip();
+      const res = queue.voteSkip(interaction.member, voiceChannel, force);
 
-      const embed = cozyEmbed({
-        symbol: '◇',
-        title: 'Track Skipped',
-        subtitle: `Skipped by @${interaction.user.username}`,
-        lines: [
-          `**Skipped Track** ${skippedTitle}`,
-          `**Remaining in Queue** ${queue.tracks.length} track(s)`
-        ],
-        footer: 'Prometheus Audio Engine · Accent #0e0d0d',
-        color: '#0e0d0d'
+      if (res.alreadyVoted) {
+        return interaction.editReply({
+          embeds: [warningEmbed(`You already voted to skip **${skippedTitle}** (${res.votes}/${res.required}).`)]
+        });
+      }
+
+      if (!res.skipped) {
+        return interaction.editReply({
+          embeds: [warningEmbed(`Vote recorded to skip **${skippedTitle}** (${res.votes}/${res.required} votes needed).`)]
+        });
+      }
+
+      return interaction.editReply({
+        embeds: [
+          successEmbed(
+            'Track Skipped',
+            `Skipped **${skippedTitle}** (${res.forced ? 'force-skipped' : `${res.votes}/${res.required} votes`}) · ${queue.tracks.length} remaining.`
+          )
+        ]
       });
-
-      return interaction.editReply({ embeds: [embed] });
     } catch (err) {
       return interaction.editReply({
         embeds: [errorEmbed('Failed to skip track.', err)]

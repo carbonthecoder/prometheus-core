@@ -1,5 +1,5 @@
-import { SlashCommandBuilder } from 'discord.js';
-import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
+import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { sapphireCard, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { getEconomyData, getMaxBankCapacity } from '../../utils/economy.js';
 import { withErrorHandling, createError, ErrorTypes } from '../../utils/errorHandler.js';
 import { logger } from '../../utils/logger.js';
@@ -49,35 +49,36 @@ export default {
             const wallet = typeof userData.wallet === 'number' ? userData.wallet : 0;
             const bank = typeof userData.bank === 'number' ? userData.bank : 0;
 
-            const embed = createEmbed({
-                title: `💰 ${targetUser.username}'s Balance`,
-                description: `Here is the current financial status for ${targetUser.username}.`,
-            })
-                .addFields(
-                    {
-                        name: "💵 Cash",
-                        value: `$${wallet.toLocaleString()}`,
-                        inline: true,
-                    },
-                    {
-                        name: "🏦 Bank",
-                        value: `$${bank.toLocaleString()} / $${maxBank.toLocaleString()}`,
-                        inline: true,
-                    },
-                    {
-                        name: "💎 Total",
-                        value: `$${(wallet + bank).toLocaleString()}`,
-                        inline: true,
-                    }
-                )
-                .setFooter({
-                    text: `Requested by ${interaction.user.tag}`,
-                    iconURL: interaction.user.displayAvatarURL(),
-                });
+            const embed = sapphireCard({
+                author: { name: targetUser.username, iconURL: targetUser.displayAvatarURL() },
+                color: SAPPHIRE_COLORS.neutral,
+                fields: [
+                    { name: 'Cash', value: `\`$${wallet.toLocaleString()}\``, inline: true },
+                    { name: 'Bank', value: `\`$${bank.toLocaleString()} / $${maxBank.toLocaleString()}\``, inline: true },
+                    { name: 'Net Worth', value: `\`$${(wallet + bank).toLocaleString()}\``, inline: true }
+                ]
+            });
+
+            const components = [];
+            if (targetUser.id === interaction.user.id) {
+                components.push(
+                    new ActionRowBuilder().addComponents(
+                        new ButtonBuilder()
+                            .setCustomId('eco_deposit_all')
+                            .setLabel('Deposit All')
+                            .setStyle(ButtonStyle.Secondary)
+                            .setDisabled(wallet <= 0 || bank >= maxBank),
+                        new ButtonBuilder()
+                            .setCustomId('eco_claim_daily')
+                            .setLabel('Claim Daily')
+                            .setStyle(ButtonStyle.Success)
+                    )
+                );
+            }
 
             logger.info(`[ECONOMY] Balance retrieved`, { userId: targetUser.id, wallet, bank });
 
-            await InteractionHelper.safeEditReply(interaction, { embeds: [embed] });
+            await InteractionHelper.safeEditReply(interaction, { embeds: [embed], components });
     }, { command: 'balance' })
 };
 

@@ -1,7 +1,8 @@
 import { SlashCommandBuilder } from 'discord.js';
-import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
+import { errorEmbed } from '../../utils/embeds.js';
 import { musicService, resolveTrack } from '../../services/musicService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { buildMusicButtons, buildMusicEmbed, getVoiceHumanCount } from '../../utils/musicUi.js';
 import { logger } from '../../utils/logger.js';
 
 export default {
@@ -30,26 +31,24 @@ export default {
       const query = interaction.options.getString('query', true).trim();
       const track = await resolveTrack(query, interaction.user);
       const queue = musicService.getQueue(interaction.guildId);
+      const wasIdle = !queue.currentTrack && queue.tracks.length === 0;
 
       await queue.connect(voiceChannel);
       queue.enqueue(track);
 
-      const embed = cozyEmbed({
-        symbol: '◇',
-        title: 'Track Enqueued',
-        subtitle: `#${voiceChannel.name}`,
-        lines: [
-          `**Title** ${track.title}`,
-          `**Duration** ${track.duration || 'Stream'}`,
-          `**Queue Position** #${queue.tracks.length + (queue.currentTrack ? 1 : 0)}`,
-          `**Requested By** @${interaction.user.username}`
-        ],
-        thumbnail: track.thumbnail || interaction.user.displayAvatarURL({ size: 256 }),
-        footer: 'Prometheus Audio · #0e0d0d',
-        color: '#0e0d0d'
+      const humans = getVoiceHumanCount(interaction.guild);
+      const embed = buildMusicEmbed({
+        track,
+        queue,
+        voiceChannel,
+        status: wasIdle ? 'Now Playing' : 'Added to Queue',
+        position: wasIdle ? 'Up Now' : `#${queue.tracks.length}`
       });
 
-      return interaction.editReply({ embeds: [embed] });
+      return interaction.editReply({
+        embeds: [embed],
+        components: buildMusicButtons(queue, humans)
+      });
     } catch (err) {
       logger.error('Error in play command:', err);
       return interaction.editReply({

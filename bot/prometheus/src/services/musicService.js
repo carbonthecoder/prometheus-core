@@ -244,6 +244,7 @@ class GuildQueue {
     this.emptyVcTimer = null;
     this.pausedForEmptyVc = false;
     this.channelId = null;
+    this.skipVotes = new Set();
   }
 
   ensurePlayer() {
@@ -383,6 +384,7 @@ class GuildQueue {
 
   async playNext() {
     this.cleanupProcess();
+    this.skipVotes.clear();
 
     if (this.tracks.length === 0) {
       this.currentTrack = null;
@@ -500,10 +502,44 @@ class GuildQueue {
 
   skip() {
     if (this.player) {
+      this.skipVotes.clear();
       this.player.stop();
       return true;
     }
     return false;
+  }
+
+  voteSkip(member, voiceChannel, force = false) {
+    if (!this.currentTrack && !this.player) {
+      return { skipped: false, empty: true, votes: 0, required: 1 };
+    }
+    const humans = voiceChannel?.members
+      ? voiceChannel.members.filter((m) => !m.user.bot).size
+      : 1;
+    const required = humans <= 1 ? 1 : Math.floor(humans / 2) + 1;
+    const isMod =
+      member?.permissions?.has?.('ManageChannels') ||
+      member?.permissions?.has?.('Administrator');
+
+    if ((force && isMod) || humans <= 1) {
+      this.skip();
+      return { skipped: true, forced: Boolean(force && isMod), votes: required, required };
+    }
+
+    const userId = member?.id || member?.user?.id;
+    const alreadyVoted = this.skipVotes.has(userId);
+    if (alreadyVoted && this.skipVotes.size < required) {
+      return { skipped: false, alreadyVoted: true, votes: this.skipVotes.size, required };
+    }
+
+    this.skipVotes.add(userId);
+    if (this.skipVotes.size >= required) {
+      const votes = this.skipVotes.size;
+      this.skip();
+      return { skipped: true, votes, required };
+    }
+
+    return { skipped: false, alreadyVoted: false, votes: this.skipVotes.size, required };
   }
 
   clearQueue() {
@@ -527,6 +563,7 @@ class GuildQueue {
     this.stay247 = false;
     this.pausedForEmptyVc = false;
     this.channelId = null;
+    this.skipVotes.clear();
     this.cleanupProcess();
     if (this.player) {
       try {

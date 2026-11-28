@@ -112,85 +112,165 @@ export function createEmbed({
   return embed;
 }
 
+export const SAPPHIRE_COLORS = Object.freeze({
+  neutral: '#2B2D31',
+  success: '#B5FF84',
+  warning: '#F59E0B',
+  error: '#EF4444',
+  accent: '#5865F2'
+});
+
+function cleanFooterText(footer) {
+  if (!footer || typeof footer !== 'string') return null;
+  const cleaned = footer
+    .replace(/\s*[·•|]\s*#0e0d0d/gi, '')
+    .replace(/^Prometheus(?:\s+(?:Audio|Licensing|Summary))?$/i, '')
+    .trim();
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+export function humanizeErrorText(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return 'Something went wrong while running this command.';
+  if (/Cannot read properties of (null|undefined)/i.test(text)) {
+    return 'Required Discord data was unavailable in this channel or server. Check bot permissions and try again.';
+  }
+  if (/Missing Permissions|50013/i.test(text)) {
+    return 'I do not have the required Discord permissions to complete that action.';
+  }
+  if (/Unknown (Message|Channel|Interaction|Member|Role)/i.test(text)) {
+    return 'That Discord message, channel, or member could not be found.';
+  }
+  if (/ECONNRESET|ETIMEDOUT|ENOTFOUND|fetch failed|Header overflow/i.test(text)) {
+    return 'External service took too long to respond. Try again in a moment.';
+  }
+  return text.length > 350 ? `${text.slice(0, 347)}...` : text;
+}
+
 /**
- * Builds an ultra-clean, minimalist "cozy noir" Discord embed.
- * Follows the Obsidian Orbit aesthetic: #0e0d0d, thin quotes '│', monospace metadata.
+ * Builds a Sapphire-style Discord card: clean typography, #2B2D31 dark blending,
+ * inline fields support, and zero decorative bar/hex clutter.
  */
 export function cozyEmbed({
-  symbol = '◇',
+  symbol = '',
   title = '',
   subtitle = null,
   lines = [],
+  fields = [],
+  author = null,
+  url = null,
   thumbnail = null,
-  footer = 'Accent #0e0d0d',
-  color = '#0e0d0d'
+  image = null,
+  footer = null,
+  color = SAPPHIRE_COLORS.neutral,
+  timestamp = false
 } = {}) {
-  const embed = new EmbedBuilder().setColor(color);
-  
+  const resolvedColor = color === '#0e0d0d' ? SAPPHIRE_COLORS.neutral : color;
+  const embed = new EmbedBuilder().setColor(resolvedColor);
+
+  if (author) {
+    embed.setAuthor(typeof author === 'string' ? { name: author.slice(0, 256) } : author);
+  }
+
   if (title) {
-    embed.setTitle(`${symbol}(${title})`);
+    const cleanSym = symbol && symbol !== '◇' ? `${symbol} ` : '';
+    embed.setTitle(`${cleanSym}${title}`.slice(0, 256));
+  }
+
+  if (url && typeof url === 'string') {
+    try { embed.setURL(url); } catch {}
   }
 
   const descParts = [];
   if (subtitle) {
-    descParts.push(`\`│\` **${subtitle}**\n`);
+    descParts.push(`**${subtitle}**`);
   }
 
   if (Array.isArray(lines) && lines.length > 0) {
-    lines.forEach(line => {
+    lines.forEach((line) => {
       if (typeof line === 'string' && line.trim()) {
-        descParts.push(`\`│\` ${line}`);
+        descParts.push(line);
       }
     });
   }
 
   if (descParts.length > 0) {
-    embed.setDescription(descParts.join('\n'));
+    embed.setDescription(descParts.join('\n').slice(0, 4096));
+  }
+
+  if (Array.isArray(fields) && fields.length > 0) {
+    const valid = fields.filter((f) => f && f.name && f.value);
+    if (valid.length > 0) embed.addFields(valid.slice(0, 25));
   }
 
   if (thumbnail) {
     embed.setThumbnail(thumbnail);
   }
 
-  if (footer) {
-    embed.setFooter({ text: footer });
+  if (image) {
+    embed.setImage(image);
+  }
+
+  const cleanedFooter = cleanFooterText(footer);
+  if (cleanedFooter) {
+    embed.setFooter({ text: cleanedFooter.slice(0, 2048) });
+  }
+
+  if (timestamp) {
+    embed.setTimestamp(timestamp === true ? undefined : timestamp);
   }
 
   return embed;
 }
 
+export function sapphireCard(opts = {}) {
+  return cozyEmbed(opts);
+}
+
+function buildStatusEmbed(icon, color, title, body) {
+  const embed = new EmbedBuilder().setColor(color);
+  const cleanTitle = String(title || '').trim();
+  const cleanBody = String(body || '').trim();
+
+  if (cleanBody && !cleanBody.includes('\n') && cleanBody.length <= 120) {
+    const prefix = cleanTitle ? `**${cleanTitle}** · ` : '';
+    embed.setDescription(`${icon}  ${prefix}${cleanBody}`);
+    return embed;
+  }
+
+  if (cleanTitle) {
+    embed.setTitle(`${icon}  ${cleanTitle}`.slice(0, 256));
+  }
+  if (cleanBody) {
+    embed.setDescription(cleanBody.slice(0, 4096));
+  }
+  return embed;
+}
+
 export function errorEmbed(message, error = null, options = {}) {
-  const { showDetails = process.env.NODE_ENV !== 'production' } = options;
-  let title = 'Notice';
+  const { showDetails = false } = options;
+  let title = 'Action Failed';
   let body = message;
 
-  // Support legacy 2-string errorEmbed('Short Title', 'Longer description')
   if (typeof error === 'string' && message && message.length < 48 && !message.includes('\n')) {
     title = message;
     body = error;
     error = null;
   }
 
-  const lines = body ? [`${body}`] : [];
+  const parts = [];
+  if (body) parts.push(humanizeErrorText(body));
   if (error && showDetails) {
     const detailText = typeof error === 'string' ? error : (error.message || String(error));
-    if (detailText && detailText !== body) {
-      lines.push(formatCodeBlock(detailText));
-    }
+    const humanized = humanizeErrorText(detailText);
+    if (humanized && humanized !== parts[0]) parts.push(humanized);
   }
 
-  return cozyEmbed({
-    symbol: '◇',
-    title,
-    lines,
-    footer: 'Prometheus · #0e0d0d',
-    color: '#0e0d0d'
-  });
+  return buildStatusEmbed('✕', SAPPHIRE_COLORS.error, title, parts.join('\n'));
 }
 
 function normalizePair(arg1, arg2, fallbackTitle) {
   if (!arg2) return { message: arg1, title: fallbackTitle };
-  // Detect legacy callers passing (shortTitle, multilineOrLongBody)
   const a1Short = typeof arg1 === 'string' && arg1.length <= 52 && !arg1.includes('\n');
   const a2Body = typeof arg2 === 'string' && (arg2.includes('\n') || arg2.length > arg1.length);
   if (a1Short && a2Body) {
@@ -199,37 +279,19 @@ function normalizePair(arg1, arg2, fallbackTitle) {
   return { message: arg1, title: arg2 };
 }
 
-export function successEmbed(message, title = 'Success') {
-  const norm = normalizePair(message, title, 'Success');
-  return cozyEmbed({
-    symbol: '◇',
-    title: norm.title,
-    lines: norm.message ? norm.message.split('\n') : [],
-    footer: 'Prometheus · #0e0d0d',
-    color: '#0e0d0d'
-  });
+export function successEmbed(message, title = '') {
+  const norm = normalizePair(message, title, '');
+  return buildStatusEmbed('✓', SAPPHIRE_COLORS.success, norm.title, norm.message);
 }
 
-export function infoEmbed(message, title = 'Information') {
-  const norm = normalizePair(message, title, 'Information');
-  return cozyEmbed({
-    symbol: '◇',
-    title: norm.title,
-    lines: norm.message ? norm.message.split('\n') : [],
-    footer: 'Prometheus · #0e0d0d',
-    color: '#0e0d0d'
-  });
+export function infoEmbed(message, title = '') {
+  const norm = normalizePair(message, title, '');
+  return buildStatusEmbed('◈', SAPPHIRE_COLORS.neutral, norm.title, norm.message);
 }
 
-export function warningEmbed(message, title = 'Warning') {
-  const norm = normalizePair(message, title, 'Warning');
-  return cozyEmbed({
-    symbol: '◇',
-    title: norm.title,
-    lines: norm.message ? norm.message.split('\n') : [],
-    footer: 'Prometheus · #0e0d0d',
-    color: '#0e0d0d'
-  });
+export function warningEmbed(message, title = '') {
+  const norm = normalizePair(message, title, '');
+  return buildStatusEmbed('⚠', SAPPHIRE_COLORS.warning, norm.title, norm.message);
 }
 
 export function formatUser(user) {

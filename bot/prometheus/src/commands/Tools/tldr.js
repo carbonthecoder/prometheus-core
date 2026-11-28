@@ -1,7 +1,7 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import { summarizeChannel } from '../../services/aiService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { cozyEmbed, errorEmbed } from '../../utils/embeds.js';
+import { sapphireCard, errorEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -12,7 +12,22 @@ export default {
     await InteractionHelper.safeDefer(interaction);
 
     try {
-      const fetched = await interaction.channel.messages.fetch({ limit: 100 });
+      const channel =
+        interaction.channel ||
+        (await interaction.client.channels.fetch(interaction.channelId).catch(() => null));
+
+      if (!channel?.messages?.fetch) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            errorEmbed(
+              'Summary Unavailable',
+              'Could not read recent messages in this channel. Make sure I have View Channel and Read Message History permissions.'
+            )
+          ]
+        });
+      }
+
+      const fetched = await channel.messages.fetch({ limit: 100 });
       const msgList = typeof fetched?.values === 'function' ? [...fetched.values()] : [];
 
       const userMessages = msgList
@@ -27,22 +42,24 @@ export default {
       }
 
       const summary = await summarizeChannel(userMessages);
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId('ui_dismiss').setLabel('Dismiss').setStyle(ButtonStyle.Secondary)
+      );
 
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [
-          cozyEmbed({
-            symbol: '◇',
-            title: 'Channel TL;DR',
-            subtitle: `#${interaction.channel?.name || 'channel'}`,
+          sapphireCard({
+            author: { name: `#${channel.name || 'channel'} · ${userMessages.length} messages` },
+            title: 'Channel Summary',
             lines: summary.split('\n'),
-            footer: 'Prometheus Summary · #0e0d0d',
-            color: '#0e0d0d'
+            color: SAPPHIRE_COLORS.neutral
           })
-        ]
+        ],
+        components: [row]
       });
     } catch (err) {
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [errorEmbed('Summary Failed', err.message)]
+        embeds: [errorEmbed('Summary Unavailable', err?.message)]
       });
     }
   }
