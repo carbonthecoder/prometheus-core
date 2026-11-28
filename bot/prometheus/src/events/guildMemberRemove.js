@@ -15,7 +15,16 @@ export default {
   async execute(member) {
     try {
         const { guild, user } = member;
-        
+
+        // Save sticky roles if configured
+        try {
+          const stickyIds = (await member.client.db?.get(`sticky_roles:${guild.id}`).catch(() => null)) || [];
+          if (stickyIds.length) {
+            const held = member.roles.cache.filter((r) => stickyIds.includes(r.id)).map((r) => r.id);
+            if (held.length) await member.client.db?.set(`sticky_user:${guild.id}:${member.id}`, held).catch(() => {});
+          }
+        } catch {}
+
         const welcomeConfig = await getWelcomeConfig(member.client, guild.id);
         
         const goodbyeChannelId = welcomeConfig?.goodbyeChannelId;

@@ -75,7 +75,27 @@ export default {
       s.setName('softban').setDescription('Ban and unban a user to purge their recent messages')
         .addUserOption((o) => o.setName('user').setDescription('User to softban').setRequired(true))
     )
-    .addSubcommand((s) => s.setName('audit').setDescription('Scan server roles for dangerous permissions')),
+    .addSubcommand((s) => s.setName('audit').setDescription('Scan server roles for dangerous permissions'))
+    .addSubcommand((s) =>
+      s.setName('voicemute').setDescription('Server-mute or unmute a member in voice')
+        .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
+        .addBooleanOption((o) => o.setName('muted').setDescription('Mute or unmute').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('voicedeafen').setDescription('Server-deafen or undeafen a member in voice')
+        .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
+        .addBooleanOption((o) => o.setName('deafened').setDescription('Deafen or undeafen').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('voicemove').setDescription('Move a member to another voice channel')
+        .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
+        .addChannelOption((o) => o.setName('channel').setDescription('Destination VC').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('voicedisconnect').setDescription('Disconnect a member from voice')
+        .addUserOption((o) => o.setName('user').setDescription('Member').setRequired(true))
+    )
+    .addSubcommand((s) => s.setName('banlist').setDescription('List active server bans')),
 
   async execute(interaction, config, client) {
     await InteractionHelper.safeDefer(interaction, true);
@@ -254,6 +274,36 @@ export default {
             ]
           })
         ]
+      });
+    }
+
+    if (sub === 'voicemute' || sub === 'voicedeafen' || sub === 'voicemove' || sub === 'voicedisconnect') {
+      const target = interaction.options.getMember('user');
+      if (!target?.voice?.channel) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Member is not in a voice channel.')] });
+      if (sub === 'voicemute') {
+        const muted = interaction.options.getBoolean('muted', true);
+        await target.voice.setMute(muted);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Voice Mute Updated', `<@${target.id}> muted: \`${muted}\`.`)] });
+      }
+      if (sub === 'voicedeafen') {
+        const deafened = interaction.options.getBoolean('deafened', true);
+        await target.voice.setDeaf(deafened);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Voice Deafen Updated', `<@${target.id}> deafened: \`${deafened}\`.`)] });
+      }
+      if (sub === 'voicemove') {
+        const ch = interaction.options.getChannel('channel', true);
+        await target.voice.setChannel(ch);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Member Moved', `Moved <@${target.id}> to <#${ch.id}>.`)] });
+      }
+      await target.voice.disconnect(`Disconnected by ${interaction.user.tag}`);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Disconnected', `Removed <@${target.id}> from voice.`)] });
+    }
+
+    if (sub === 'banlist') {
+      const bans = await guild.bans.fetch({ limit: 25 }).catch(() => null);
+      const lines = bans ? [...bans.values()].map((b) => `• **${b.user.tag}** (\`${b.user.id}\`) — ${b.reason || 'No reason'}`) : [];
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `Server Bans (${lines.length})`, lines: [lines.length ? lines.join('\n').slice(0, 3800) : 'No active bans.'] })]
       });
     }
   }

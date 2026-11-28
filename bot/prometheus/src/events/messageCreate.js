@@ -91,6 +91,18 @@ export default {
         logger.debug('[AUTOMATION] handleMessage error:', err?.message);
       });
 
+      // Auto-Thread & Auto-Delete channel rules
+      client.db?.get(`automation:${message.guild.id}`).then(async (aCfg) => {
+        if (!aCfg) return;
+        if (aCfg.autothreadChannels?.includes(message.channel.id) && !message.channel.isThread?.()) {
+          await message.startThread({ name: `${message.author.username} · Discussion`, autoArchiveDuration: 1440 }).catch(() => {});
+        }
+        const delSecs = aCfg.autodeleteChannels?.[message.channel.id];
+        if (delSecs > 0) {
+          setTimeout(() => message.delete().catch(() => {}), delSecs * 1000);
+        }
+      }).catch(() => {});
+
       handleEngagementMessage(message, client).catch((err) => {
         logger.debug('[ENGAGEMENT] handleMessage error:', err?.message);
       });

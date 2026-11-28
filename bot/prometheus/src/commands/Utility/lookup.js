@@ -45,7 +45,13 @@ export default {
       s.setName('baseconvert').setDescription('Convert a number between binary, decimal, and hex')
         .addStringOption((o) => o.setName('value').setDescription('Number string').setRequired(true))
         .addIntegerOption((o) => o.setName('from_base').setDescription('Base (2, 10, 16)').setMinValue(2).setMaxValue(36).setRequired(true))
-    ),
+    )
+    .addSubcommand((s) =>
+      s.setName('perms').setDescription('Inspect a member effective server permissions')
+        .addUserOption((o) => o.setName('user').setDescription('Member (default: you)'))
+    )
+    .addSubcommand((s) => s.setName('bots').setDescription('List all bot accounts in this server'))
+    .addSubcommand((s) => s.setName('admins').setDescription('List all human members with Administrator permission')),
 
   async execute(interaction) {
     const sub = interaction.options.getSubcommand();
@@ -219,6 +225,25 @@ export default {
       if (Number.isNaN(dec)) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Invalid number for that base.')] });
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [sapphireCard({ title: 'Base Conversion', fields: [{ name: 'Binary', value: `\`${dec.toString(2)}\``, inline: true }, { name: 'Decimal', value: `\`${dec}\``, inline: true }, { name: 'Hex', value: `\`0x${dec.toString(16).toUpperCase()}\``, inline: true }] })]
+      });
+    }
+    if (sub === 'perms') {
+      const m = interaction.options.getMember('user') || interaction.member;
+      const perms = m.permissions.toArray().slice(0, 24).map((p) => `\`${p}\``).join(', ');
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `${m.user.username}'s Permissions`, lines: [perms || 'No permissions.'] })]
+      });
+    }
+    if (sub === 'bots') {
+      const bots = [...interaction.guild.members.cache.values()].filter((m) => m.user.bot).slice(0, 30).map((m) => `• <@${m.id}> (\`${m.user.tag}\`)`);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `Server Bots (${bots.length})`, lines: [bots.length ? bots.join('\n') : 'No bots cached.'] })]
+      });
+    }
+    if (sub === 'admins') {
+      const admins = [...interaction.guild.members.cache.values()].filter((m) => !m.user.bot && m.permissions.has('Administrator')).slice(0, 30).map((m) => `• <@${m.id}> (\`${m.user.username}\`)`);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `Server Administrators (${admins.length})`, lines: [admins.length ? admins.join('\n') : 'None found.'] })]
       });
     }
   }

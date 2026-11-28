@@ -45,6 +45,13 @@ export default {
       sub
         .setName('status')
         .setDescription('Inspect current antinuke status and trusted administrators')
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName('config')
+        .setDescription('Set burst threshold and punishment mode')
+        .addIntegerOption(opt => opt.setName('burst_limit').setDescription('Actions in 10s before trigger (2-10)').setMinValue(2).setMaxValue(10).setRequired(true))
+        .addStringOption(opt => opt.setName('punishment').setDescription('Punishment mode').setRequired(true).addChoices({ name: 'Ban + Strip Roles', value: 'ban' }, { name: 'Strip Roles + Quarantine', value: 'strip' }))
     ),
 
   async execute(interaction) {
@@ -77,6 +84,17 @@ export default {
         return interaction.editReply({ embeds: [embed] });
       }
 
+      if (sub === 'config') {
+        const burstLimit = interaction.options.getInteger('burst_limit', true);
+        const punishment = interaction.options.getString('punishment', true);
+        antinuke.burstLimit = burstLimit;
+        antinuke.punishment = punishment;
+        await updateGuildConfig(interaction.client, interaction.guildId, { antinuke });
+        return interaction.editReply({
+          embeds: [successEmbed('Antinuke Configured', `Burst Limit: \`${burstLimit} / 10s\` · Punishment: \`${punishment}\`.`)]
+        });
+      }
+
       if (sub === 'whitelist') {
         const user = interaction.options.getUser('user', true);
         const action = interaction.options.getString('action', true);
@@ -107,6 +125,17 @@ export default {
         return interaction.editReply({ embeds: [embed] });
       }
 
+      if (sub === 'config') {
+        const burstLimit = interaction.options.getInteger('burst_limit', true);
+        const punishment = interaction.options.getString('punishment', true);
+        antinuke.burstLimit = burstLimit;
+        antinuke.punishment = punishment;
+        await updateGuildConfig(interaction.client, interaction.guildId, { antinuke });
+        return interaction.editReply({
+          embeds: [successEmbed('Antinuke Configured', `Burst Limit: \`${burstLimit} / 10s\` · Punishment: \`${punishment}\`.`)]
+        });
+      }
+
       if (sub === 'status') {
         const isEnabled = antinuke.enabled !== false;
         const wl = antinuke.whitelist || [];
@@ -127,6 +156,17 @@ export default {
         });
 
         return interaction.editReply({ embeds: [embed] });
+      }
+
+      if (sub === 'config') {
+        const burstLimit = interaction.options.getInteger('burst_limit', true);
+        const punishment = interaction.options.getString('punishment', true);
+        antinuke.burstLimit = burstLimit;
+        antinuke.punishment = punishment;
+        await updateGuildConfig(interaction.client, interaction.guildId, { antinuke });
+        return interaction.editReply({
+          embeds: [successEmbed('Antinuke Configured', `Burst Limit: \`${burstLimit} / 10s\` · Punishment: \`${punishment}\`.`)]
+        });
       }
     } catch (err) {
       logger.error('Error executing antinuke command:', err);

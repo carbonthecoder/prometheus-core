@@ -29,6 +29,21 @@ export default {
             .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
             .setRequired(true)
         )
+    )
+    .addSubcommand((sub) =>
+      sub.setName('approve').setDescription('Approve a suggestion by message ID (Staff)')
+        .addStringOption((opt) => opt.setName('message_id').setDescription('Suggestion message ID').setRequired(true))
+        .addStringOption((opt) => opt.setName('note').setDescription('Staff note').setRequired(false))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('deny').setDescription('Deny a suggestion by message ID (Staff)')
+        .addStringOption((opt) => opt.setName('message_id').setDescription('Suggestion message ID').setRequired(true))
+        .addStringOption((opt) => opt.setName('note').setDescription('Reason').setRequired(false))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('consider').setDescription('Mark a suggestion as under consideration (Staff)')
+        .addStringOption((opt) => opt.setName('message_id').setDescription('Suggestion message ID').setRequired(true))
+        .addStringOption((opt) => opt.setName('note').setDescription('Staff note').setRequired(false))
     ),
 
   async execute(interaction) {
@@ -37,6 +52,25 @@ export default {
       if (!deferSuccess) return;
 
       const sub = interaction.options.getSubcommand();
+
+      if (sub === 'approve' || sub === 'deny' || sub === 'consider') {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          return interaction.editReply({ embeds: [errorEmbed('Missing Permission', 'Manage Server is required.')] });
+        }
+        const msgId = interaction.options.getString('message_id', true).trim();
+        const note = interaction.options.getString('note') || 'Reviewed by staff.';
+        const guildConfig = await getGuildConfig(interaction.client, interaction.guildId);
+        const ch = guildConfig?.suggestionChannelId ? interaction.guild.channels.cache.get(guildConfig.suggestionChannelId) : interaction.channel;
+        const msg = await ch?.messages?.fetch(msgId).catch(() => null);
+        if (!msg) return interaction.editReply({ embeds: [errorEmbed('Not Found', 'Could not find that suggestion message.')] });
+        const statusLabel = sub === 'approve' ? 'APPROVED' : sub === 'deny' ? 'DENIED' : 'UNDER CONSIDERATION';
+        const color = sub === 'approve' ? '#B5FF84' : sub === 'deny' ? '#EF4444' : '#F59E0B';
+        const oldText = msg.embeds?.[0]?.description || '';
+        await msg.edit({
+          embeds: [cozyEmbed({ symbol: '◇', title: `Suggestion · ${statusLabel}`, lines: [oldText, '', `**Staff Note (${interaction.user.username}):** ${note}`], color })]
+        }).catch(() => {});
+        return interaction.editReply({ embeds: [cozyEmbed({ symbol: '◇', title: `Marked ${statusLabel}`, lines: [`Updated suggestion \`${msgId}\`.`] })] });
+      }
 
       if (sub === 'setup') {
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {

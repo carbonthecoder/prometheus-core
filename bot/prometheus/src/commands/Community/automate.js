@@ -120,7 +120,17 @@ export default {
         .addStringOption((o) => o.setName('handle').setDescription('Channel or repo handle').setRequired(true))
     )
     .addSubcommand((s) => s.setName('afklist').setDescription('View currently AFK members in this server'))
-    .addSubcommand((s) => s.setName('tagclear').setDescription('[Admin] Clear all server tags')),
+    .addSubcommand((s) => s.setName('tagclear').setDescription('[Admin] Clear all server tags'))
+    .addSubcommand((s) =>
+      s.setName('autothread').setDescription('Toggle auto-thread creation on every message in a channel')
+        .addChannelOption((o) => o.setName('channel').setDescription('Target channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+        .addBooleanOption((o) => o.setName('enabled').setDescription('Enable or disable').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('autodelete').setDescription('Auto-delete messages in a channel after X seconds (0 to disable)')
+        .addChannelOption((o) => o.setName('channel').setDescription('Target channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+        .addIntegerOption((o) => o.setName('seconds').setDescription('Delay in seconds (0-300)').setMinValue(0).setMaxValue(300).setRequired(true))
+    ),
 
   async execute(interaction, config, client) {
     const sub = interaction.options.getSubcommand();
@@ -321,6 +331,27 @@ export default {
       cfg.tags = {};
       await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
       return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Tags Cleared', 'All server tags deleted.')] });
+    }
+
+    if (sub === 'autothread') {
+      const ch = interaction.options.getChannel('channel', true);
+      const enabled = interaction.options.getBoolean('enabled', true);
+      const set = new Set(cfg.autothreadChannels || []);
+      if (enabled) set.add(ch.id);
+      else set.delete(ch.id);
+      cfg.autothreadChannels = [...set];
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Auto-Thread Updated', `<#${ch.id}> auto-thread: **${enabled ? 'ON' : 'OFF'}**.`)] });
+    }
+
+    if (sub === 'autodelete') {
+      const ch = interaction.options.getChannel('channel', true);
+      const secs = interaction.options.getInteger('seconds', true);
+      cfg.autodeleteChannels = cfg.autodeleteChannels || {};
+      if (secs <= 0) delete cfg.autodeleteChannels[ch.id];
+      else cfg.autodeleteChannels[ch.id] = secs;
+      await saveAutomationConfig(resolvedClient, interaction.guildId, cfg);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Auto-Delete Updated', secs > 0 ? `<#${ch.id}> messages delete after \`${secs}s\`.` : `Auto-delete disabled for <#${ch.id}>.`)] });
     }
   }
 };

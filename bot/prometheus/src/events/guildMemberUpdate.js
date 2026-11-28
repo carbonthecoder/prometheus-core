@@ -10,6 +10,29 @@ export default {
     try {
       if (!newMember.guild) return;
 
+      // Boost Greet
+      if (!oldMember.premiumSinceTimestamp && newMember.premiumSinceTimestamp) {
+        const bg = await newMember.client.db?.get(`boost_greet:${newMember.guild.id}`).catch(() => null);
+        if (bg?.channelId && bg?.message) {
+          const ch = newMember.guild.channels.cache.get(bg.channelId);
+          if (ch?.isTextBased?.()) {
+            const text = bg.message.replace(/\{user\}/g, `<@${newMember.id}>`).replace(/\{server\}/g, newMember.guild.name);
+            await ch.send({ content: text }).catch(() => {});
+          }
+        }
+      }
+
+      // Anti-Hoist on nickname change
+      if (oldMember.nickname !== newMember.nickname && !newMember.user?.bot) {
+        const { getAutomodConfig } = await import('../services/automodService.js');
+        const am = await getAutomodConfig(newMember.client, newMember.guild.id);
+        const name = newMember.displayName || '';
+        if (am?.antihoist !== false && /^[!$@#%^&*()_+=\-[\]{}|\\:;"'<>,.?/~`]/.test(name)) {
+          const clean = name.replace(/^[!$@#%^&*()_+=\-[\]{}|\\:;"'<>,.?/~`\s]+/, '').trim() || 'Member';
+          await newMember.setNickname(clean.slice(0, 32), 'Prometheus Anti-Hoist').catch(() => {});
+        }
+      }
+
       const fields = [];
 
       

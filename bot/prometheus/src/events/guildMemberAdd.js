@@ -40,6 +40,21 @@ export default {
                     return;
                 }
             }
+            if (am?.antihoist !== false && !user.bot) {
+                const name = member.displayName || '';
+                if (/^[!$@#%^&*()_+=\-[\]{}|\\:;"'<>,.?/~`]/.test(name)) {
+                    const clean = name.replace(/^[!$@#%^&*()_+=\-[\]{}|\\:;"'<>,.?/~`\s]+/, '').trim() || 'Member';
+                    await member.setNickname(clean.slice(0, 32), 'Prometheus Anti-Hoist').catch(() => {});
+                }
+            }
+            const stickyIds = (await member.client.db?.get(`sticky_roles:${guild.id}`).catch(() => null)) || [];
+            const savedUserRoles = (await member.client.db?.get(`sticky_user:${guild.id}:${member.id}`).catch(() => null)) || [];
+            const toRestore = savedUserRoles.filter((id) => stickyIds.includes(id));
+            if (toRestore.length) await member.roles.add(toRestore, 'Sticky role restore').catch(() => {});
+            const joinDm = await member.client.db?.get(`joindm:${guild.id}`).catch(() => null);
+            if (joinDm && !user.bot) {
+                await member.send(joinDm.replace(/\{user\}/g, `<@${member.id}>`).replace(/\{server\}/g, guild.name)).catch(() => {});
+            }
         } catch {}
 
         // --- FORT KNOX RAID DETECTION ---

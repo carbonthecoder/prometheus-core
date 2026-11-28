@@ -56,6 +56,15 @@ export default {
               { name: 'Both', value: 'both' }
             )
         )
+    )
+    .addSubcommand((sub) =>
+      sub.setName('boost').setDescription('Configure Server Boost thank-you announcements')
+        .addChannelOption((opt) => opt.setName('channel').setDescription('Announcement channel').addChannelTypes(ChannelType.GuildText).setRequired(true))
+        .addStringOption((opt) => opt.setName('message').setDescription('Thank-you message ({user}, {server})').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('joindm').setDescription('Set or clear an automatic welcome DM for new members')
+        .addStringOption((opt) => opt.setName('message').setDescription('DM text (leave blank to disable)').setRequired(false))
     ),
 
   async execute(interaction, config, client) {
@@ -73,6 +82,23 @@ export default {
     const resolvedClient = client || interaction.client;
 
     try {
+      if (sub === 'boost') {
+        const ch = interaction.options.getChannel('channel', true);
+        const msg = interaction.options.getString('message', true);
+        await (client || interaction.client).db?.set(`boost_greet:${guild.id}`, { channelId: ch.id, message: msg });
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [cozyEmbed({ symbol: '◇', title: 'Boost Greet Configured', lines: [`**Channel** <#${ch.id}>`, `**Message** ${msg}`], color: '#0e0d0d' })]
+        });
+      }
+      if (sub === 'joindm') {
+        const msg = interaction.options.getString('message');
+        const db = (client || interaction.client).db;
+        if (!msg) await db?.delete(`joindm:${guild.id}`).catch(() => {});
+        else await db?.set(`joindm:${guild.id}`, msg);
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [cozyEmbed({ symbol: '◇', title: 'Join DM Updated', lines: [msg ? `New members will receive: \`${msg}\`` : 'Join DM disabled.'], color: '#0e0d0d' })]
+        });
+      }
       if (sub === 'disable') {
         const target = interaction.options.getString('target', true);
         const patch = {};

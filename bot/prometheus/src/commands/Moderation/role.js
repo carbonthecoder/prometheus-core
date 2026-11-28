@@ -70,6 +70,19 @@ export default {
     .addSubcommand((s) =>
       s.setName('info').setDescription('Inspect role details and member count')
         .addRoleOption((o) => o.setName('role').setDescription('Role').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('boosterrole').setDescription('Create or customize your personal Server Booster role')
+        .addStringOption((o) => o.setName('name').setDescription('Role name').setRequired(true))
+        .addStringOption((o) => o.setName('color').setDescription('Hex color (e.g. #B5FF84)').setRequired(false))
+    )
+    .addSubcommand((s) =>
+      s.setName('sticky').setDescription('Toggle sticky-role (re-applied if member leaves and rejoins)')
+        .addRoleOption((o) => o.setName('role').setDescription('Role to toggle sticky').setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('members').setDescription('List members who have a specific role')
+        .addRoleOption((o) => o.setName('role').setDescription('Role to inspect').setRequired(true))
     ),
 
   async execute(interaction, config, client) {
@@ -77,6 +90,45 @@ export default {
     const resolvedClient = client || interaction.client;
     const sub = interaction.options.getSubcommand();
     const botTop = interaction.guild.members.me?.roles?.highest?.position || 0;
+
+    if (sub === 'boosterrole') {
+      if (!interaction.member?.premiumSinceTimestamp && interaction.guild.ownerId !== interaction.user.id) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Boosters Only', 'You must be boosting this server to claim a booster role.')] });
+      }
+      const name = interaction.options.getString('name', true).slice(0, 50);
+      const hex = (interaction.options.getString('color') || '#B5FF84').replace(/^#?/, '#');
+      const mapKey = `booster_roles:${interaction.guildId}`;
+      const map = (await resolvedClient.db?.get(mapKey).catch(() => null)) || {};
+      let role = map[interaction.user.id] ? interaction.guild.roles.cache.get(map[interaction.user.id]) : null;
+      if (role) {
+        await role.edit({ name, color: /^#[0-9a-f]{6}$/i.test(hex) ? hex : undefined }).catch(() => {});
+      } else {
+        role = await interaction.guild.roles.create({ name, color: /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#B5FF84', reason: `Booster role for ${interaction.user.tag}` });
+        map[interaction.user.id] = role.id;
+        await resolvedClient.db?.set(mapKey, map);
+      }
+      if (!interaction.member.roles.cache.has(role.id)) await interaction.member.roles.add(role).catch(() => {});
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Booster Role Ready', `Updated <@&${role.id}>.`)] });
+    }
+
+    if (sub === 'sticky') {
+      const role = interaction.options.getRole('role', true);
+      const key = `sticky_roles:${interaction.guildId}`;
+      const list = new Set((await resolvedClient.db?.get(key).catch(() => null)) || []);
+      const added = !list.has(role.id);
+      if (added) list.add(role.id);
+      else list.delete(role.id);
+      await resolvedClient.db?.set(key, [...list]);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Sticky Role Updated', `<@&${role.id}> is now **${added ? 'Sticky' : 'Normal'}**.`)] });
+    }
+
+    if (sub === 'members') {
+      const role = interaction.options.getRole('role', true);
+      const list = [...role.members.values()].slice(0, 30).map((m) => `• <@${m.id}> (\`${m.user.username}\`)`);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `${role.name} Members (${role.members.size})`, lines: [list.length ? list.join('\n') : 'No members hold this role.'] })]
+      });
+    }
 
     if (sub === 'vanity') {
       const text = interaction.options.getString('text', true).trim().toLowerCase();
