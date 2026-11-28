@@ -290,6 +290,29 @@ export async function revokeByPaymentId(paymentId, reasonStatus = 'disputed') {
   return res.rowCount > 0;
 }
 
+export async function sweepExpiredLicenses(client, syncGuildFn) {
+  if (!postgresDb.isAvailable()) return 0;
+  try {
+    await ensureTable();
+    const res = await postgresDb.pool.query(
+      `UPDATE ${TABLE}
+       SET status = 'expired', updated_at = NOW()
+       WHERE status = 'active' AND expires_at IS NOT NULL AND expires_at <= NOW()
+       RETURNING guild_id`
+    );
+    for (const row of res.rows) {
+      if (row.guild_id && client?.guilds?.cache?.has(row.guild_id) && typeof syncGuildFn === 'function') {
+        const g = client.guilds.cache.get(row.guild_id);
+        await syncGuildFn(client, g).catch(() => {});
+      }
+    }
+    return res.rowCount;
+  } catch (err) {
+    logger.warn('[LICENSE] Expiry sweep failed:', err.message);
+    return 0;
+  }
+}
+
 export function cancelUnactivatedLeave(guildId) {
   const key = String(guildId);
   const timer = unactivatedTimers.get(key);

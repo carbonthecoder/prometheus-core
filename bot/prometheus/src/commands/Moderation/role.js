@@ -70,6 +70,13 @@ export default {
     if (sub === 'add' || sub === 'remove') {
       const member = interaction.options.getMember('user');
       if (!member) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Member not found.')] });
+      const botTop = interaction.guild.members.me?.roles?.highest?.position || 0;
+      if (role.position >= botTop) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Move my role above **${role.name}** to assign it.`)] });
+      }
+      if (role.position >= interaction.member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('You cannot manage a role equal to or above your highest role.')] });
+      }
       if (sub === 'add') await member.roles.add(role);
       else await member.roles.remove(role);
       return InteractionHelper.safeEditReply(interaction, {

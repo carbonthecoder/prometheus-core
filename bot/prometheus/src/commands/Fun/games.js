@@ -4,6 +4,12 @@ import { errorEmbed, sapphireCard, successEmbed, warningEmbed, SAPPHIRE_COLORS }
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export const activeGames = new Map(); // messageId -> gameState
+setInterval(() => {
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [id, st] of activeGames.entries()) {
+    if ((st.createdAt || 0) < cutoff) activeGames.delete(id);
+  }
+}, 5 * 60 * 1000).unref();
 
 function buildXoRows(board, disabled = false) {
   const rows = [];
@@ -139,7 +145,7 @@ export default {
         components: buildXoRows(board)
       });
       if (msg?.id) {
-        activeGames.set(msg.id, { type: 'xo', board, xId: userId, oId: opp.id, turn: userId, mark: 'X' });
+        activeGames.set(msg.id, { type: 'xo', board, xId: userId, oId: opp.id, turn: userId, mark: 'X', createdAt: Date.now() });
       }
       return;
     }
@@ -168,7 +174,7 @@ export default {
         components: buildBjButtons(false)
       });
       if (msg?.id) {
-        activeGames.set(msg.id, { type: 'bj', userId, guildId, bet, player, dealer });
+        activeGames.set(msg.id, { type: 'bj', userId, guildId, bet, player, dealer, createdAt: Date.now() });
       }
       return;
     }

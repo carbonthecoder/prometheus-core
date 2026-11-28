@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { getColor } from '../config/bot.js';
+import { ICONS } from './icons.js';
 
 export function createEmbed({
   title = '',
@@ -151,6 +152,10 @@ export function humanizeErrorText(raw) {
  * Builds a Sapphire-style Discord card: clean typography, #2B2D31 dark blending,
  * inline fields support, and zero decorative bar/hex clutter.
  */
+function stripCustomEmojiTags(str) {
+  return String(str || '').replace(/<a?:[a-zA-Z0-9_]+:\d+>\s*/g, '').trim();
+}
+
 export function cozyEmbed({
   symbol = '',
   title = '',
@@ -169,7 +174,13 @@ export function cozyEmbed({
   const embed = new EmbedBuilder().setColor(resolvedColor);
 
   if (author) {
-    embed.setAuthor(typeof author === 'string' ? { name: author.slice(0, 256) } : author);
+    if (typeof author === 'string') {
+      const clean = stripCustomEmojiTags(author);
+      if (clean) embed.setAuthor({ name: clean.slice(0, 256) });
+    } else {
+      const cleanName = stripCustomEmojiTags(author.name);
+      embed.setAuthor({ ...author, name: (cleanName || 'Prometheus').slice(0, 256) });
+    }
   }
 
   if (title) {
@@ -266,7 +277,7 @@ export function errorEmbed(message, error = null, options = {}) {
     if (humanized && humanized !== parts[0]) parts.push(humanized);
   }
 
-  return buildStatusEmbed('✕', SAPPHIRE_COLORS.error, title, parts.join('\n'));
+  return buildStatusEmbed(ICONS.cross, SAPPHIRE_COLORS.error, title, parts.join('\n'));
 }
 
 function normalizePair(arg1, arg2, fallbackTitle) {
@@ -281,17 +292,17 @@ function normalizePair(arg1, arg2, fallbackTitle) {
 
 export function successEmbed(message, title = '') {
   const norm = normalizePair(message, title, '');
-  return buildStatusEmbed('✓', SAPPHIRE_COLORS.success, norm.title, norm.message);
+  return buildStatusEmbed(ICONS.check, SAPPHIRE_COLORS.success, norm.title, norm.message);
 }
 
 export function infoEmbed(message, title = '') {
   const norm = normalizePair(message, title, '');
-  return buildStatusEmbed('◈', SAPPHIRE_COLORS.neutral, norm.title, norm.message);
+  return buildStatusEmbed(ICONS.info, SAPPHIRE_COLORS.neutral, norm.title, norm.message);
 }
 
 export function warningEmbed(message, title = '') {
   const norm = normalizePair(message, title, '');
-  return buildStatusEmbed('⚠', SAPPHIRE_COLORS.warning, norm.title, norm.message);
+  return buildStatusEmbed(ICONS.warn, SAPPHIRE_COLORS.warning, norm.title, norm.message);
 }
 
 export function formatUser(user) {

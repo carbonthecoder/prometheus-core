@@ -4,8 +4,7 @@ import { ICONS } from './icons.js';
 
 export function buildVcControlPanel(channel, ownerId) {
   const embed = sapphireCard({
-    author: { name: `${ICONS.music}  Voice Room Controls` },
-    title: channel?.name || 'Temporary Voice',
+    title: `${ICONS.music}  ${channel?.name || 'Temporary Voice'}`,
     lines: [
       `Owner: <@${ownerId}> · Limit: \`${channel?.userLimit || 'Unlimited'}\``,
       'Use the buttons below or `/vc` commands to manage your room.'

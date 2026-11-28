@@ -112,8 +112,7 @@ export default {
                   return await InteractionHelper.safeEditReply(interaction, {
                     embeds: [
                       sapphireCard({
-                        author: { name: `${ICONS.shield}  License Required` },
-                        title: 'This Server Is Not Activated',
+                        title: `${ICONS.shield}  This Server Is Not Activated`,
                         lines: [
                           'All **99** Prometheus commands unlock immediately after activation.',
                           'Run `/activate <key>` or click below to start a **72-hour free trial**.'

@@ -1,8 +1,6 @@
 import {
   SlashCommandBuilder,
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   StringSelectMenuBuilder
 } from 'discord.js';
 import fs from 'fs/promises';
@@ -85,34 +83,51 @@ async function collectCommandsByCategory(client) {
 function buildCategoryEmbed(catName, items, prefix) {
   const icon = CATEGORY_ICONS[catName] || ICONS.tools;
   const lines = items.map((item) => {
-    const subStr = item.subs.length ? ` \`(${item.subs.slice(0, 6).join(', ')}${item.subs.length > 6 ? ', ...' : ''})\`` : '';
-    return `\`/${item.name}\`${subStr} — ${item.desc}`;
+    const subStr = item.subs.length
+      ? ` \`(${item.subs.slice(0, 6).join(', ')}${item.subs.length > 6 ? ', ...' : ''})\``
+      : '';
+    return `> ${icon} » \`/${item.name}\`${subStr} — ${item.desc}`;
   });
 
   return sapphireCard({
-    author: { name: `${icon}  ${catName} Commands` },
-    title: `Default Prefix: ${prefix}  ·  Slash: /`,
-    lines: [lines.join('\n').slice(0, 3900)],
+    title: `${icon}  ${catName}`,
+    lines: [
+      `• My prefix for this server is \`${prefix}\``,
+      '',
+      lines.join('\n').slice(0, 3800)
+    ],
+    color: SAPPHIRE_COLORS.neutral
+  });
+}
+
+function buildHomeEmbed(grouped, totalActions, prefix, clientId) {
+  const cats = Object.keys(grouped).sort();
+  const verticalList = cats
+    .map((c) => `> ${CATEGORY_ICONS[c] || ICONS.tools} » **${c}**`)
+    .join('\n');
+
+  const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${clientId || '1532437892318892144'}&permissions=8&scope=bot%20applications.commands`;
+
+  return sapphireCard({
+    title: "Hey, I'm Prometheus",
+    lines: [
+      `• My prefix for this server is \`${prefix}\``,
+      `• Total commands: \`${totalActions}\``,
+      '',
+      verticalList,
+      '',
+      '**Links**',
+      `[Invite me](${inviteUrl}) · [Support Server](https://discord.gg/QnWNz2dKCE)`
+    ],
     color: SAPPHIRE_COLORS.neutral
   });
 }
 
 export async function createInitialHelpMenu(client, guildId) {
   const prefix = await getGuildPrefix(client, guildId);
-  const { grouped, totalTop, totalActions } = await collectCommandsByCategory(client);
-  const cats = Object.keys(grouped).sort();
+  const { grouped, totalActions } = await collectCommandsByCategory(client);
   return {
-    embeds: [
-      sapphireCard({
-        author: { name: `${ICONS.boost}  Prometheus Command Center` },
-        title: `${totalTop} Slash Commands · ${totalActions} Total Actions`,
-        lines: [
-          `**Default Prefix:** \`${prefix}\``,
-          cats.map((c) => `${CATEGORY_ICONS[c] || ICONS.tools} **${c}** (\`${grouped[c].length}\`)`).join('  ·  ')
-        ],
-        color: SAPPHIRE_COLORS.accent
-      })
-    ]
+    embeds: [buildHomeEmbed(grouped, totalActions, prefix, client?.user?.id)]
   };
 }
 
@@ -128,7 +143,7 @@ export default {
     await InteractionHelper.safeDefer(interaction);
     const resolvedClient = client || interaction.client;
     const prefix = await getGuildPrefix(resolvedClient, interaction.guildId);
-    const { grouped, totalTop, totalActions } = await collectCommandsByCategory(resolvedClient);
+    const { grouped, totalActions } = await collectCommandsByCategory(resolvedClient);
 
     const query = interaction.options.getString('search')?.trim().toLowerCase();
     if (query) {
@@ -136,16 +151,16 @@ export default {
       for (const [cat, items] of Object.entries(grouped)) {
         for (const item of items) {
           if (item.name.includes(query) || item.subs.some((s) => s.includes(query))) {
-            matches.push(`**/${item.name}** (${cat})${item.subs.length ? ` → \`${item.subs.join(', ')}\`` : ''}\n${item.desc}`);
+            matches.push(`> ${CATEGORY_ICONS[cat] || ICONS.tools} » **/${item.name}**${item.subs.length ? ` \`(${item.subs.join(', ')})\`` : ''}\n${item.desc}`);
           }
         }
       }
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [
           sapphireCard({
-            author: { name: `${ICONS.tools}  Command Search: ${query}` },
+            title: `${ICONS.tools}  Search: ${query}`,
             lines: [matches.length ? matches.slice(0, 10).join('\n\n') : `No commands matched \`${query}\`.`],
-            color: SAPPHIRE_COLORS.accent
+            color: SAPPHIRE_COLORS.neutral
           })
         ]
       });
@@ -154,42 +169,25 @@ export default {
     const cats = Object.keys(grouped).sort();
     const isVoiceContext = interaction.channel?.isVoiceBased?.();
 
-    const buildOverview = () =>
-      sapphireCard({
-        author: { name: `${ICONS.boost}  Prometheus Command Center` },
-        title: `${totalTop} Slash Commands · ${totalActions} Total Actions`,
-        lines: [
-          `**Default Prefix:** \`${prefix}\` (e.g. \`${prefix}play\`, \`${prefix}snipe\`, \`${prefix}av\`, \`${prefix}bal\`, \`${prefix}qotd\`)`,
-          'Pick a category below to view every command and subcommand.',
-          '',
-          cats.map((c) => `${CATEGORY_ICONS[c] || ICONS.tools} **${c}** (\`${grouped[c].length}\`)`).join('  ·  ')
-        ],
-        color: SAPPHIRE_COLORS.accent
-      });
-
     const select = new StringSelectMenuBuilder()
       .setCustomId('help_dyn_cat')
-      .setPlaceholder('Select a command module...')
-      .addOptions(
-        cats.slice(0, 25).map((c) => ({
-          label: `${c} (${grouped[c].length})`,
+      .setPlaceholder('Select a module to view commands')
+      .addOptions([
+        { label: 'Home Overview', value: '__home__', description: 'Return to main command directory' },
+        ...cats.slice(0, 24).map((c) => ({
+          label: c,
           value: c,
-          description: `View ${c} commands & subcommands`
+          description: `View ${c} commands`
         }))
-      );
-
-    const btnRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('help_dyn_home').setLabel('Overview').setEmoji(ICONS.boost).setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId('help_dyn_vc').setLabel('Music & VC').setEmoji(ICONS.music).setStyle(ButtonStyle.Primary)
-    );
+      ]);
 
     const initialEmbed = isVoiceContext && grouped.Music
       ? buildCategoryEmbed('Music', [...(grouped.Music || []), ...(grouped.JoinToCreate || []), ...(grouped.Voice || [])], prefix)
-      : buildOverview();
+      : buildHomeEmbed(grouped, totalActions, prefix, resolvedClient?.user?.id);
 
     const msg = await InteractionHelper.safeEditReply(interaction, {
       embeds: [initialEmbed],
-      components: [new ActionRowBuilder().addComponents(select), btnRow]
+      components: [new ActionRowBuilder().addComponents(select)]
     });
 
     if (!msg?.createMessageComponentCollector) return;
@@ -200,14 +198,10 @@ export default {
       }
       if (i.isStringSelectMenu() && i.customId === 'help_dyn_cat') {
         const chosen = i.values[0];
+        if (chosen === '__home__') {
+          return i.update({ embeds: [buildHomeEmbed(grouped, totalActions, prefix, resolvedClient?.user?.id)] });
+        }
         return i.update({ embeds: [buildCategoryEmbed(chosen, grouped[chosen] || [], prefix)] });
-      }
-      if (i.customId === 'help_dyn_home') {
-        return i.update({ embeds: [buildOverview()] });
-      }
-      if (i.customId === 'help_dyn_vc') {
-        const vcItems = [...(grouped.Music || []), ...(grouped.JoinToCreate || []), ...(grouped.Voice || [])];
-        return i.update({ embeds: [buildCategoryEmbed('Music & Voice', vcItems, prefix)] });
       }
     });
   }

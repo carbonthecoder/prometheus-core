@@ -26,7 +26,11 @@ export default {
     name: 'voiceStateUpdate',
     async execute(oldState, newState, client) {
         try {
-            musicService.handleVoiceStateUpdate(oldState, newState);
+            if (oldState.member?.id === client.user?.id && oldState.channelId && !newState.channelId) {
+                musicService.deleteQueue(oldState.guild.id);
+            } else {
+                musicService.handleVoiceStateUpdate(oldState, newState);
+            }
         } catch (err) {
             logger.warn('[MUSIC] voiceStateUpdate check failed:', err?.message);
         }

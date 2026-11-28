@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType } from 'discord.js';
 import { errorEmbed, sapphireCard, successEmbed, warningEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+import { pickFlavor } from '../../utils/flavor.js';
 
 export default {
   data: new SlashCommandBuilder()
@@ -48,6 +49,9 @@ export default {
       const target = interaction.options.getMember('user');
       const reason = interaction.options.getString('reason') || 'Quarantined by staff';
       if (!target) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Member not found.')] });
+      if (target.roles.highest.position >= interaction.member.roles.highest.position && guild.ownerId !== interaction.user.id) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Role hierarchy prevents quarantining this member.')] });
+      }
 
       const roleIds = target.roles.cache
         .filter((r) => r.id !== guild.id && !r.managed)
@@ -70,7 +74,7 @@ export default {
       if (qRole) await target.roles.add(qRole, reason).catch(() => {});
 
       return InteractionHelper.safeEditReply(interaction, {
-        embeds: [successEmbed('Quarantined', `Isolated <@${target.id}> and saved **${roleIds.length}** roles.`)]
+        embeds: [successEmbed('Quarantined', `Isolated <@${target.id}> and saved **${roleIds.length}** roles.\n*${pickFlavor('quarantine')}*`)]
       });
     }
 

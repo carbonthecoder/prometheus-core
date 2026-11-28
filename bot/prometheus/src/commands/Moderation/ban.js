@@ -5,6 +5,7 @@ import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { ModerationService } from '../../services/moderationService.js';
 import { handleInteractionError } from '../../utils/errorHandler.js';
+import { pickFlavor } from '../../utils/flavor.js';
 export default {
     data: new SlashCommandBuilder()
         .setName("ban")
@@ -44,8 +45,8 @@ export default {
             await InteractionHelper.universalReply(interaction, {
                 embeds: [
                     successEmbed(
-                        `🚫 **Banned** ${user.tag}`,
-                        `**Target:** <@${user.id}>\n**Reason:** ${reason}\n**Case ID:** #${result.caseId}`,
+                        `Banned ${user.tag}`,
+                        `**Target:** <@${user.id}>\n**Reason:** ${reason}\n**Case ID:** \`#${result.caseId}\`\n*${pickFlavor('ban')}*`,
                     ),
                 ],
             });
