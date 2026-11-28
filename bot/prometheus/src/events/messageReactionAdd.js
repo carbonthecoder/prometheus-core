@@ -2,14 +2,21 @@ import { Events, EmbedBuilder } from 'discord.js';
 import { logger } from '../utils/logger.js';
 
 const STARBOARD_THRESHOLD = 3;
-// In production, we'd store which messages have been starboarded in the DB
-const starboardedMessages = new Set(); 
+const starboardedMessages = new Set();
+const translatedCache = new Set();
+
+const FLAG_LANGS = {
+    '🇪🇸': 'es', '🇫🇷': 'fr', '🇩🇪': 'de', '🇯🇵': 'ja', '🇰🇷': 'ko',
+    '🇮🇳': 'hi', '🇧🇷': 'pt', '🇷🇺': 'ru', '🇸🇦': 'ar', '🇨🇳': 'zh-CN',
+    '🇺🇸': 'en', '🇬🇧': 'en'
+};
 
 export default {
     name: Events.MessageReactionAdd,
     once: false,
     
     async execute(reaction, user) {
+        if (user?.bot) return;
         if (reaction.partial) {
             try {
                 await reaction.fetch();
@@ -17,6 +24,33 @@ export default {
                 logger.error('Something went wrong when fetching the message:', error);
                 return;
             }
+        }
+
+        const flagLang = FLAG_LANGS[reaction.emoji?.name];
+        if (flagLang && reaction.message?.content?.trim()) {
+            const cacheKey = `${reaction.message.id}:${flagLang}`;
+            if (!translatedCache.has(cacheKey)) {
+                translatedCache.add(cacheKey);
+                try {
+                    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${flagLang}&dt=t&q=${encodeURIComponent(reaction.message.content.slice(0, 1200))}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    const translated = Array.isArray(data?.[0]) ? data[0].map((seg) => seg[0]).join('') : null;
+                    if (translated && translated.trim() && translated.trim() !== reaction.message.content.trim()) {
+                        const { sapphireCard, SAPPHIRE_COLORS } = await import('../utils/embeds.js');
+                        await reaction.message.reply({
+                            embeds: [
+                                sapphireCard({
+                                    author: { name: `${reaction.emoji.name} Translation (${flagLang.toUpperCase()})` },
+                                    lines: [translated.slice(0, 2000)],
+                                    color: SAPPHIRE_COLORS.neutral
+                                })
+                            ]
+                        }).catch(() => {});
+                    }
+                } catch {}
+            }
+            return;
         }
 
         if (reaction.emoji.name !== '⭐') return;

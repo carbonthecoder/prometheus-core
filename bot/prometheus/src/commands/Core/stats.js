@@ -18,15 +18,18 @@ export default {
         0,
       );
       const nodeVersion = process.version;
+      const upSec = Math.floor(process.uptime());
+      const upStr = `${Math.floor(upSec / 3600)}h ${Math.floor((upSec % 3600) / 60)}m ${upSec % 60}s`;
 
-      const embed = createEmbed({ title: "📊 System Statistics", description: "Real-time performance metrics." }).addFields(
-        { name: "Servers", value: `${totalGuilds}`, inline: true },
-        { name: "Users", value: `${totalMembers}`, inline: true },
-        { name: "Node.js", value: `${nodeVersion}`, inline: true },
-        { name: "Discord.js", value: `v${version}`, inline: true },
+      const embed = createEmbed({ title: "System Statistics", description: "Real-time performance & uptime." }).addFields(
+        { name: "Servers", value: `\`${totalGuilds}\``, inline: true },
+        { name: "Users", value: `\`${totalMembers}\``, inline: true },
+        { name: "Uptime", value: `\`${upStr}\``, inline: true },
+        { name: "Node.js", value: `\`${nodeVersion}\``, inline: true },
+        { name: "Discord.js", value: `\`v${version}\``, inline: true },
         {
           name: "Memory Usage",
-          value: `${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)} MB`,
+          value: `\`${(process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)} MB\``,
           inline: true,
         },
       );

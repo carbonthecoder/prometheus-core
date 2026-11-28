@@ -154,6 +154,36 @@ export async function activateLicense(guildId, rawKey, userId) {
   return { licenseKey: key, guildId: String(guildId) };
 }
 
+export async function startTrialLicense(guildId, userId) {
+  if (!postgresDb.isAvailable()) {
+    throw new Error('Licensing database is temporarily unavailable.');
+  }
+  await ensureTable();
+  const gid = String(guildId);
+
+  const existing = await postgresDb.pool.query(
+    `SELECT license_key, status, expires_at FROM ${TABLE} WHERE guild_id = $1 OR payment_id = $2 LIMIT 1`,
+    [gid, `trial:${gid}`]
+  );
+  if (existing.rows.length > 0) {
+    const row = existing.rows[0];
+    if (row.status === 'active' && (!row.expires_at || new Date(row.expires_at) > new Date())) {
+      throw new Error('This server already has an active license or trial.');
+    }
+    throw new Error('This server has already used its 3-day free trial.');
+  }
+
+  const key = `TRL-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+  const expiresAt = new Date(Date.now() + 3 * 86400_000);
+  await postgresDb.pool.query(
+    `INSERT INTO ${TABLE} (license_key, guild_id, buyer_discord_id, payment_id, status, activated_at, expires_at)
+     VALUES ($1, $2, $3, $4, 'active', NOW(), $5)`,
+    [key, gid, String(userId), `trial:${gid}`, expiresAt]
+  );
+  cancelUnactivatedLeave(gid);
+  return { licenseKey: key, expiresAt };
+}
+
 export async function transferLicense(rawKey, targetGuildId, userId) {
   if (!postgresDb.isAvailable()) {
     throw new Error('Licensing database is temporarily unavailable.');

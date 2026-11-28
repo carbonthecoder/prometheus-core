@@ -91,7 +91,7 @@ export default {
 
             let guildConfig = null;
             if (interaction.guild) {
-              const licenseExempt = new Set(['activate', 'license', 'ping', 'support']);
+              const licenseExempt = new Set(['activate', 'license', 'trial', 'ping', 'support']);
               if (!licenseExempt.has(interaction.commandName)) {
                 const licensed = await isGuildLicensed(interaction.guild.id);
                 if (!licensed) {

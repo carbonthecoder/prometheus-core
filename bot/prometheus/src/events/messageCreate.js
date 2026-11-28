@@ -18,6 +18,8 @@ import { ModmailService } from '../services/modmailService.js';
 import { handleEngagementMessage } from '../services/engagementService.js';
 import { checkAutoMod } from '../services/automodService.js';
 import { handleAutomationMessage } from '../services/automationService.js';
+import { handleHoneypotMessage } from '../commands/Moderation/trap.js';
+import { recordAnalyticsMessage } from '../commands/ServerStats/analytics.js';
 
 const activeEvents = new Map(); // Tracks if an event is currently running in a channel
 
@@ -37,8 +39,13 @@ export default {
 
       if (message.author.bot) return;
 
+      const trapped = await handleHoneypotMessage(message, client).catch(() => false);
+      if (trapped) return;
+
       const blocked = await checkAutoMod(message, client).catch(() => false);
       if (blocked) return;
+
+      recordAnalyticsMessage(client, message.guild.id).catch(() => {});
 
       handleAutomationMessage(message, client).catch((err) => {
         logger.debug('[AUTOMATION] handleMessage error:', err?.message);
