@@ -115,3 +115,7 @@ export const reviewCode = async (codeSnippet) => {
 export const analyzeImage = async () => {
   return { flagged: false, isSafe: true, reason: null };
 };
+
+export const generateImage = async () => {
+  return null;
+};
