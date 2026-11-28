@@ -68,6 +68,25 @@ export default {
     .addSubcommand((sub) =>
       sub.setName('voicexp').setDescription('Toggle Voice XP for active voice channel members')
         .addBooleanOption((o) => o.setName('enabled').setDescription('Enable or disable').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('rewards').setDescription('List all configured level role rewards')
+    )
+    .addSubcommand((sub) =>
+      sub.setName('multiplier').setDescription('Set server-wide XP multiplier (0.5x - 5x)')
+        .addNumberOption((o) => o.setName('rate').setDescription('Multiplier rate').setMinValue(0.5).setMaxValue(5).setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('ignorechannel').setDescription('Toggle XP gain in a channel')
+        .addChannelOption((o) => o.setName('channel').setDescription('Channel to toggle').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('ignorerole').setDescription('Toggle XP gain for a role')
+        .addRoleOption((o) => o.setName('role').setDescription('Role to toggle').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('resetall').setDescription('Reset XP and levels for a specific user')
+        .addUserOption((o) => o.setName('user').setDescription('Target member').setRequired(true))
     ),
   category: 'Leveling',
 
@@ -98,6 +117,52 @@ export default {
       await resolvedClient.db?.set(`voicexp:${interaction.guildId}`, enabled);
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed('Voice XP Updated', `Voice XP is now **${enabled ? 'Enabled' : 'Disabled'}**.`)]
+      });
+    }
+
+    if (sub === 'rewards') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const resolvedClient = client || interaction.client;
+      const rewards = (await resolvedClient.db?.get(`level_rewards:${interaction.guildId}`).catch(() => null)) || {};
+      const lines = Object.entries(rewards).sort((a, b) => Number(a[0]) - Number(b[0])).map(([lvl, rId]) => `• Level \`${lvl}\` → <@&${rId}>`);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [cozyEmbed({ symbol: '◇', title: 'Level Role Rewards', lines: [lines.length ? lines.join('\n') : 'No level role rewards configured.'], color: '#0e0d0d' })]
+      });
+    }
+
+    if (sub === 'multiplier') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const rate = interaction.options.getNumber('rate', true);
+      const cfg = await getLevelingConfig(client, interaction.guildId);
+      await saveLevelingConfig(client, interaction.guildId, { ...cfg, xpMultiplier: rate });
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('XP Multiplier Updated', `Server XP multiplier set to \`${rate}x\`.`)]
+      });
+    }
+
+    if (sub === 'ignorechannel' || sub === 'ignorerole') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const resolvedClient = client || interaction.client;
+      const isCh = sub === 'ignorechannel';
+      const target = isCh ? interaction.options.getChannel('channel', true) : interaction.options.getRole('role', true);
+      const key = `${sub}:${interaction.guildId}`;
+      const list = new Set((await resolvedClient.db?.get(key).catch(() => null)) || []);
+      const added = !list.has(target.id);
+      if (added) list.add(target.id);
+      else list.delete(target.id);
+      await resolvedClient.db?.set(key, [...list]);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('XP Filter Updated', `${added ? 'Ignored' : 'Unignored'} ${isCh ? `<#${target.id}>` : `<@&${target.id}>`}.`)]
+      });
+    }
+
+    if (sub === 'resetall') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const user = interaction.options.getUser('user', true);
+      const resolvedClient = client || interaction.client;
+      await resolvedClient.db?.delete(`level:${interaction.guildId}:${user.id}`).catch(() => {});
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Level Reset', `Reset all XP and level progress for <@${user.id}>.`)]
       });
     }
 

@@ -88,6 +88,21 @@ export default {
       sub.setName('blacklist').setDescription('Blacklist or unblacklist a user from opening tickets')
         .addUserOption((o) => o.setName('user').setDescription('Target user').setRequired(true))
         .addBooleanOption((o) => o.setName('blocked').setDescription('Block user?').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('topic').setDescription('Update the current ticket channel topic')
+        .addStringOption((o) => o.setName('text').setDescription('New topic').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('pin').setDescription('Pin a staff notice in the current ticket')
+        .addStringOption((o) => o.setName('note').setDescription('Notice text').setRequired(true))
+    )
+    .addSubcommand((sub) =>
+      sub.setName('unclaim').setDescription('Release your claim on the current ticket')
+    )
+    .addSubcommand((sub) =>
+      sub.setName('alert').setDescription('Send a reminder ping to a user in the ticket')
+        .addUserOption((o) => o.setName('user').setDescription('User to ping').setRequired(true))
     ),
   category: 'ticket',
 
@@ -127,6 +142,30 @@ export default {
       else list.delete(u.id);
       await resolvedClient.db?.set(`ticket_bl:${interaction.guildId}`, [...list]);
       return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Ticket Blacklist', `${blocked ? 'Blocked' : 'Unblocked'} <@${u.id}>.`)] });
+    }
+    if (sub === 'topic') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const text = interaction.options.getString('text', true).slice(0, 1024);
+      await interaction.channel.setTopic(text);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Topic Updated', text)] });
+    }
+    if (sub === 'pin') {
+      await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
+      const note = interaction.options.getString('note', true);
+      const sent = await interaction.channel.send({ embeds: [cozyEmbed({ symbol: '◇', title: 'Pinned Ticket Note', lines: [note], color: '#0e0d0d' })] });
+      await sent.pin().catch(() => {});
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Pinned', 'Posted and pinned ticket note.')] });
+    }
+    if (sub === 'unclaim') {
+      await InteractionHelper.safeDefer(interaction);
+      const resolvedClient = client || interaction.client;
+      await resolvedClient.db?.delete(`ticket_claim:${interaction.channelId}`).catch(() => {});
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Ticket Unclaimed', `Released by <@${interaction.user.id}>. Any staff member may claim it.`)] });
+    }
+    if (sub === 'alert') {
+      await InteractionHelper.safeDefer(interaction);
+      const u = interaction.options.getUser('user', true);
+      return InteractionHelper.safeEditReply(interaction, { content: `<@${u.id}>`, embeds: [cozyEmbed({ symbol: '◇', title: 'Ticket Follow-Up', lines: [`<@${u.id}>, staff is waiting for your response in this ticket.`], color: '#0e0d0d' })] });
     }
 
     try {

@@ -15,11 +15,13 @@ export const DEFAULT_PREFIX = '!';
 export const PREFIX_COMMANDS = [
   'ping', 'prefix', 'help', 'uptime', 'stats',
   'play', 'skip', 'stop', 'pause', 'resume', 'queue', 'shuffle', 'loop', 'vol', 'replay', 'lyrics',
+  'autoplay', '247', 'clearqueue', 'skipto', 'remove',
   'snipe', 'av', 'banner', 'servericon', 'serverinfo', 'userinfo', 'roleinfo', 'channelinfo',
   'enlarge', 'steal', 'translate', 'crypto', 'anime', 'qr', 'hex', 'ts', 'tag', 'invites',
-  'purge', 'kick', 'ban', 'lock', 'unlock', 'slowmode', 'nuke', 'quarantine', 'unquarantine', 'warn', 'clearwarns', 'nick',
+  'purge', 'kick', 'ban', 'unban', 'mute', 'unmute', 'role', 'lock', 'unlock', 'slowmode', 'nuke', 'quarantine', 'unquarantine', 'warn', 'clearwarns', 'nick',
   'vc lock', 'vc unlock', 'vc hide', 'vc show', 'vc claim',
-  'bal', 'work', 'crime', 'daily', 'weekly', 'monthly', 'fish', 'mine', 'dig', 'rep', 'qotd', 'afk'
+  'tclose', 'tclaim', 'trename',
+  'bal', 'work', 'crime', 'daily', 'weekly', 'monthly', 'fish', 'mine', 'dig', 'rep', 'qotd', 'afk', 'level', 'rewards'
 ];
 
 export const PREFIX_COMMAND_COUNT = PREFIX_COMMANDS.length;
@@ -151,6 +153,41 @@ async function handleMusicPrefix(cmd, args, message, prefix) {
     return true;
   }
 
+  if (cmd === 'autoplay') {
+    queue.autoplay = !queue.autoplay;
+    await message.reply({ embeds: [successEmbed('Autoplay', `Autoplay is now **${queue.autoplay ? 'Enabled' : 'Disabled'}**.`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === '247') {
+    queue.stay247 = !queue.stay247;
+    await message.reply({ embeds: [successEmbed('24/7 Mode', `24/7 mode is now **${queue.stay247 ? 'Enabled' : 'Disabled'}**.`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'clearqueue') {
+    const count = queue.tracks.length;
+    queue.tracks = [];
+    await message.reply({ embeds: [successEmbed('Queue Cleared', `Removed **${count}** track(s).`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'remove' || cmd === 'skipto') {
+    const pos = parseInt(args[0], 10);
+    if (!pos || pos < 1 || pos > queue.tracks.length) {
+      return message.reply({ embeds: [errorEmbed(`Pass a queue position \`1-${queue.tracks.length || 1}\`.`)] }).catch(() => {});
+    }
+    if (cmd === 'remove') {
+      const [removed] = queue.tracks.splice(pos - 1, 1);
+      await message.reply({ embeds: [successEmbed('Removed', `Removed **${removed?.title || `#${pos}`}**.`)] }).catch(() => {});
+    } else {
+      queue.tracks.splice(0, pos - 1);
+      queue.voteSkip(message.member, vc, true);
+      await message.reply({ embeds: [successEmbed('Skipped To', `Jumped to position \`#${pos}\`.`)] }).catch(() => {});
+    }
+    return true;
+  }
+
   return false;
 }
 
@@ -238,6 +275,54 @@ async function handleModPrefix(cmd, args, message, client, prefix) {
     list.push({ reason, modId: message.author.id, at: Date.now() });
     await client.db?.set(key, list);
     await message.reply({ embeds: [warningEmbed('Warned', `<@${target.id}> · ${reason} (Total: **${list.length}**)`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'unban') {
+    if (!perms?.has(PermissionFlagsBits.BanMembers)) return false;
+    const id = args[0]?.replace(/[<@!>]/g, '');
+    if (!id || !/^\d{17,20}$/.test(id)) return message.reply({ embeds: [errorEmbed(`Usage: \`${prefix}unban <userId>\``)] }).catch(() => {});
+    await message.guild.members.unban(id, `Prefix unban by ${message.author.tag}`).catch(() => {});
+    await message.reply({ embeds: [successEmbed('Unbanned', `<@${id}> unbanned.`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'mute' || cmd === 'unmute') {
+    if (!perms?.has(PermissionFlagsBits.ModerateMembers)) return false;
+    const target = resolveMemberArg(message, args);
+    if (!target) return message.reply({ embeds: [errorEmbed(`Usage: \`${prefix}${cmd} @user [minutes]\``)] }).catch(() => {});
+    const mins = Math.min(40320, Math.max(1, parseInt(args[1], 10) || 10));
+    await target.timeout(cmd === 'mute' ? mins * 60_000 : null, `Prefix ${cmd} by ${message.author.tag}`).catch(() => {});
+    await message.reply({ embeds: [successEmbed(cmd === 'mute' ? 'Muted' : 'Unmuted', cmd === 'mute' ? `Timed out <@${target.id}> for \`${mins}m\`.` : `Removed timeout from <@${target.id}>.`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'role') {
+    if (!perms?.has(PermissionFlagsBits.ManageRoles)) return false;
+    const target = resolveMemberArg(message, args);
+    const role = message.mentions.roles.first();
+    if (!target || !role) return message.reply({ embeds: [errorEmbed(`Usage: \`${prefix}role @user @role\``)] }).catch(() => {});
+    const has = target.roles.cache.has(role.id);
+    if (has) await target.roles.remove(role).catch(() => {});
+    else await target.roles.add(role).catch(() => {});
+    await message.reply({ embeds: [successEmbed('Role Toggled', `${has ? 'Removed' : 'Added'} <@&${role.id}> ${has ? 'from' : 'to'} <@${target.id}>.`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'tclose' || cmd === 'tclaim' || cmd === 'trename') {
+    if (!perms?.has(PermissionFlagsBits.ManageChannels)) return false;
+    if (cmd === 'trename') {
+      const name = args.join('-').toLowerCase().replace(/[^a-z0-9-]/g, '');
+      if (!name) return message.reply({ embeds: [errorEmbed(`Usage: \`${prefix}trename <name>\``)] }).catch(() => {});
+      await message.channel.setName(name).catch(() => {});
+      await message.reply({ embeds: [successEmbed('Ticket Renamed', `Renamed to \`#${name}\`.`)] }).catch(() => {});
+    } else if (cmd === 'tclaim') {
+      await client.db?.set(`ticket_claim:${message.channel.id}`, message.author.id).catch(() => {});
+      await message.reply({ embeds: [successEmbed('Ticket Claimed', `Claimed by <@${message.author.id}>.`)] }).catch(() => {});
+    } else {
+      await message.reply({ embeds: [warningEmbed('Closing Ticket', 'Deleting ticket channel in 3 seconds...')] }).catch(() => {});
+      setTimeout(() => message.channel.delete(`Closed by ${message.author.tag}`).catch(() => {}), 3000);
+    }
     return true;
   }
 
@@ -513,6 +598,19 @@ async function handleVoiceEconomyPrefix(cmd, args, message, client, prefix) {
     eco[field] = now;
     await setEconomyData(client, message.guild.id, message.author.id, eco);
     await message.reply({ embeds: [successEmbed(cmd.toUpperCase(), `Earned **+$${pay.toLocaleString()}**!`)] }).catch(() => {});
+    return true;
+  }
+
+  if (cmd === 'level' || cmd === 'rewards') {
+    if (cmd === 'rewards') {
+      const rewards = (await client.db?.get(`level_rewards:${message.guild.id}`).catch(() => null)) || {};
+      const lines = Object.entries(rewards).sort((a, b) => Number(a[0]) - Number(b[0])).map(([lvl, rId]) => `• Level \`${lvl}\` → <@&${rId}>`);
+      await message.reply({ embeds: [sapphireCard({ title: 'Level Role Rewards', lines: [lines.length ? lines.join('\n') : 'No level rewards configured.'] })] }).catch(() => {});
+      return true;
+    }
+    const target = message.mentions.users.first() || message.author;
+    const data = (await client.db?.get(`level:${message.guild.id}:${target.id}`).catch(() => null)) || { level: 0, xp: 0 };
+    await message.reply({ embeds: [sapphireCard({ author: { name: target.username, iconURL: target.displayAvatarURL() }, fields: [{ name: 'Level', value: `\`${data.level || 0}\``, inline: true }, { name: 'XP', value: `\`${data.xp || 0}\``, inline: true }] })] }).catch(() => {});
     return true;
   }
 

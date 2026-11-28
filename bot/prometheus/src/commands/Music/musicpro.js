@@ -77,6 +77,16 @@ export default {
             )
         )
         .addStringOption((o) => o.setName('name').setDescription('Playlist name').setRequired(false))
+    )
+    .addSubcommand((s) => s.setName('autoplay').setDescription('Toggle autoplay when the queue finishes'))
+    .addSubcommand((s) => s.setName('247').setDescription('Toggle 24/7 stay-in-voice mode'))
+    .addSubcommand((s) => s.setName('clearqueue').setDescription('Clear all upcoming tracks without stopping the current song'))
+    .addSubcommand((s) =>
+      s
+        .setName('swap')
+        .setDescription('Swap two tracks in the queue')
+        .addIntegerOption((o) => o.setName('first').setDescription('First position').setMinValue(1).setRequired(true))
+        .addIntegerOption((o) => o.setName('second').setDescription('Second position').setMinValue(1).setRequired(true))
     ),
 
   async execute(interaction, config, client) {
@@ -242,6 +252,41 @@ export default {
           embeds: [successEmbed('Playlist Loaded', `Queued **${queued}** tracks from \`${name}\`.`)]
         });
       }
+    }
+
+    if (sub === 'autoplay') {
+      queue.autoplay = !queue.autoplay;
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Autoplay Updated', `Autoplay is now **${queue.autoplay ? 'Enabled' : 'Disabled'}**.`)]
+      });
+    }
+
+    if (sub === '247') {
+      queue.stay247 = !queue.stay247;
+      await resolvedClient.db?.set(`music_247:${interaction.guildId}`, Boolean(queue.stay247)).catch(() => {});
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('24/7 Mode Updated', `24/7 mode is now **${queue.stay247 ? 'Enabled' : 'Disabled'}**.`)]
+      });
+    }
+
+    if (sub === 'clearqueue') {
+      const count = queue.tracks.length;
+      queue.tracks = [];
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Queue Cleared', `Removed **${count}** upcoming track(s).`)]
+      });
+    }
+
+    if (sub === 'swap') {
+      const a = interaction.options.getInteger('first', true) - 1;
+      const b = interaction.options.getInteger('second', true) - 1;
+      if (a >= queue.tracks.length || b >= queue.tracks.length) {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Track position out of range.')] });
+      }
+      [queue.tracks[a], queue.tracks[b]] = [queue.tracks[b], queue.tracks[a]];
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Tracks Swapped', `Swapped position \`#${a + 1}\` and \`#${b + 1}\`.`)]
+      });
     }
   }
 };
