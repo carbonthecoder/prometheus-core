@@ -430,6 +430,38 @@ export async function removeMoney(client, guildId, userId, amount, type = 'walle
 export function getShopInventory() {
     return [
         {
+            id: 'booster_2x_xp',
+            name: '2x XP Booster (1h)',
+            emoji: '⚡',
+            price: 1500,
+            description: 'Doubles all XP gained for 1 hour!',
+            type: 'booster'
+        },
+        {
+            id: 'booster_2x_coins',
+            name: '2x Coin Booster (1h)',
+            emoji: '🪙',
+            price: 2000,
+            description: 'Doubles coins earned from chat drops & rewards for 1 hour!',
+            type: 'booster'
+        },
+        {
+            id: 'robbery_shield',
+            name: 'Robbery Shield (24h)',
+            emoji: '🛡',
+            price: 1200,
+            description: 'Blocks robbery attempts for 24 hours!',
+            type: 'booster'
+        },
+        {
+            id: 'streak_saver',
+            name: 'Streak Saver',
+            emoji: '🔥',
+            price: 800,
+            description: 'Protects your daily streak once if you miss a day!',
+            type: 'booster'
+        },
+        {
             id: 'fishing_rod',
             name: 'Fishing Rod',
             emoji: '🎣',

@@ -111,3 +111,7 @@ export const reviewCode = async (codeSnippet) => {
   const prompt = `Review this code snippet concisely. List bugs, edge cases, and a clean fix.\n\nCODE:\n${codeSnippet}`;
   return await generateResponse(prompt);
 };
+
+export const analyzeImage = async () => {
+  return { flagged: false, isSafe: true, reason: null };
+};

@@ -123,8 +123,8 @@ export const SAPPHIRE_COLORS = Object.freeze({
 function cleanFooterText(footer) {
   if (!footer || typeof footer !== 'string') return null;
   const cleaned = footer
-    .replace(/\s*[·•|]\s*#0e0d0d/gi, '')
-    .replace(/^Prometheus(?:\s+(?:Audio|Licensing|Summary))?$/i, '')
+    .replace(/\s*[·•|]?\s*(?:Accent\s*)?#[0-9a-f]{3,8}\b/gi, '')
+    .replace(/^Prometheus(?:\s+(?:Audio|Licensing|Summary|Engine))?$/i, '')
     .trim();
   return cleaned.length > 0 ? cleaned : null;
 }

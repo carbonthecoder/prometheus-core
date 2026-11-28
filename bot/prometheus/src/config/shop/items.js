@@ -5,6 +5,38 @@
 
 export const shopItems = [
     {
+        id: 'booster_2x_xp',
+        name: '2x XP Booster (1h)',
+        price: 1500,
+        description: 'Doubles all XP gained for 1 hour.',
+        type: 'booster',
+        category: 'boosters'
+    },
+    {
+        id: 'booster_2x_coins',
+        name: '2x Coin Booster (1h)',
+        price: 2000,
+        description: 'Doubles coins earned from chat drops & activities for 1 hour.',
+        type: 'booster',
+        category: 'boosters'
+    },
+    {
+        id: 'robbery_shield',
+        name: 'Robbery Shield (24h)',
+        price: 1200,
+        description: 'Protects your wallet from robbery attempts for 24 hours.',
+        type: 'booster',
+        category: 'boosters'
+    },
+    {
+        id: 'streak_saver',
+        name: 'Streak Saver',
+        price: 800,
+        description: 'Protects your daily streak once if you miss a day.',
+        type: 'booster',
+        category: 'boosters'
+    },
+    {
         id: 'extra_work',
         name: 'Extra Work Shift',
         price: 5000,

@@ -2,6 +2,7 @@ import { SlashCommandBuilder, MessageFlags } from 'discord.js';
 import { createEmbed, errorEmbed, successEmbed, infoEmbed, warningEmbed } from '../../utils/embeds.js';
 import { shopItems } from '../../config/shop/items.js';
 import { getEconomyData, setEconomyData } from '../../utils/economy.js';
+import { activateBooster } from '../../services/boosterService.js';
 import { getGuildConfig } from '../../services/guildConfig.js';
 import { withErrorHandling, createError, ErrorTypes } from '../../utils/errorHandler.js';
 import { MessageTemplates } from '../../utils/messageTemplates.js';
@@ -133,6 +134,11 @@ export default {
                         "Successfully deducted money, but failed to grant the role. Your cash has been refunded.",
                         { roleId: PREMIUM_ROLE_ID, originalError: roleError.message }
                     );
+                }
+            } else if (item.type === "booster") {
+                const activated = await activateBooster(client, guildId, userId, itemId);
+                if (activated) {
+                    successDescription += `\n\n**⚡ Booster activated until <t:${Math.floor(activated.expiresAt / 1000)}:R>!**`;
                 }
             } else if (item.type === "upgrade") {
                 userData.upgrades[itemId] = true;

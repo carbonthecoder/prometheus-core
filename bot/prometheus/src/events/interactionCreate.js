@@ -269,6 +269,29 @@ export default {
             }
           }
         } else if (interaction.isButton()) {
+          if (interaction.customId.startsWith('vc_knock_allow_') || interaction.customId.startsWith('vc_knock_deny_')) {
+            try {
+              const { getTemporaryChannelInfo } = await import('../utils/database.js');
+              const { errorEmbed, successEmbed } = await import('../utils/embeds.js');
+              const vc = interaction.channel;
+              const info = await getTemporaryChannelInfo(client, interaction.guildId, vc?.id);
+              if (!info || info.ownerId !== interaction.user.id) {
+                return await interaction.reply({ embeds: [errorEmbed('Only the VC owner can respond to knock requests.')], ephemeral: true });
+              }
+              const allow = interaction.customId.startsWith('vc_knock_allow_');
+              const targetId = interaction.customId.split('_').pop();
+              if (allow && vc?.permissionOverwrites) {
+                await vc.permissionOverwrites.edit(targetId, { Connect: true, ViewChannel: true });
+              }
+              return await interaction.update({
+                embeds: [successEmbed(allow ? 'Access Granted' : 'Denied', `${allow ? 'Permitted' : 'Denied'} <@${targetId}>.`)],
+                components: []
+              });
+            } catch {
+              return;
+            }
+          }
+
           if (interaction.customId.startsWith('radio_')) {
             try {
               const { activeRadioSessions, RADIO_STATIONS, createHDAudioResource } = await import('../commands/Voice/radio.js');

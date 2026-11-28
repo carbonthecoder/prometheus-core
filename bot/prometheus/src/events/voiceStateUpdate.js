@@ -10,6 +10,7 @@ import { sanitizeInput } from '../utils/sanitization.js';
 import { logger } from '../utils/logger.js';
 import EconomyService from '../services/economyService.js';
 import { musicService } from '../services/musicService.js';
+import { sendVcControlPanel } from '../utils/vcPanel.js';
 
 const voiceJoinTimes = new Map(); // Tracks when users join voice channels
 const channelCreationCooldown = new Map();
@@ -243,6 +244,7 @@ userLimit: userLimit === 0 ? undefined : userLimit,
                 });
 
                 await registerTemporaryChannel(client, guild.id, tempChannel.id, member.id, triggerChannel.id);
+                sendVcControlPanel(tempChannel, member.id).catch(() => {});
 
                 if (member.voice?.channel?.id === triggerChannel.id) {
                     await member.voice.setChannel(tempChannel);
