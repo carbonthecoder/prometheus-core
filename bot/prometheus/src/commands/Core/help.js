@@ -97,6 +97,25 @@ function buildCategoryEmbed(catName, items, prefix) {
   });
 }
 
+export async function createInitialHelpMenu(client, guildId) {
+  const prefix = await getGuildPrefix(client, guildId);
+  const { grouped, totalTop, totalActions } = await collectCommandsByCategory(client);
+  const cats = Object.keys(grouped).sort();
+  return {
+    embeds: [
+      sapphireCard({
+        author: { name: `${ICONS.boost}  Prometheus Command Center` },
+        title: `${totalTop} Slash Commands · ${totalActions} Total Actions`,
+        lines: [
+          `**Default Prefix:** \`${prefix}\``,
+          cats.map((c) => `${CATEGORY_ICONS[c] || ICONS.tools} **${c}** (\`${grouped[c].length}\`)`).join('  ·  ')
+        ],
+        color: SAPPHIRE_COLORS.accent
+      })
+    ]
+  };
+}
+
 export default {
   data: new SlashCommandBuilder()
     .setName('help')
