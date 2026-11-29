@@ -79,24 +79,25 @@ const DEFAULT_SHIELDS = [
 ];
 
 const COMPETITOR_BOTS = [
-  { id: "mee6", label: "MEE6", monthly: 11.95, color: "#5865F2", svg: "M" },
-  { id: "dyno", label: "DYNO", monthly: 4.99, color: "#3B82F6", svg: "D" },
-  { id: "carl", label: "CARL-BOT", monthly: 4.99, color: "#22C55E", svg: "C" },
-  { id: "statbot", label: "STATBOT", monthly: 12, color: "#F59E0B", svg: "S" },
-  { id: "ticket", label: "TICKET TOOL", monthly: 8, color: "#06B6D4", svg: "T" },
-  { id: "arcane", label: "ARCANE", monthly: 5, color: "#A855F7", svg: "A" },
-  { id: "probot", label: "PROBOT", monthly: 5, color: "#EC4899", svg: "P" },
-  { id: "bleed", label: "BLEED", monthly: 8, color: "#EF4444", svg: "B" },
+  { id: "mee6", label: "MEE6", monthly: 11.95 },
+  { id: "dyno", label: "DYNO", monthly: 4.99 },
+  { id: "carl", label: "CARL-BOT", monthly: 4.99 },
+  { id: "statbot", label: "STATBOT", monthly: 12 },
+  { id: "ticket", label: "TICKET TOOL", monthly: 8 },
+  { id: "arcane", label: "ARCANE", monthly: 5 },
+  { id: "probot", label: "PROBOT", monthly: 5 },
+  { id: "bleed", label: "BLEED", monthly: 8 },
 ];
 
-function BotSvgBadge({ letter, color }: { letter: string; color: string }) {
+function BotSvgBadge({ id }: { id: string }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" className="shrink-0" aria-hidden="true">
-      <rect x="2" y="2" width="20" height="20" rx="5" fill={color} />
-      <text x="12" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
-        {letter}
-      </text>
-    </svg>
+    <img
+      src={`/bots/${id}.png`}
+      alt={id}
+      width={18}
+      height={18}
+      className="w-[18px] h-[18px] rounded-[4px] object-cover shrink-0"
+    />
   );
 }
 
@@ -378,7 +379,7 @@ export function WowSections() {
                           : "bg-[#101012] text-[#ECECEC]/75 border-[#282828] hover:border-[#B5FF84]"
                       }`}
                     >
-                      <BotSvgBadge letter={bot.svg} color={bot.color} />
+                      <BotSvgBadge id={bot.id} />
                       <span>{bot.label} (${bot.monthly}/MO)</span>
                     </button>
                   );
