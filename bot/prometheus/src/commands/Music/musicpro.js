@@ -87,6 +87,13 @@ export default {
         .setDescription('Swap two tracks in the queue')
         .addIntegerOption((o) => o.setName('first').setDescription('First position').setMinValue(1).setRequired(true))
         .addIntegerOption((o) => o.setName('second').setDescription('Second position').setMinValue(1).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('lastfm')
+        .setDescription('Link Last.fm username or check profile/recent tracks')
+        .addStringOption((o) => o.setName('action').setDescription('Action').setRequired(true).addChoices({ name: 'Set Username', value: 'set' }, { name: 'Profile', value: 'profile' }))
+        .addStringOption((o) => o.setName('username').setDescription('Last.fm username'))
     ),
 
   async execute(interaction, config, client) {
@@ -286,6 +293,22 @@ export default {
       [queue.tracks[a], queue.tracks[b]] = [queue.tracks[b], queue.tracks[a]];
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [successEmbed('Tracks Swapped', `Swapped position \`#${a + 1}\` and \`#${b + 1}\`.`)]
+      });
+    }
+
+    if (sub === 'lastfm') {
+      const action = interaction.options.getString('action', true);
+      const uname = interaction.options.getString('username')?.trim();
+      const key = `lastfm:${interaction.user.id}`;
+      if (action === 'set') {
+        if (!uname) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Provide your Last.fm username.')] });
+        await resolvedClient.db?.set(key, uname);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Last.fm Linked', `Linked Last.fm account \`${uname}\`.`)] });
+      }
+      const saved = uname || (await resolvedClient.db?.get(key).catch(() => null));
+      if (!saved) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Link a Last.fm account first with `/musicpro lastfm set`.')] });
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `Last.fm · ${saved}`, lines: [`Profile: https://www.last.fm/user/${encodeURIComponent(saved)}`] })]
       });
     }
   }

@@ -118,7 +118,46 @@ export default {
       s.setName('8ball').setDescription('Ask the magic 8-ball').addStringOption((o) => o.setName('question').setDescription('Your question').setRequired(true))
     )
     .addSubcommand((s) => s.setName('truthordare').setDescription('Get a Truth or Dare prompt'))
-    .addSubcommand((s) => s.setName('wouldyourather').setDescription('Vote on a Would You Rather question')),
+    .addSubcommand((s) => s.setName('wouldyourather').setDescription('Vote on a Would You Rather question'))
+    .addSubcommand((s) =>
+      s.setName('roulette').setDescription('Spin the roulette wheel')
+        .addIntegerOption((o) => o.setName('bet').setDescription('Coin wager').setMinValue(10).setMaxValue(25000).setRequired(true))
+        .addStringOption((o) => o.setName('pick').setDescription('Bet pick').setRequired(true).addChoices({ name: 'Red (2x)', value: 'red' }, { name: 'Black (2x)', value: 'black' }, { name: 'Odd (2x)', value: 'odd' }, { name: 'Even (2x)', value: 'even' }, { name: 'Green Zero (14x)', value: 'green' }))
+    )
+    .addSubcommand((s) =>
+      s.setName('crash').setDescription('Pick a cashout multiplier before it crashes')
+        .addIntegerOption((o) => o.setName('bet').setDescription('Coin wager').setMinValue(10).setMaxValue(25000).setRequired(true))
+        .addNumberOption((o) => o.setName('cashout').setDescription('Target multiplier (1.2x - 10x)').setMinValue(1.2).setMaxValue(10).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('highlow').setDescription('Guess if the next card is higher or lower')
+        .addIntegerOption((o) => o.setName('bet').setDescription('Coin wager').setMinValue(10).setMaxValue(25000).setRequired(true))
+        .addStringOption((o) => o.setName('guess').setDescription('Higher or lower').setRequired(true).addChoices({ name: 'Higher', value: 'high' }, { name: 'Lower', value: 'low' }))
+    )
+    .addSubcommand((s) => s.setName('scratch').setDescription('Buy a $500 scratch card for up to 20x payout'))
+    .addSubcommand((s) =>
+      s.setName('rps').setDescription('Play Rock Paper Scissors for coins')
+        .addStringOption((o) => o.setName('move').setDescription('Your move').setRequired(true).addChoices({ name: 'Rock', value: 'rock' }, { name: 'Paper', value: 'paper' }, { name: 'Scissors', value: 'scissors' }))
+        .addIntegerOption((o) => o.setName('bet').setDescription('Optional coin wager').setMinValue(10).setMaxValue(10000))
+    )
+    .addSubcommand((s) =>
+      s.setName('lottery').setDescription('Buy lottery tickets ($100 each) for the server pot')
+        .addIntegerOption((o) => o.setName('tickets').setDescription('Number of tickets (1-10)').setMinValue(1).setMaxValue(10).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('race').setDescription('Bet on one of 5 emoji horses')
+        .addIntegerOption((o) => o.setName('bet').setDescription('Coin wager').setMinValue(10).setMaxValue(10000).setRequired(true))
+        .addIntegerOption((o) => o.setName('horse').setDescription('Horse #1-5').setMinValue(1).setMaxValue(5).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('heist').setDescription('Run a risky vault heist for big coins')
+        .addIntegerOption((o) => o.setName('buyin').setDescription('Buy-in amount').setMinValue(50).setMaxValue(10000).setRequired(true))
+    )
+    .addSubcommand((s) =>
+      s.setName('trivia').setDescription('Answer a quick trivia question for coins')
+        .addStringOption((o) => o.setName('answer').setDescription('Your guess (optional)').setRequired(false))
+    )
+    .addSubcommand((s) => s.setName('elimination').setDescription('Run an instant server battle royale roll')),
 
   async execute(interaction, config, client) {
     await InteractionHelper.safeDefer(interaction);
@@ -265,6 +304,166 @@ export default {
       const [a, b] = WYR_LIST[Math.floor(Math.random() * WYR_LIST.length)];
       return InteractionHelper.safeEditReply(interaction, {
         embeds: [sapphireCard({ author: { name: 'Would You Rather' }, fields: [{ name: 'Option A', value: a, inline: true }, { name: 'Option B', value: b, inline: true }], color: SAPPHIRE_COLORS.accent })]
+      });
+    }
+
+    if (sub === 'roulette') {
+      const bet = interaction.options.getInteger('bet', true);
+      const pick = interaction.options.getString('pick', true);
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < bet) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${bet}** in wallet.`)] });
+      const n = Math.floor(Math.random() * 37);
+      const isRed = n !== 0 && [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(n);
+      const win =
+        (pick === 'green' && n === 0) ||
+        (pick === 'red' && isRed) ||
+        (pick === 'black' && n !== 0 && !isRed) ||
+        (pick === 'odd' && n % 2 === 1) ||
+        (pick === 'even' && n !== 0 && n % 2 === 0);
+      const payout = pick === 'green' ? bet * 13 : bet;
+      eco.wallet = win ? eco.wallet + payout : Math.max(0, eco.wallet - bet);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      const label = n === 0 ? '🟢 0' : isRed ? `🔴 ${n}` : `⚫ ${n}`;
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [win ? successEmbed('Roulette Won', `Landed on **${label}** · Won **+$${payout.toLocaleString()}**!`) : errorEmbed('Roulette Lost', `Landed on **${label}** · Lost **-$${bet.toLocaleString()}**.`)]
+      });
+    }
+
+    if (sub === 'crash') {
+      const bet = interaction.options.getInteger('bet', true);
+      const target = interaction.options.getNumber('cashout', true);
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < bet) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${bet}** in wallet.`)] });
+      const crashPoint = Number(Math.max(1.0, Math.min(15, 0.95 / Math.max(0.06, Math.random()))).toFixed(2));
+      const win = crashPoint >= target;
+      const profit = Math.round(bet * (target - 1));
+      eco.wallet = win ? eco.wallet + profit : Math.max(0, eco.wallet - bet);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [win ? successEmbed('Cashed Out!', `Crashed at \`${crashPoint}x\` · Cashed out at \`${target}x\` (**+$${profit.toLocaleString()}**)!`) : errorEmbed('Crashed!', `Crashed at \`${crashPoint}x\` before \`${target}x\` · Lost **-$${bet.toLocaleString()}**.`)]
+      });
+    }
+
+    if (sub === 'highlow') {
+      const bet = interaction.options.getInteger('bet', true);
+      const guess = interaction.options.getString('guess', true);
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < bet) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${bet}** in wallet.`)] });
+      const first = 2 + Math.floor(Math.random() * 11);
+      const next = 2 + Math.floor(Math.random() * 13);
+      const win = (guess === 'high' && next > first) || (guess === 'low' && next < first);
+      if (next !== first) {
+        eco.wallet = win ? eco.wallet + bet : Math.max(0, eco.wallet - bet);
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+      }
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [next === first ? warningEmbed('Push', `Both cards were **${first}** — bet returned.`) : win ? successEmbed('High-Low Won', `${first} → **${next}** · Won **+$${bet}**!`) : errorEmbed('High-Low Lost', `${first} → **${next}** · Lost **-$${bet}**.`)]
+      });
+    }
+
+    if (sub === 'scratch') {
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < 500) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Need **$500** in wallet for a scratch card.')] });
+      const syms = ['🍒', '🍋', '🔔', '💎', '7️⃣'];
+      const pick = () => syms[Math.floor(Math.random() * syms.length)];
+      const grid = [pick(), pick(), pick()];
+      const allSame = grid[0] === grid[1] && grid[1] === grid[2];
+      const twoSame = grid[0] === grid[1] || grid[1] === grid[2] || grid[0] === grid[2];
+      const payout = allSame ? (grid[0] === '7️⃣' ? 10000 : grid[0] === '💎' ? 5000 : 2500) : twoSame ? 650 : 0;
+      eco.wallet = eco.wallet - 500 + payout;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [payout > 0 ? successEmbed('Scratch Card Winner', `[ ${grid.join(' | ')} ] · Won **$${payout.toLocaleString()}**!`) : errorEmbed('Scratch Card Miss', `[ ${grid.join(' | ')} ] · Better luck next time.`)]
+      });
+    }
+
+    if (sub === 'rps') {
+      const move = interaction.options.getString('move', true);
+      const bet = interaction.options.getInteger('bet') || 0;
+      const moves = ['rock', 'paper', 'scissors'];
+      const bot = moves[Math.floor(Math.random() * 3)];
+      const win = (move === 'rock' && bot === 'scissors') || (move === 'paper' && bot === 'rock') || (move === 'scissors' && bot === 'paper');
+      if (bet > 0 && move !== bot) {
+        const eco = await getEconomyData(resolvedClient, guildId, userId);
+        if ((eco.wallet || 0) < bet) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${bet}** in wallet.`)] });
+        eco.wallet = win ? eco.wallet + bet : Math.max(0, eco.wallet - bet);
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+      }
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [move === bot ? warningEmbed('RPS Tie', `Both chose **${move}**.`) : win ? successEmbed('RPS Won', `You **${move}** vs **${bot}**${bet ? ` (+$${bet})` : ''}!`) : errorEmbed('RPS Lost', `You **${move}** vs **${bot}**${bet ? ` (-$${bet})` : ''}.`)]
+      });
+    }
+
+    if (sub === 'lottery') {
+      const tickets = interaction.options.getInteger('tickets', true);
+      const cost = tickets * 100;
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < cost) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${cost}** for ${tickets} ticket(s).`)] });
+      eco.wallet -= cost;
+      const win = Math.random() < 0.08 * tickets;
+      const poolKey = `lottery_pool:${guildId}`;
+      const pool = ((await resolvedClient.db?.get(poolKey).catch(() => 0)) || 1000) + cost;
+      if (win) {
+        eco.wallet += pool;
+        await resolvedClient.db?.set(poolKey, 1000);
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('JACKPOT!', `Your lottery ticket won the **$${pool.toLocaleString()}** pool!`)] });
+      }
+      await resolvedClient.db?.set(poolKey, pool);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'Lottery Tickets Bought', lines: [`Bought **${tickets}** ticket(s) for **$${cost}**.`, `Current Server Pool: **$${pool.toLocaleString()}**`] })] });
+    }
+
+    if (sub === 'race') {
+      const bet = interaction.options.getInteger('bet', true);
+      const horse = interaction.options.getInteger('horse', true);
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < bet) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${bet}** in wallet.`)] });
+      const winner = 1 + Math.floor(Math.random() * 5);
+      const win = winner === horse;
+      eco.wallet = win ? eco.wallet + bet * 4 : Math.max(0, eco.wallet - bet);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [win ? successEmbed('Horse Race Won!', `🐎 Horse **#${winner}** finished 1st! Won **+$${(bet * 4).toLocaleString()}**!`) : errorEmbed('Horse Race Lost', `🐎 Horse **#${winner}** won (you picked #${horse}).`)]
+      });
+    }
+
+    if (sub === 'heist') {
+      const buyin = interaction.options.getInteger('buyin', true);
+      const eco = await getEconomyData(resolvedClient, guildId, userId);
+      if ((eco.wallet || 0) < buyin) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${buyin}** in wallet.`)] });
+      const win = Math.random() < 0.42;
+      const profit = Math.round(buyin * 1.8);
+      eco.wallet = win ? eco.wallet + profit : Math.max(0, eco.wallet - buyin);
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [win ? successEmbed('Vault Cracked!', `Heist succeeded! Net profit: **+$${profit.toLocaleString()}**.`) : errorEmbed('Busted!', `Alarms tripped — lost **-$${buyin.toLocaleString()}**.`)]
+      });
+    }
+
+    if (sub === 'trivia') {
+      const qs = [
+        ['What HTTP status means Not Found?', '404'],
+        ['Which planet is closest to the Sun?', 'mercury'],
+        ['How many bits in a byte?', '8'],
+        ['What language runs natively in browsers?', 'javascript']
+      ];
+      const [q, a] = qs[Math.floor(Math.random() * qs.length)];
+      const guess = interaction.options.getString('answer')?.trim().toLowerCase();
+      if (guess && guess === a) {
+        const eco = await getEconomyData(resolvedClient, guildId, userId);
+        eco.wallet = (eco.wallet || 0) + 250;
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Correct!', `${q}\nAnswer: \`${a}\` · **+$250**!`)] });
+      }
+      return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'Quick Trivia', lines: [q, '', guess ? `Wrong! Answer was \`${a}\`.` : 'Re-run `/games trivia answer:<your_answer>` to claim **+$250**!'] })] });
+    }
+
+    if (sub === 'elimination') {
+      const humans = [...interaction.guild.members.cache.values()].filter((m) => !m.user.bot).slice(0, 12);
+      const survivor = humans.length ? humans[Math.floor(Math.random() * humans.length)] : interaction.member;
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [successEmbed('Elimination Winner', `👑 <@${survivor.id}> is the last member standing out of **${humans.length || 1}** fighters!`)]
       });
     }
   }

@@ -5,6 +5,7 @@ import { ModulesShowcase } from "@/components/modules-showcase";
 import { WowSections } from "@/components/wow-sections";
 import { FaqSection } from "@/components/faq-accordion";
 import { PixelFooter } from "@/components/pixel-footer";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export default function HomePage() {
   return (
@@ -21,11 +22,17 @@ export default function HomePage() {
 
       <PixelNavbar />
 
-      <main className="relative z-10 flex-1">
+      <main className="relative z-10 flex-1 animate-page-in">
         <WaitlistHero />
-        <ModulesShowcase />
-        <WowSections />
-        <FaqSection />
+        <ScrollReveal>
+          <ModulesShowcase />
+        </ScrollReveal>
+        <ScrollReveal>
+          <WowSections />
+        </ScrollReveal>
+        <ScrollReveal>
+          <FaqSection />
+        </ScrollReveal>
       </main>
 
       <PixelFooter />

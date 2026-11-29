@@ -103,6 +103,37 @@ export default {
         }
       }).catch(() => {});
 
+      // Counting, One-Word Story & Haiku Detector
+      client.db?.get(`counting:${message.guild.id}`).then(async (cnt) => {
+        if (!cnt?.enabled || cnt.channelId !== message.channel.id) return;
+        const num = Number((message.content || '').trim());
+        if (!Number.isInteger(num) || String(num) !== (message.content || '').trim()) return;
+        if (num === cnt.count + 1 && cnt.lastUserId !== message.author.id) {
+          cnt.count = num;
+          cnt.lastUserId = message.author.id;
+          if (num > (cnt.record || 0)) cnt.record = num;
+          await client.db.set(`counting:${message.guild.id}`, cnt);
+          await message.react('✅').catch(() => {});
+        } else {
+          const prev = cnt.count;
+          cnt.count = 0;
+          cnt.lastUserId = null;
+          await client.db.set(`counting:${message.guild.id}`, cnt);
+          await message.react('❌').catch(() => {});
+          await message.reply(`Ruined at **${prev}**! Next number is \`1\`.`).catch(() => {});
+        }
+      }).catch(() => {});
+
+      client.db?.get(`story:${message.guild.id}`).then(async (st) => {
+        if (!st?.enabled || st.channelId !== message.channel.id) return;
+        const w = (message.content || '').trim();
+        if (!w || /\s/.test(w) || st.lastUserId === message.author.id) return;
+        st.words = [...(st.words || []), w].slice(-300);
+        st.lastUserId = message.author.id;
+        await client.db.set(`story:${message.guild.id}`, st);
+        await message.react('📖').catch(() => {});
+      }).catch(() => {});
+
       handleEngagementMessage(message, client).catch((err) => {
         logger.debug('[ENGAGEMENT] handleMessage error:', err?.message);
       });

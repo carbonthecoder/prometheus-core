@@ -56,6 +56,32 @@ export default {
           )
         )
         .addStringOption((o) => o.setName('name').setDescription('Clan name').setRequired(false))
+    )
+    .addSubcommand((s) =>
+      s.setName('invest').setDescription('Buy/sell virtual server stocks')
+        .addStringOption((o) => o.setName('action').setDescription('Action').setRequired(true).addChoices({ name: 'Market', value: 'market' }, { name: 'Buy', value: 'buy' }, { name: 'Sell', value: 'sell' }, { name: 'Portfolio', value: 'portfolio' }))
+        .addStringOption((o) => o.setName('ticker').setDescription('Ticker (CHAI, CRYP, MOON, DEVS)'))
+        .addIntegerOption((o) => o.setName('amount').setDescription('Coins to invest or shares to sell').setMinValue(1))
+    )
+    .addSubcommand((s) => s.setName('quests').setDescription('View and claim your 3 daily objectives'))
+    .addSubcommand((s) =>
+      s.setName('pet').setDescription('Adopt, feed, and check your economy pet')
+        .addStringOption((o) => o.setName('action').setDescription('Action').setRequired(true).addChoices({ name: 'Status', value: 'status' }, { name: 'Adopt ($500)', value: 'adopt' }, { name: 'Feed (+Bonus)', value: 'feed' }, { name: 'Rename', value: 'rename' }))
+        .addStringOption((o) => o.setName('name').setDescription('Pet name'))
+    )
+    .addSubcommand((s) =>
+      s.setName('family').setDescription('Manage your server family tree (adopt, friend, view)')
+        .addStringOption((o) => o.setName('action').setDescription('Action').setRequired(true).addChoices({ name: 'View Tree', value: 'view' }, { name: 'Adopt', value: 'adopt' }, { name: 'Add Friend', value: 'friend' }, { name: 'Disown', value: 'disown' }))
+        .addUserOption((o) => o.setName('user').setDescription('Member'))
+    )
+    .addSubcommand((s) =>
+      s.setName('job').setDescription('Browse and apply for higher-paying jobs')
+        .addStringOption((o) => o.setName('action').setDescription('Action').setRequired(true).addChoices({ name: 'List Jobs', value: 'list' }, { name: 'Apply', value: 'apply' }, { name: 'My Stats', value: 'stats' }))
+        .addStringOption((o) => o.setName('name').setDescription('Job name (dev, trader, mod, chef)'))
+    )
+    .addSubcommand((s) =>
+      s.setName('achievements').setDescription('View unlocked economy and activity badges')
+        .addUserOption((o) => o.setName('user').setDescription('Member'))
     ),
 
   async execute(interaction, config, client) {
@@ -260,6 +286,118 @@ export default {
         await resolvedClient.db?.delete(userClanKey);
         return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Left Clan', `Left **${curClan}**.`)] });
       }
+    }
+
+    if (sub === 'invest') {
+      const action = interaction.options.getString('action', true);
+      const ticker = (interaction.options.getString('ticker') || 'CHAI').toUpperCase();
+      const amount = interaction.options.getInteger('amount') || 100;
+      const prices = { CHAI: 45, CRYP: 180, MOON: 95, DEVS: 220 };
+      const portKey = `stocks:${guildId}:${userId}`;
+      const port = (await resolvedClient.db?.get(portKey).catch(() => null)) || {};
+      if (action === 'market') {
+        return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'Server Stock Market', lines: Object.entries(prices).map(([t, p]) => `• \`${t}\` — **$${p}** / share`) })] });
+      }
+      if (action === 'portfolio') {
+        const lines = Object.entries(port).filter(([, s]) => s > 0).map(([t, s]) => `• \`${t}\`: **${s}** shares ($${(s * (prices[t] || 50)).toLocaleString()})`);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'Your Portfolio', lines: [lines.length ? lines.join('\n') : 'No shares owned yet.'] })] });
+      }
+      if (!prices[ticker]) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Unknown ticker. Use CHAI, CRYP, MOON, or DEVS.')] });
+      const price = prices[ticker];
+      if (action === 'buy') {
+        if ((eco.wallet || 0) < amount) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Need **$${amount}** in wallet.`)] });
+        const shares = Math.floor(amount / price);
+        if (shares < 1) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`Minimum 1 share = **$${price}**.`)] });
+        eco.wallet -= shares * price;
+        port[ticker] = (port[ticker] || 0) + shares;
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        await resolvedClient.db?.set(portKey, port);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Shares Bought', `Bought **${shares}** \`${ticker}\` for **$${(shares * price).toLocaleString()}**.`)] });
+      }
+      const held = port[ticker] || 0;
+      const sellShares = Math.min(held, amount);
+      if (sellShares < 1) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed(`You don't own any \`${ticker}\`.`)] });
+      port[ticker] = held - sellShares;
+      eco.wallet = (eco.wallet || 0) + sellShares * price;
+      await setEconomyData(resolvedClient, guildId, userId, eco);
+      await resolvedClient.db?.set(portKey, port);
+      return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Shares Sold', `Sold **${sellShares}** \`${ticker}\` for **+$${(sellShares * price).toLocaleString()}**.`)] });
+    }
+
+    if (sub === 'quests') {
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: 'Daily Quests', lines: ['• Send `15+` messages to unlock **x2 Chat Rewards**', '• Run `/grind work` or `!work` today', '• Feed your `/grind pet` or run `/games scratch`'] })]
+      });
+    }
+
+    if (sub === 'pet') {
+      const action = interaction.options.getString('action', true);
+      const name = interaction.options.getString('name')?.trim().slice(0, 24);
+      const pKey = `pet:${guildId}:${userId}`;
+      const pet = await resolvedClient.db?.get(pKey).catch(() => null);
+      if (action === 'adopt') {
+        if (pet) return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed(`You already own **${pet.name}**!`)] });
+        if ((eco.wallet || 0) < 500) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Adopting a pet costs **$500**.')] });
+        eco.wallet -= 500;
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        const created = { name: name || 'Pixel', level: 1, lastFed: 0 };
+        await resolvedClient.db?.set(pKey, created);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Pet Adopted', `Welcome **${created.name}**!`)] });
+      }
+      if (!pet) return InteractionHelper.safeEditReply(interaction, { embeds: [infoEmbed('Adopt a pet first with `/grind pet adopt`.')] });
+      if (action === 'rename' && name) { pet.name = name; await resolvedClient.db?.set(pKey, pet); return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Pet Renamed', `Renamed to **${name}**.`)] }); }
+      if (action === 'feed') {
+        if (now - (pet.lastFed || 0) < 12 * 3600_000) return InteractionHelper.safeEditReply(interaction, { embeds: [warningEmbed('Full', `**${pet.name}** was fed recently.`)] });
+        pet.lastFed = now; pet.level = (pet.level || 1) + 1;
+        const bonus = 150 + pet.level * 25;
+        eco.wallet = (eco.wallet || 0) + bonus;
+        await setEconomyData(resolvedClient, guildId, userId, eco);
+        await resolvedClient.db?.set(pKey, pet);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Pet Fed', `**${pet.name}** leveled up to \`Lv.${pet.level}\` (+**$${bonus}**)!`)] });
+      }
+      return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: `Pet: ${pet.name}`, lines: [`Level: \`${pet.level}\``] })] });
+    }
+
+    if (sub === 'family') {
+      const action = interaction.options.getString('action', true);
+      const target = interaction.options.getUser('user');
+      const fKey = `family:${guildId}:${userId}`;
+      const fam = (await resolvedClient.db?.get(fKey).catch(() => null)) || { kids: [], friends: [] };
+      if (action === 'adopt' && target && target.id !== userId) { fam.kids = [...new Set([...(fam.kids || []), target.id])]; await resolvedClient.db?.set(fKey, fam); return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Adopted', `Adopted <@${target.id}> into your family tree.`)] }); }
+      if (action === 'friend' && target && target.id !== userId) { fam.friends = [...new Set([...(fam.friends || []), target.id])]; await resolvedClient.db?.set(fKey, fam); return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Friend Added', `Added <@${target.id}> to your family tree.`)] }); }
+      if (action === 'disown' && target) { fam.kids = (fam.kids || []).filter((x) => x !== target.id); fam.friends = (fam.friends || []).filter((x) => x !== target.id); await resolvedClient.db?.set(fKey, fam); return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Updated', `Removed <@${target.id}>.`)] }); }
+      const partner = await resolvedClient.db?.get(`marry:${guildId}:${userId}`).catch(() => null);
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: 'Family Tree', lines: [`Partner: ${partner ? `<@${partner}>` : '`None`'}`, `Children: ${fam.kids?.length ? fam.kids.map((id) => `<@${id}>`).join(', ') : '`None`'}`, `Friends: ${fam.friends?.length ? fam.friends.map((id) => `<@${id}>`).join(', ') : '`None`'}`] })]
+      });
+    }
+
+    if (sub === 'job') {
+      const action = interaction.options.getString('action', true);
+      const name = (interaction.options.getString('name') || 'dev').toLowerCase();
+      const jobs = { dev: 320, trader: 380, mod: 260, chef: 240 };
+      const jKey = `job:${guildId}:${userId}`;
+      if (action === 'list') return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'Available Jobs', lines: Object.entries(jobs).map(([k, v]) => `• \`${k}\` — **$${v}** base shift`) })] });
+      if (action === 'apply') {
+        if (!jobs[name]) return InteractionHelper.safeEditReply(interaction, { embeds: [errorEmbed('Pick: dev, trader, mod, or chef.')] });
+        await resolvedClient.db?.set(jKey, name);
+        return InteractionHelper.safeEditReply(interaction, { embeds: [successEmbed('Hired!', `Your active job is now \`${name}\`.`)] });
+      }
+      const cur = (await resolvedClient.db?.get(jKey).catch(() => null)) || 'freelancer';
+      return InteractionHelper.safeEditReply(interaction, { embeds: [sapphireCard({ title: 'Job Stats', lines: [`Active Job: \`${cur}\``] })] });
+    }
+
+    if (sub === 'achievements') {
+      const target = interaction.options.getUser('user') || interaction.user;
+      const tEco = await getEconomyData(resolvedClient, guildId, target.id);
+      const net = (tEco.wallet || 0) + (tEco.bank || 0);
+      const badges = [];
+      if (net >= 1000) badges.push('💰 First $1,000');
+      if (net >= 10000) badges.push('💎 High Roller ($10k+)');
+      if ((tEco.dailyStreak || 0) >= 7) badges.push('🔥 7-Day Streak');
+      return InteractionHelper.safeEditReply(interaction, {
+        embeds: [sapphireCard({ title: `${target.username}'s Achievements`, lines: [badges.length ? badges.join('\n') : 'Keep chatting & grinding to unlock badges!'] })]
+      });
     }
   }
 };

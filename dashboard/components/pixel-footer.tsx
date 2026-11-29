@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 
 function CoffeeMugPixel() {
   return (
@@ -18,20 +18,7 @@ function CoffeeMugPixel() {
 }
 
 export function PixelFooter() {
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-  const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
-
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = wrapRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    setEyeOffset({
-      x: Math.max(-1, Math.min(1, nx)) * 5,
-      y: Math.max(-1, Math.min(1, ny)) * 5,
-    });
-  }
 
   return (
     <footer className="relative w-full border-t border-[#282828] pt-8 pb-6 overflow-hidden bg-[#141416]">
@@ -45,7 +32,6 @@ export function PixelFooter() {
           THANKS FOR VISITING
         </h2>
 
-        {/* Centered Image-3 style credit line above the big wordmark */}
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#ECECEC]/70 mb-5">
           <span>Made with &lt;3 and lots of coffee.</span>
           <CoffeeMugPixel />
@@ -62,19 +48,14 @@ export function PixelFooter() {
         </div>
       </div>
 
-      {/* Edge-to-edge Image-2 chunky rounded wordmark with 3 cursor-tracking eye-dots */}
+      {/* Edge-to-edge chunky rounded PROMETHEUS wordmark (clean, no moving dots) */}
       <div
-        ref={wrapRef}
-        onMouseMove={handleMouseMove}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => {
-          setHovered(false);
-          setEyeOffset({ x: 0, y: 0 });
-        }}
+        onMouseLeave={() => setHovered(false)}
         className="w-full px-2 sm:px-6 overflow-hidden text-center select-none cursor-default"
       >
-        <div
-          className="relative inline-flex items-center justify-center leading-[0.88] tracking-[-0.03em] uppercase transition-colors duration-300"
+        <p
+          className="leading-[0.88] tracking-[-0.03em] uppercase transition-all duration-300"
           style={{
             fontFamily: "'Titan One', sans-serif",
             fontSize: "clamp(2.9rem, 12.8vw, 11.5rem)",
@@ -82,30 +63,8 @@ export function PixelFooter() {
             WebkitTextStroke: hovered ? "2px #B5FF84" : "0px transparent",
           }}
         >
-          {"PROMETHEUS".split("").map((ch, idx) => {
-            // Put the 3 tracking eye-dots inside P (0), R (1), and O (2)
-            const hasDot = idx === 0 || idx === 1 || idx === 2;
-            const dotTop = idx === 2 ? "48%" : "36%";
-            return (
-              <span key={idx} className="relative inline-block">
-                {ch}
-                {hasDot && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 rounded-full transition-transform duration-100 ease-out"
-                    style={{
-                      top: dotTop,
-                      width: "0.14em",
-                      height: "0.14em",
-                      backgroundColor: hovered ? "#B5FF84" : "#141416",
-                      transform: `translate(calc(-50% + ${eyeOffset.x}px), calc(-50% + ${eyeOffset.y}px))`,
-                    }}
-                  />
-                )}
-              </span>
-            );
-          })}
-        </div>
+          PROMETHEUS
+        </p>
       </div>
     </footer>
   );
