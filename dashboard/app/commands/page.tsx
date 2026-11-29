@@ -214,7 +214,7 @@ export default function CommandsPage() {
                 DISCORD RESPONSE PREVIEW
               </p>
               <p className="text-xs text-[#ECECEC]/85">
-                {activeCmd.responsePreview} — Sapphire dark-mode embed with black badge icon.
+                {activeCmd.responsePreview} with custom black badge icons.
               </p>
             </div>
           </div>

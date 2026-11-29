@@ -14,7 +14,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/birthday set <month> <day>",
     "description": "Set your birthday",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/birthday info",
@@ -22,7 +22,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/birthday info [user]",
     "description": "View birthday information",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/birthday list",
@@ -30,7 +30,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/birthday list",
     "description": "List all birthdays in the server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/birthday remove",
@@ -38,7 +38,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/birthday remove",
     "description": "Remove your birthday",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/birthday next",
@@ -46,7 +46,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/birthday next",
     "description": "Show upcoming birthdays",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/birthday setchannel",
@@ -54,7 +54,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/birthday setchannel [channel]",
     "description": "Set or disable the channel for birthday announcements. (Manage Server required)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/app-admin setup",
@@ -62,7 +62,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/app-admin setup",
     "description": "Set up a new application",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/app-admin review",
@@ -70,7 +70,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/app-admin review <id>",
     "description": "Approve or deny an application",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/app-admin list",
@@ -78,7 +78,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/app-admin list [status] [role] [user] [limit]",
     "description": "List all applications",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/app-admin dashboard",
@@ -86,7 +86,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/app-admin dashboard [application]",
     "description": "Open the applications configuration dashboard",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/apply submit",
@@ -94,7 +94,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/apply submit <application>",
     "description": "Submit an application for a role",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/apply status",
@@ -102,7 +102,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/apply status [id]",
     "description": "Check the status of your application",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/apply list",
@@ -110,7 +110,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/apply list",
     "description": "List available applications to apply for",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate afk",
@@ -118,7 +118,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate afk [reason]",
     "description": "Set your AFK status",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate remind",
@@ -126,7 +126,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate remind <minutes> <message>",
     "description": "Set a quick reminder in minutes",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate tag",
@@ -134,7 +134,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate tag <action> [name] [content]",
     "description": "Create, get, or delete a custom server tag",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate sticky",
@@ -142,7 +142,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate sticky [text]",
     "description": "Pin or remove a sticky message at the bottom of this channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate autoreact",
@@ -150,7 +150,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate autoreact [emoji]",
     "description": "Auto-react to every message in this channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate autoresponder",
@@ -158,7 +158,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate autoresponder <trigger> [reply]",
     "description": "Add or remove an auto-reply keyword",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate highlight",
@@ -166,7 +166,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate highlight <word>",
     "description": "Get a DM when a keyword is mentioned in chat",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate prefix",
@@ -174,7 +174,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate prefix <symbol>",
     "description": "Change the server prefix (default: !)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate starboard",
@@ -182,7 +182,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate starboard <channel> [stars]",
     "description": "Configure Starboard channel & star threshold",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate confess",
@@ -190,7 +190,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate confess [message] [channel]",
     "description": "Send an anonymous confession or set the confession channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate event",
@@ -198,7 +198,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate event <title> <when>",
     "description": "Create an interactive Event RSVP card",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate schedule",
@@ -206,7 +206,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate schedule <minutes> <message>",
     "description": "Schedule a delayed announcement in this channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate bumpreminder",
@@ -214,7 +214,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate bumpreminder <enabled>",
     "description": "Enable/disable 2-hour Disboard bump reminder in this channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate autoslowmode",
@@ -222,7 +222,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate autoslowmode <enabled>",
     "description": "Toggle adaptive channel slowmode during chat spikes",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate alerts",
@@ -230,7 +230,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate alerts <channel> <source> <handle>",
     "description": "Set channel for GitHub / YouTube / Twitch alerts",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate afklist",
@@ -238,7 +238,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate afklist",
     "description": "View currently AFK members in this server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate tagclear",
@@ -246,7 +246,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate tagclear",
     "description": "[Admin] Clear all server tags",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate autothread",
@@ -254,7 +254,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate autothread <channel> <enabled>",
     "description": "Toggle auto-thread creation on every message in a channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automate autodelete",
@@ -262,7 +262,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automate autodelete <channel> <seconds>",
     "description": "Auto-delete messages in a channel after X seconds (0 to disable)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/engagement setup",
@@ -270,7 +270,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/engagement setup [channel] [messages]",
     "description": "Enable chat drops in a channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/engagement drop",
@@ -278,7 +278,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/engagement drop [type]",
     "description": "Trigger an engagement chat drop right now",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/engagement status",
@@ -286,7 +286,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/engagement status",
     "description": "View current chat engagement settings",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/engagement disable",
@@ -294,7 +294,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/engagement disable",
     "description": "Disable automatic chat drops",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/feedback send",
@@ -302,7 +302,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/feedback send <rating> <review> [attachment]",
     "description": "Submit a server review with a 1-5 star rating",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/feedback setup",
@@ -310,7 +310,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/feedback setup <channel>",
     "description": "Configure the destination channel for reviews (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/qotd",
@@ -318,7 +318,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/qotd",
     "description": "Post a Question of the Day or conversation starter to revive chat",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/suggest send",
@@ -326,7 +326,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/suggest send <text>",
     "description": "Submit a suggestion to the server proposal feed",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/suggest setup",
@@ -334,7 +334,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/suggest setup <channel>",
     "description": "Configure the destination channel for suggestions (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/suggest approve",
@@ -342,7 +342,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/suggest approve <message_id> [note]",
     "description": "Approve a suggestion by message ID (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/suggest deny",
@@ -350,7 +350,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/suggest deny <message_id> [note]",
     "description": "Deny a suggestion by message ID (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/suggest consider",
@@ -358,7 +358,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/suggest consider <message_id> [note]",
     "description": "Mark a suggestion as under consideration (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activate",
@@ -366,7 +366,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activate <key>",
     "description": "Activate Prometheus in this server with a license key",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/help",
@@ -374,7 +374,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/help [search]",
     "description": "Browse all commands, subcommands, and prefix shortcuts",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/license status",
@@ -382,7 +382,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/license status",
     "description": "Check the license status for this server",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/license transfer",
@@ -390,7 +390,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/license transfer <key>",
     "description": "Transfer an existing license key to this server (30-day cooldown)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/license create",
@@ -398,7 +398,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/license create [buyer] [days]",
     "description": "[Dev Only] Generate a new license key",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/license revoke",
@@ -406,7 +406,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/license revoke <key>",
     "description": "[Dev Only] Revoke a license key",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ping",
@@ -414,7 +414,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ping",
     "description": "Checks the bot's latency and API speed",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/stats",
@@ -422,7 +422,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/stats",
     "description": "View bot statistics",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/support",
@@ -430,7 +430,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/support",
     "description": "Get link to the support server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/trial start",
@@ -438,7 +438,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/trial start",
     "description": "Unlock all commands for 72 hours (1 trial per server)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/trial status",
@@ -446,7 +446,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/trial status",
     "description": "Check your trial or license expiry",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/auction create",
@@ -454,7 +454,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/auction create <item> <start_bid> <minutes>",
     "description": "Start a live auction with bidding buttons",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/auction list",
@@ -462,7 +462,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/auction list",
     "description": "List active auctions in this server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/balance",
@@ -470,7 +470,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/balance [user]",
     "description": "Check your or someone else's balance",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/beg",
@@ -478,7 +478,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/beg",
     "description": "Beg for a small amount of money",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/buy",
@@ -486,7 +486,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/buy <item_id> [quantity]",
     "description": "Buy an item from the shop",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/daily",
@@ -494,7 +494,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/daily",
     "description": "Claim your daily cash reward",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/deposit",
@@ -502,7 +502,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/deposit <amount>",
     "description": "Deposit money from your wallet into your bank",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind work",
@@ -510,7 +510,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind work",
     "description": "Work a shift for coins",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind crime",
@@ -518,7 +518,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind crime",
     "description": "Risk a heist for high reward or fine",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind rob",
@@ -526,7 +526,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind rob <user>",
     "description": "Attempt to rob a member’s wallet",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind weekly",
@@ -534,7 +534,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind weekly",
     "description": "Claim weekly coin reward",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind monthly",
@@ -542,7 +542,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind monthly",
     "description": "Claim monthly coin reward",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind fish",
@@ -550,7 +550,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind fish",
     "description": "Go fishing for coins",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind mine",
@@ -558,7 +558,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind mine",
     "description": "Mine ores for coins",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind dig",
@@ -566,7 +566,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind dig",
     "description": "Dig for buried coins",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind gift",
@@ -574,7 +574,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind gift <user> <amount>",
     "description": "Send a coin gift to another member",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind bio",
@@ -582,7 +582,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind bio <text>",
     "description": "Set your profile bio",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind rep",
@@ -590,7 +590,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind rep <user>",
     "description": "Give +1 reputation to a member (12h cooldown)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind marry",
@@ -598,7 +598,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind marry <user>",
     "description": "Marry another server member",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind divorce",
@@ -606,7 +606,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind divorce",
     "description": "End your current server marriage",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/grind clan",
@@ -614,7 +614,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/grind clan <action> [name]",
     "description": "Create, join, or inspect server clans",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/inventory",
@@ -622,7 +622,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/inventory",
     "description": "View your economy inventory",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/pay",
@@ -630,7 +630,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/pay <user> <amount>",
     "description": "Pay another user some of your cash",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/profile",
@@ -638,7 +638,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/profile [user]",
     "description": "Generate a minimalist member card showing balance, level, and XP",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/shop browse",
@@ -646,7 +646,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/shop browse",
     "description": "Browse the economy shop.",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/shop config setrole",
@@ -654,7 +654,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/shop config setrole <role>",
     "description": "Set the Discord role granted when the Premium Role shop item is purchased.",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vouch give",
@@ -662,7 +662,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vouch give <user> <stars> <deal>",
     "description": "Leave a 1-5 star vouch for a member after a trade/deal",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vouch profile",
@@ -670,7 +670,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vouch profile [user]",
     "description": "Check a member’s Trust Score and vouches",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vouch scammer",
@@ -678,7 +678,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vouch scammer <user> <flagged> [reason]",
     "description": "[Staff] Flag or unflag a confirmed scammer",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/withdraw",
@@ -686,7 +686,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/withdraw <amount>",
     "description": "Withdraw money from your bank to your wallet",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games xo",
@@ -694,7 +694,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games xo <opponent>",
     "description": "Play 3x3 Tic-Tac-Toe with buttons",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games blackjack",
@@ -702,7 +702,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games blackjack [bet]",
     "description": "Play Blackjack against the dealer",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games slots",
@@ -710,7 +710,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games slots [bet]",
     "description": "Spin the 3-reel slot machine",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games coinflip",
@@ -718,7 +718,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games coinflip <side> [bet]",
     "description": "Flip a coin for virtual coins",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games dice",
@@ -726,7 +726,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games dice [bet]",
     "description": "Roll dice vs the bot",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games 8ball",
@@ -734,7 +734,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games 8ball <question>",
     "description": "Ask the magic 8-ball",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games truthordare",
@@ -742,7 +742,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games truthordare",
     "description": "Get a Truth or Dare prompt",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/games wouldyourather",
@@ -750,7 +750,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/games wouldyourather",
     "description": "Vote on a Would You Rather question",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/owo hunt",
@@ -758,7 +758,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/owo hunt",
     "description": "Hunt for a random pixel creature",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/owo zoo",
@@ -766,7 +766,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/owo zoo",
     "description": "View your caught creature collection",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/owo battle",
@@ -774,7 +774,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/owo battle",
     "description": "Battle a wild glitch bot with your squad",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/owo crate",
@@ -782,7 +782,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/owo crate",
     "description": "Open your daily loot crate",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/giveaway create",
@@ -790,7 +790,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/giveaway create <duration> <winners> <prize> [channel]",
     "description": "Start a new giveaway in a channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/giveaway end",
@@ -798,7 +798,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/giveaway end <messageid>",
     "description": "End an active giveaway immediately and pick winners",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/giveaway reroll",
@@ -806,7 +806,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/giveaway reroll <messageid>",
     "description": "Pick new winners for an ended giveaway",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/giveaway delete",
@@ -814,7 +814,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/giveaway delete <messageid>",
     "description": "Delete a giveaway message and remove it from records",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/jointocreate setup",
@@ -822,7 +822,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/jointocreate setup [category] [channel_name] [user_limit] [bitrate]",
     "description": "Set up a new Join to Create voice channel.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/jointocreate dashboard",
@@ -830,7 +830,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/jointocreate dashboard <trigger_channel>",
     "description": "Configure an existing Join to Create system.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc lock",
@@ -838,7 +838,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc lock",
     "description": "Lock your voice channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc unlock",
@@ -846,7 +846,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc unlock",
     "description": "Unlock your voice channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc hide",
@@ -854,7 +854,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc hide",
     "description": "Hide your voice channel from @everyone",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc show",
@@ -862,7 +862,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc show",
     "description": "Make your voice channel visible",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc rename",
@@ -870,7 +870,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc rename <name>",
     "description": "Rename your voice channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc limit",
@@ -878,7 +878,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc limit <count>",
     "description": "Set user limit (0 = unlimited)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc permit",
@@ -886,7 +886,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc permit <user>",
     "description": "Allow a user to join your locked/hidden VC",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc reject",
@@ -894,7 +894,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc reject <user>",
     "description": "Block and disconnect a user from your VC",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc transfer",
@@ -902,7 +902,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc transfer <user>",
     "description": "Transfer VC ownership to someone in the room",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc claim",
@@ -910,7 +910,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc claim",
     "description": "Claim ownership if the VC owner left",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc bitrate",
@@ -918,7 +918,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc bitrate <kbps>",
     "description": "Set voice channel bitrate in kbps (8-384)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/vc knock",
@@ -926,7 +926,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/vc knock <channel>",
     "description": "Ask the owner of a locked VC for access",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/leaderboard",
@@ -934,7 +934,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/leaderboard [type] [user]",
     "description": "View all server leaderboards, channel stats, and personal activity cards",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level setup",
@@ -942,7 +942,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level setup <channel> [xp_min] [xp_max] [message] [xp_cooldown]",
     "description": "Enable and configure server leveling",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level add",
@@ -950,7 +950,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level add <user> <levels>",
     "description": "Add levels to a member",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level remove",
@@ -958,7 +958,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level remove <user> <levels>",
     "description": "Remove levels from a member",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level set",
@@ -966,7 +966,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level set <user> <level>",
     "description": "Set a member exact level",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level reward",
@@ -974,7 +974,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level reward <level> [role]",
     "description": "Set or remove a role reward for reaching a level",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level voicexp",
@@ -982,7 +982,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level voicexp <enabled>",
     "description": "Toggle Voice XP for active voice channel members",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level rewards",
@@ -990,7 +990,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level rewards",
     "description": "List all configured level role rewards",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level multiplier",
@@ -998,7 +998,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level multiplier <rate>",
     "description": "Set server-wide XP multiplier (0.5x - 5x)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level ignorechannel",
@@ -1006,7 +1006,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level ignorechannel <channel>",
     "description": "Toggle XP gain in a channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level ignorerole",
@@ -1014,7 +1014,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level ignorerole <role>",
     "description": "Toggle XP gain for a role",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/level resetall",
@@ -1022,7 +1022,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/level resetall <user>",
     "description": "Reset XP and levels for a specific user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/rank",
@@ -1030,7 +1030,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/rank [user]",
     "description": "Check your or another user's rank and level",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/logging dashboard",
@@ -1038,7 +1038,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/logging dashboard",
     "description": "Open the interactive logging dashboard — view status and toggle event categories.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/logging setchannel",
@@ -1046,7 +1046,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/logging setchannel [channel] [disable]",
     "description": "Set the audit log channel for this server.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/logging filter add",
@@ -1054,7 +1054,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/logging filter add <type> <id>",
     "description": "Add a user or channel to the log ignore list.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/logging filter remove",
@@ -1062,7 +1062,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/logging filter remove <type> <id>",
     "description": "Remove a user or channel from the log ignore list.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/antinuke toggle",
@@ -1070,7 +1070,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/antinuke toggle <enabled>",
     "description": "Toggle the antinuke active defense engine on or off",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/antinuke whitelist",
@@ -1078,7 +1078,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/antinuke whitelist <user> <action>",
     "description": "Trust or untrust an administrator to bypass antinuke checks",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/antinuke status",
@@ -1086,7 +1086,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/antinuke status",
     "description": "Inspect current antinuke status and trusted administrators",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/antinuke config",
@@ -1094,7 +1094,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/antinuke config <burst_limit> <punishment>",
     "description": "Set burst threshold and punishment mode",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automod toggle",
@@ -1102,7 +1102,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automod toggle <rule> <enabled>",
     "description": "Enable or disable an AutoMod filter",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automod mediachannel",
@@ -1110,7 +1110,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automod mediachannel <channel> <mode>",
     "description": "Control media sharing in a specific channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automod allowbadwords",
@@ -1118,7 +1118,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automod allowbadwords <action> [user] [role]",
     "description": "Allow or disallow a user or role to bypass the bad-word filter",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automod altage",
@@ -1126,7 +1126,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automod altage <days>",
     "description": "Auto-kick accounts younger than X days on join (0 to disable)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automod badword",
@@ -1134,7 +1134,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automod badword <action> <word>",
     "description": "Add or remove a custom blocked word",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/automod status",
@@ -1142,7 +1142,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/automod status",
     "description": "View active AutoMod rules & exceptions",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ban",
@@ -1150,7 +1150,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ban <target> [reason]",
     "description": "Ban a user from the server",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/cases",
@@ -1158,7 +1158,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/cases [filter] [user] [limit]",
     "description": "View moderation cases and audit logs",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/dm",
@@ -1166,7 +1166,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/dm <user> <message> [anonymous]",
     "description": "Send a direct message to a user (Staff only)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/kick",
@@ -1174,7 +1174,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/kick <target> [reason]",
     "description": "Kick a user from the server",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lock",
@@ -1182,7 +1182,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lock",
     "description": "Locks the current channel (prevents @everyone from sending messages).",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/massban",
@@ -1190,7 +1190,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/massban <users> [reason] [delete_days]",
     "description": "Ban multiple users from the server at once",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/masskick",
@@ -1198,7 +1198,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/masskick <users> [reason]",
     "description": "Kick multiple users from the server at once",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modmail setup",
@@ -1206,7 +1206,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modmail setup <channel>",
     "description": "Configure the staff channel where user DMs create support threads",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modmail close",
@@ -1214,7 +1214,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modmail close [reason]",
     "description": "Resolve and archive the active modmail support thread",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro quarantine",
@@ -1222,7 +1222,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro quarantine <user> [reason]",
     "description": "Strip all roles from a member and isolate them",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro unquarantine",
@@ -1230,7 +1230,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro unquarantine <user>",
     "description": "Restore saved roles to a quarantined member",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro tempban",
@@ -1238,7 +1238,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro tempban <user> <minutes> [reason]",
     "description": "Temporarily ban a user for X minutes",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro nick",
@@ -1246,7 +1246,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro nick <user> [name]",
     "description": "Set or reset a member nickname",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro reason",
@@ -1254,7 +1254,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro reason <case_id> <reason>",
     "description": "Update the reason on a moderation case",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro modstats",
@@ -1262,7 +1262,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro modstats [staff]",
     "description": "View moderation action counts for staff",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro clearwarns",
@@ -1270,7 +1270,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro clearwarns <user>",
     "description": "Clear all warnings for a member",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro permit",
@@ -1278,7 +1278,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro permit <user>",
     "description": "Permit a trusted user to bypass Anti-Nuke & AutoMod",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro unpermit",
@@ -1286,7 +1286,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro unpermit <user>",
     "description": "Remove a user from the trusted permit list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro permitlist",
@@ -1294,7 +1294,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro permitlist",
     "description": "List all permitted users",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro antiwebhook",
@@ -1302,7 +1302,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro antiwebhook <enabled>",
     "description": "Toggle anti-webhook creation guard",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro antichannel",
@@ -1310,7 +1310,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro antichannel <enabled>",
     "description": "Toggle anti-channel delete/create guard",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro antirole",
@@ -1318,7 +1318,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro antirole <enabled>",
     "description": "Toggle anti-role delete/create guard",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro slowmode",
@@ -1326,7 +1326,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro slowmode <seconds>",
     "description": "Set channel slowmode in seconds (0 to disable)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro nuke",
@@ -1334,7 +1334,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro nuke",
     "description": "Clone and delete the current channel to wipe history",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro lockdown",
@@ -1342,7 +1342,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro lockdown",
     "description": "Lock all text channels for @everyone",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro unlockdown",
@@ -1350,7 +1350,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro unlockdown",
     "description": "Unlock all text channels for @everyone",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro panic",
@@ -1358,7 +1358,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro panic",
     "description": "Emergency lockdown + slowmode 30s across text channels",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro softban",
@@ -1366,7 +1366,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro softban <user>",
     "description": "Ban and unban a user to purge their recent messages",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro audit",
@@ -1374,7 +1374,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro audit",
     "description": "Scan server roles for dangerous permissions",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro voicemute",
@@ -1382,7 +1382,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro voicemute <user> <muted>",
     "description": "Server-mute or unmute a member in voice",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro voicedeafen",
@@ -1390,7 +1390,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro voicedeafen <user> <deafened>",
     "description": "Server-deafen or undeafen a member in voice",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro voicemove",
@@ -1398,7 +1398,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro voicemove <user> <channel>",
     "description": "Move a member to another voice channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro voicedisconnect",
@@ -1406,7 +1406,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro voicedisconnect <user>",
     "description": "Disconnect a member from voice",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/modpro banlist",
@@ -1414,7 +1414,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/modpro banlist",
     "description": "List active server bans",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge count",
@@ -1422,7 +1422,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge count <amount>",
     "description": "Delete a number of recent messages",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge bots",
@@ -1430,7 +1430,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge bots [amount]",
     "description": "Delete recent messages sent by bots",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge humans",
@@ -1438,7 +1438,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge humans [amount]",
     "description": "Delete recent messages sent by humans",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge links",
@@ -1446,7 +1446,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge links [amount]",
     "description": "Delete recent messages containing URLs",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge images",
@@ -1454,7 +1454,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge images [amount]",
     "description": "Delete recent messages containing attachments or images",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge embeds",
@@ -1462,7 +1462,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge embeds [amount]",
     "description": "Delete recent messages containing embeds",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge contains",
@@ -1470,7 +1470,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge contains <text> [amount]",
     "description": "Delete recent messages containing a keyword",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/purge user",
@@ -1478,7 +1478,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/purge user <target> [amount]",
     "description": "Delete recent messages from a specific user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role add",
@@ -1486,7 +1486,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role add <user> <role>",
     "description": "Add a role to a member",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role remove",
@@ -1494,7 +1494,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role remove <user> <role>",
     "description": "Remove a role from a member",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role temp",
@@ -1502,7 +1502,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role temp <user> <role> <minutes>",
     "description": "Give a temporary role that auto-expires",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role all",
@@ -1510,7 +1510,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role all <role> <target>",
     "description": "Give a role to all humans, bots, or everyone",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role color",
@@ -1518,7 +1518,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role color <role> <hex>",
     "description": "Change a role’s hex color",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role customrole",
@@ -1526,7 +1526,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role customrole <name> [hex] [user]",
     "description": "Create a custom role for yourself or a booster",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role vanity",
@@ -1534,7 +1534,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role vanity <text> <role>",
     "description": "Configure Vanity Status Role (members with invite text in status get role)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role hoist",
@@ -1542,7 +1542,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role hoist <role>",
     "description": "Toggle whether a role displays separately",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role mentionable",
@@ -1550,7 +1550,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role mentionable <role>",
     "description": "Toggle whether anyone can mention a role",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role rename",
@@ -1558,7 +1558,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role rename <role> <name>",
     "description": "Rename a role",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role delete",
@@ -1566,7 +1566,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role delete <role>",
     "description": "Delete a role from the server",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role info",
@@ -1574,7 +1574,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role info <role>",
     "description": "Inspect role details and member count",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role boosterrole",
@@ -1582,7 +1582,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role boosterrole <name> [color]",
     "description": "Create or customize your personal Server Booster role",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role sticky",
@@ -1590,7 +1590,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role sticky <role>",
     "description": "Toggle sticky-role (re-applied if member leaves and rejoins)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/role members",
@@ -1598,7 +1598,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/role members <role>",
     "description": "List members who have a specific role",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/rollback snapshot",
@@ -1606,7 +1606,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/rollback snapshot",
     "description": "Save a full structural snapshot of roles, categories, and channels",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/rollback restore",
@@ -1614,7 +1614,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/rollback restore",
     "description": "Rebuild missing roles, categories, and channels from the latest snapshot",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/rollback status",
@@ -1622,7 +1622,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/rollback status",
     "description": "View latest snapshot details",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/snipe deleted",
@@ -1630,7 +1630,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/snipe deleted [index]",
     "description": "Show recently deleted message",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/snipe edited",
@@ -1638,7 +1638,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/snipe edited [index]",
     "description": "Show recently edited message",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/snipe clear",
@@ -1646,7 +1646,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/snipe clear",
     "description": "Clear snipe history in this channel (Manage Messages)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/timeout",
@@ -1654,7 +1654,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/timeout <target> <duration> [reason]",
     "description": "Timeout a user for a specific duration.",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/trap setup",
@@ -1662,7 +1662,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/trap setup [channel]",
     "description": "Set or create the honeypot trap channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/trap disable",
@@ -1670,7 +1670,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/trap disable",
     "description": "Disable the honeypot trap",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/trap stats",
@@ -1678,7 +1678,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/trap stats",
     "description": "View honeypot trap ban statistics",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/unban",
@@ -1686,7 +1686,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/unban <target> [reason]",
     "description": "Unban a user from the server",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/unlock",
@@ -1694,7 +1694,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/unlock",
     "description": "Unlocks the current channel (allows @everyone to send messages again).",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/untimeout",
@@ -1702,7 +1702,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/untimeout <target>",
     "description": "Remove timeout from a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/usernotes add",
@@ -1710,7 +1710,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/usernotes add <target> <note> [type]",
     "description": "Add a note to a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/usernotes view",
@@ -1718,7 +1718,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/usernotes view <target>",
     "description": "View notes for a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/usernotes remove",
@@ -1726,7 +1726,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/usernotes remove <target> <index>",
     "description": "Remove a specific note from a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/usernotes clear",
@@ -1734,7 +1734,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/usernotes clear <target>",
     "description": "Clear all notes for a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/warn",
@@ -1742,7 +1742,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/warn <target> <reason>",
     "description": "Warn a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/warnings",
@@ -1750,7 +1750,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/warnings <target>",
     "description": "View all warnings for a user",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/247",
@@ -1758,7 +1758,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/247 <action> [channel]",
     "description": "Keep Prometheus online 24/7 in a voice channel or leave it",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music pause",
@@ -1766,7 +1766,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music pause",
     "description": "Pause the current track",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music resume",
@@ -1774,7 +1774,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music resume",
     "description": "Resume paused audio playback",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music nowplaying",
@@ -1782,7 +1782,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music nowplaying",
     "description": "Show details for the currently playing track",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music loop",
@@ -1790,7 +1790,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music loop <mode>",
     "description": "Set loop mode",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music shuffle",
@@ -1798,7 +1798,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music shuffle",
     "description": "Shuffle upcoming tracks in the queue",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music volume",
@@ -1806,7 +1806,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music volume <percent>",
     "description": "Adjust playback volume (0-150%)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music clear",
@@ -1814,7 +1814,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music clear",
     "description": "Clear all upcoming tracks from the queue",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/music 247",
@@ -1822,7 +1822,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/music 247 <enabled>",
     "description": "Toggle 24/7 mode (prevent auto-disconnect on idle)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro replay",
@@ -1830,7 +1830,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro replay",
     "description": "Replay the current track from the beginning",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro lyrics",
@@ -1838,7 +1838,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro lyrics [query]",
     "description": "Search lyrics for the current track or a query",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro filter",
@@ -1846,7 +1846,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro filter <preset>",
     "description": "Apply an FFmpeg audio filter",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro remove",
@@ -1854,7 +1854,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro remove <position>",
     "description": "Remove a track from the queue by position",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro skipto",
@@ -1862,7 +1862,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro skipto <position>",
     "description": "Jump directly to a track in the queue",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro move",
@@ -1870,7 +1870,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro move <from> <to>",
     "description": "Move a track to a different queue position",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro search",
@@ -1878,7 +1878,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro search <query>",
     "description": "Search and queue a track",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro clearfilters",
@@ -1886,7 +1886,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro clearfilters",
     "description": "Reset all audio filters",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro status",
@@ -1894,7 +1894,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro status",
     "description": "Show active filter, loop, and volume",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro playlist",
@@ -1902,7 +1902,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro playlist <action> [name]",
     "description": "Manage and play your saved playlists",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro autoplay",
@@ -1910,7 +1910,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro autoplay",
     "description": "Toggle autoplay when the queue finishes",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro 247",
@@ -1918,7 +1918,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro 247",
     "description": "Toggle 24/7 stay-in-voice mode",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro clearqueue",
@@ -1926,7 +1926,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro clearqueue",
     "description": "Clear all upcoming tracks without stopping the current song",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/musicpro swap",
@@ -1934,7 +1934,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/musicpro swap <first> <second>",
     "description": "Swap two tracks in the queue",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/play",
@@ -1942,7 +1942,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/play <query>",
     "description": "Play a song by name, YouTube link, or direct audio stream in your voice channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/queue",
@@ -1950,7 +1950,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/queue",
     "description": "Display current audio queue and upcoming tracks",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/skip",
@@ -1958,7 +1958,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/skip [force]",
     "description": "Vote to skip the current track (or force-skip for mods)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/stop",
@@ -1966,7 +1966,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/stop",
     "description": "Stop audio playback, clear the queue, and disconnect from voice",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/reactroles setup",
@@ -1974,7 +1974,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/reactroles setup <channel> <title> <description> <role1> [role2] [role3] [role4] [role5]",
     "description": "Set up a new reaction role panel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/reactroles dashboard",
@@ -1982,7 +1982,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/reactroles dashboard [panel]",
     "description": "Manage and configure your reaction role panels",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/define",
@@ -1990,7 +1990,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/define <word>",
     "description": "Look up a word definition",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/google",
@@ -1998,7 +1998,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/google <query>",
     "description": "Search the web with instant summary and direct link",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/movie",
@@ -2006,7 +2006,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/movie <title> [type]",
     "description": "Search for a movie or TV show",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/urban",
@@ -2014,7 +2014,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/urban <term>",
     "description": "Search Urban Dictionary for definitions",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/analytics",
@@ -2022,7 +2022,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/analytics",
     "description": "View 7-day server activity analytics & PNG chart",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/serverstats create",
@@ -2030,7 +2030,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/serverstats create <type> <channel_type> <category>",
     "description": "Create a new statistics tracker channel in a category",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/serverstats list",
@@ -2038,7 +2038,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/serverstats list",
     "description": "List all statistics trackers for this server",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/serverstats update",
@@ -2046,7 +2046,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/serverstats update <counter-id> [type]",
     "description": "Update an existing statistics tracker",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/serverstats delete",
@@ -2054,7 +2054,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/serverstats delete <counter-id>",
     "description": "Delete an existing statistics tracker",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket setup",
@@ -2062,7 +2062,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket setup <panel_channel> <panel_message> [button_label] [category] [closed_category] [staff_role] [max_tickets_per_user] [dm_on_close]",
     "description": "Send a support ticket creation panel into a channel (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket claim",
@@ -2070,7 +2070,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket claim",
     "description": "Claim the active support ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket close",
@@ -2078,7 +2078,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket close [reason]",
     "description": "Close the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket priority",
@@ -2086,7 +2086,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket priority <level>",
     "description": "Set priority level on the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket add",
@@ -2094,7 +2094,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket add <user>",
     "description": "Add a user to the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket remove",
@@ -2102,7 +2102,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket remove <user>",
     "description": "Remove a user from the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket rename",
@@ -2110,7 +2110,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket rename <name>",
     "description": "Rename the current ticket channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket transcript",
@@ -2118,7 +2118,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket transcript",
     "description": "Export an HTML transcript of the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket blacklist",
@@ -2126,7 +2126,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket blacklist <user> <blocked>",
     "description": "Blacklist or unblacklist a user from opening tickets",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket topic",
@@ -2134,7 +2134,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket topic <text>",
     "description": "Update the current ticket channel topic",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket pin",
@@ -2142,7 +2142,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket pin <note>",
     "description": "Pin a staff notice in the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket unclaim",
@@ -2150,7 +2150,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket unclaim",
     "description": "Release your claim on the current ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ticket alert",
@@ -2158,7 +2158,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ticket alert <user>",
     "description": "Send a reminder ping to a user in the ticket",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai ask",
@@ -2166,7 +2166,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai ask <prompt>",
     "description": "Ask Prometheus AI anything",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai tldr",
@@ -2174,7 +2174,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai tldr",
     "description": "Summarize recent messages in this channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai imagine",
@@ -2182,7 +2182,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai imagine <prompt>",
     "description": "Generate an AI image",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai code",
@@ -2190,7 +2190,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai code <snippet>",
     "description": "Review or fix a code snippet",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai explain",
@@ -2198,7 +2198,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai explain <topic>",
     "description": "Explain any topic simply",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai translate",
@@ -2206,7 +2206,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai translate <language> <text>",
     "description": "Translate text to another language",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai rewrite",
@@ -2214,7 +2214,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai rewrite <text>",
     "description": "Polish or rewrite text cleanly",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai roast",
@@ -2222,7 +2222,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai roast <user>",
     "description": "Playful roast of a user",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/ai story",
@@ -2230,7 +2230,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/ai story <prompt>",
     "description": "Write a short story from a prompt",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/backup",
@@ -2238,7 +2238,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/backup",
     "description": "Creates a full JSON backup of the server layout (Channels, Roles, Categories).",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/calculate",
@@ -2246,7 +2246,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/calculate <expression>",
     "description": "Evaluate a mathematical expression",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/countdown",
@@ -2254,7 +2254,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/countdown [minutes] [seconds] [title]",
     "description": "Start a countdown timer",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/embedbuilder",
@@ -2262,7 +2262,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/embedbuilder",
     "description": "Build and post a fully custom embed with live preview",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/feed",
@@ -2270,7 +2270,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/feed <subreddit>",
     "description": "Fetch the top trending post from a Subreddit",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/poll",
@@ -2278,7 +2278,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/poll <question> <option1> <option2> [option3] [option4] [option5] [option6] [option7] [option8] [option9] [option10] [anonymous]",
     "description": "Create an instant poll with up to 10 choices",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/shorten",
@@ -2286,7 +2286,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/shorten <url> [custom]",
     "description": "Shorten any URL cleanly",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/time world",
@@ -2294,7 +2294,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/time world [timezone]",
     "description": "Check current date & time in a specific timezone",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/time unix",
@@ -2302,7 +2302,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/time unix",
     "description": "Get current Unix epoch seconds, milliseconds, and Discord tags",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/wormhole connect",
@@ -2310,7 +2310,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/wormhole connect",
     "description": "Link this channel to the Wormhole network.",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/wormhole disconnect",
@@ -2318,7 +2318,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/wormhole disconnect",
     "description": "Sever the Wormhole connection.",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/avatar",
@@ -2326,7 +2326,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/avatar [target]",
     "description": "Display a user's avatar image",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/firstmsg",
@@ -2334,7 +2334,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/firstmsg",
     "description": "Get a link to the first message in this channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/invites",
@@ -2342,7 +2342,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/invites [user]",
     "description": "Check invite statistics for yourself or another server member",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup banner",
@@ -2350,7 +2350,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup banner [user]",
     "description": "Get a user’s banner",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup servericon",
@@ -2358,7 +2358,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup servericon",
     "description": "Get the server icon",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup serverbanner",
@@ -2366,7 +2366,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup serverbanner",
     "description": "Get the server banner",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup roleinfo",
@@ -2374,7 +2374,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup roleinfo <role>",
     "description": "Inspect a role",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup channelinfo",
@@ -2382,7 +2382,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup channelinfo [channel]",
     "description": "Inspect a channel",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup emojiinfo",
@@ -2390,7 +2390,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup emojiinfo <emoji>",
     "description": "Inspect a custom emoji",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup enlarge",
@@ -2398,7 +2398,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup enlarge <emoji>",
     "description": "Enlarge a custom emoji to full PNG/GIF",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup stealemoji",
@@ -2406,7 +2406,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup stealemoji <emoji> [name]",
     "description": "Clone a custom emoji into this server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup translate",
@@ -2414,7 +2414,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup translate <to> <text>",
     "description": "Translate text to another language",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup wikipedia",
@@ -2422,7 +2422,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup wikipedia <query>",
     "description": "Search Wikipedia summary",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup github",
@@ -2430,7 +2430,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup github <repo>",
     "description": "Look up a GitHub repository (owner/repo)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup npm",
@@ -2438,7 +2438,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup npm <package>",
     "description": "Look up an npm package",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup crypto",
@@ -2446,7 +2446,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup crypto <coin>",
     "description": "Live crypto price (USD)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup currency",
@@ -2454,7 +2454,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup currency <amount> <from> <to>",
     "description": "Convert currency (e.g. 100 USD to INR)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup anime",
@@ -2462,7 +2462,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup anime <title>",
     "description": "Search anime info",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup mcserver",
@@ -2470,7 +2470,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup mcserver <ip>",
     "description": "Check Minecraft server status",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup roblox",
@@ -2478,7 +2478,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup roblox <username>",
     "description": "Look up a Roblox user profile",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup qr",
@@ -2486,7 +2486,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup qr <text>",
     "description": "Generate QR code",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup password",
@@ -2494,7 +2494,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup password [length]",
     "description": "Generate random password (ephemeral)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup hex",
@@ -2502,7 +2502,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup hex <code>",
     "description": "Preview a hex color",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup timestamp",
@@ -2510,7 +2510,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup timestamp [minutes_from_now]",
     "description": "Generate Discord timestamp formats",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup baseconvert",
@@ -2518,7 +2518,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup baseconvert <value> <from_base>",
     "description": "Convert a number between binary, decimal, and hex",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup perms",
@@ -2526,7 +2526,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup perms [user]",
     "description": "Inspect a member effective server permissions",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup bots",
@@ -2534,7 +2534,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup bots",
     "description": "List all bot accounts in this server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/lookup admins",
@@ -2542,7 +2542,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/lookup admins",
     "description": "List all human members with Administrator permission",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/report file",
@@ -2550,7 +2550,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/report file <user> <reason>",
     "description": "Report a user to the server moderation team.",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/report setchannel",
@@ -2558,7 +2558,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/report setchannel <channel>",
     "description": "Set the channel where user reports are sent. (Manage Server required)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/serverinfo",
@@ -2566,7 +2566,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/serverinfo",
     "description": "Get detailed information about the server",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo add",
@@ -2574,7 +2574,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo add <task>",
     "description": "Add a task to your to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo list",
@@ -2582,7 +2582,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo list",
     "description": "View your to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo complete",
@@ -2590,7 +2590,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo complete <number>",
     "description": "Mark a task as complete",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo remove",
@@ -2598,7 +2598,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo remove <number>",
     "description": "Remove a task from your to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo share create",
@@ -2606,7 +2606,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo share create <name>",
     "description": "Create a new shared to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo share add",
@@ -2614,7 +2614,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo share add <list_id> <user>",
     "description": "Add a member to a shared list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo share view",
@@ -2622,7 +2622,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo share view <list_id>",
     "description": "View a shared to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo share addtask",
@@ -2630,7 +2630,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo share addtask <list_id> <task>",
     "description": "Add a task to a shared to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/todo share remove",
@@ -2638,7 +2638,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/todo share remove <list_id> <number>",
     "description": "Remove a task from a shared to-do list",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/userinfo",
@@ -2646,7 +2646,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/userinfo [target]",
     "description": "Inspect user profile and security details with cozy aesthetic UI",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/weather",
@@ -2654,7 +2654,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/weather <city>",
     "description": "Get live weather for any city",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/wipedata",
@@ -2662,7 +2662,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/wipedata",
     "description": "Delete all your personal data from the bot (irreversible)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/verify member",
@@ -2670,7 +2670,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/verify member",
     "description": "Verify yourself to unlock server channels",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/verify setup",
@@ -2678,7 +2678,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/verify setup <verification_channel> <verified_role> [message] [button_text]",
     "description": "Send a verification panel into a channel (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/verify autoverify",
@@ -2686,7 +2686,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/verify autoverify <role> <criteria> [account_age_days]",
     "description": "Configure automatic verification rules on join (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/verify remove",
@@ -2694,7 +2694,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/verify remove <user>",
     "description": "Remove verified status from a member (Staff)",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity youtube",
@@ -2702,7 +2702,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity youtube",
     "description": "Watch YouTube videos together in a voice channel",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity poker",
@@ -2710,7 +2710,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity poker",
     "description": "Play Poker Night with friends",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity chess",
@@ -2718,7 +2718,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity chess",
     "description": "Play Chess in the Park",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity checkers",
@@ -2726,7 +2726,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity checkers",
     "description": "Play Checkers in the Park",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity letter-league",
@@ -2734,7 +2734,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity letter-league",
     "description": "Play the word-based game Letter League",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity spellcast",
@@ -2742,7 +2742,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity spellcast",
     "description": "Play the magical word game SpellCast",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity sketch",
@@ -2750,7 +2750,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity sketch",
     "description": "Play Sketch Heads (Pictionary style)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity blazing8s",
@@ -2758,7 +2758,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity blazing8s",
     "description": "Play the card game Blazing 8s",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity puttparty",
@@ -2766,7 +2766,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity puttparty",
     "description": "Play Putt Party (Mini-golf)",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity landio",
@@ -2774,7 +2774,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity landio",
     "description": "Play the territory game Land-io",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity bobble",
@@ -2782,7 +2782,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity bobble",
     "description": "Play Bobble League",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/activity knowwhat",
@@ -2790,7 +2790,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/activity knowwhat",
     "description": "Play Know What I Mean",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/radio play",
@@ -2798,7 +2798,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/radio play [station] [volume]",
     "description": "Start playing a 24/7 crystal-clear HD radio station",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/radio stop",
@@ -2806,7 +2806,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/radio stop",
     "description": "Stop the radio and disconnect from voice",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/radio volume",
@@ -2814,7 +2814,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/radio volume <level>",
     "description": "Adjust playback volume",
     "permission": "EVERYONE",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/autorole add",
@@ -2822,7 +2822,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/autorole add <role>",
     "description": "Add a role to be automatically assigned to new members",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/autorole remove",
@@ -2830,7 +2830,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/autorole remove <role>",
     "description": "Remove a role from auto-assignment",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/autorole list",
@@ -2838,7 +2838,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/autorole list",
     "description": "List all auto-assigned roles",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/welcome setup",
@@ -2846,7 +2846,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/welcome setup <channel> <message> [image] [ping]",
     "description": "Configure welcome messages on member join",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/welcome goodbye",
@@ -2854,7 +2854,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/welcome goodbye <channel> <message> [image]",
     "description": "Configure goodbye messages when a member leaves",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/welcome disable",
@@ -2862,7 +2862,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/welcome disable <target>",
     "description": "Disable welcome and/or goodbye messages",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/welcome boost",
@@ -2870,7 +2870,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/welcome boost <channel> <message>",
     "description": "Configure Server Boost thank-you announcements",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "/welcome joindm",
@@ -2878,7 +2878,7 @@ export const COMMANDS: CommandEntry[] = [
     "syntax": "/welcome joindm [message]",
     "description": "Set or clear an automatic welcome DM for new members",
     "permission": "STAFF / ADMIN",
-    "responsePreview": "Sapphire dark-mode embed"
+    "responsePreview": "Prometheus dark-mode embed"
   },
   {
     "name": "!ping",

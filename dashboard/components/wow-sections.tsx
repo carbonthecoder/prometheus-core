@@ -79,12 +79,26 @@ const DEFAULT_SHIELDS = [
 ];
 
 const COMPETITOR_BOTS = [
-  { id: "mee6", label: "MEE6 PREMIUM", monthly: 11.95 },
-  { id: "statbot", label: "STATBOT PRO", monthly: 12 },
-  { id: "ticket", label: "TICKET TOOL", monthly: 8 },
-  { id: "bleed", label: "BLEED / CARL", monthly: 8 },
-  { id: "music", label: "MUSIC PATREON", monthly: 5 },
+  { id: "mee6", label: "MEE6", monthly: 11.95, color: "#5865F2", svg: "M" },
+  { id: "dyno", label: "DYNO", monthly: 4.99, color: "#3B82F6", svg: "D" },
+  { id: "carl", label: "CARL-BOT", monthly: 4.99, color: "#22C55E", svg: "C" },
+  { id: "statbot", label: "STATBOT", monthly: 12, color: "#F59E0B", svg: "S" },
+  { id: "ticket", label: "TICKET TOOL", monthly: 8, color: "#06B6D4", svg: "T" },
+  { id: "arcane", label: "ARCANE", monthly: 5, color: "#A855F7", svg: "A" },
+  { id: "probot", label: "PROBOT", monthly: 5, color: "#EC4899", svg: "P" },
+  { id: "bleed", label: "BLEED", monthly: 8, color: "#EF4444", svg: "B" },
 ];
+
+function BotSvgBadge({ letter, color }: { letter: string; color: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" className="shrink-0" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill={color} />
+      <text x="12" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="bold" fontFamily="monospace">
+        {letter}
+      </text>
+    </svg>
+  );
+}
 
 const CARD_HOVER =
   "transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5FF84] hover:bg-[#1C1C1F]";
@@ -92,7 +106,19 @@ const CARD_HOVER =
 export function WowSections() {
   const [tab, setTab] = useState<(typeof PREVIEW_TABS)[number]["id"]>("antinuke");
   const [selectedBots, setSelectedBots] = useState<string[]>(["mee6", "statbot", "ticket"]);
-  const [status, setStatus] = useState({ online: true, guilds: 2, totalCommands: 437, latencyMs: 22 });
+  const [status, setStatus] = useState({
+    online: true,
+    guilds: 2,
+    totalCommands: 437,
+    latencyMs: 22,
+    devGuild: {
+      name: "prometheus development",
+      memberCount: 0,
+      onlineCount: 0,
+      rolesCount: 0,
+      channelsCount: 0,
+    },
+  });
   const [checkoutPlan, setCheckoutPlan] = useState<{ name: string; price: string; url?: string } | null>(null);
   const [copiedOrder, setCopiedOrder] = useState(false);
 
@@ -148,7 +174,7 @@ export function WowSections() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
-              SAPPHIRE DARK-MODE UI
+              PROMETHEUS DARK-MODE UI &bull; LIVE FROM {status.devGuild.name.toUpperCase()}
             </p>
             <h2 className="font-pixel text-2xl sm:text-3xl text-[#ECECEC] uppercase">
               SEE IT IN DISCORD.
@@ -189,6 +215,13 @@ export function WowSections() {
                   &bull; {line}
                 </p>
               ))}
+            </div>
+            <div className="mt-4 pt-3 border-t border-[#ECECEC]/10 flex flex-wrap gap-4 text-[10px] uppercase tracking-widest text-[#B5FF84]">
+              <span>SERVER: {status.devGuild.name}</span>
+              <span>MEMBERS: {status.devGuild.memberCount || "LIVE"}</span>
+              <span>ONLINE: {status.devGuild.onlineCount || "LIVE"}</span>
+              <span>CHANNELS: {status.devGuild.channelsCount || "SYNCED"}</span>
+              <span>ROLES: {status.devGuild.rolesCount || "SYNCED"}</span>
             </div>
           </div>
         </div>
@@ -339,13 +372,14 @@ export function WowSections() {
                       key={bot.id}
                       type="button"
                       onClick={() => toggleBot(bot.id)}
-                      className={`px-3 py-2 text-[11px] uppercase border cursor-pointer transition-all duration-200 ${
+                      className={`px-3 py-2 text-[11px] uppercase border cursor-pointer transition-all duration-200 inline-flex items-center gap-2 ${
                         on
                           ? "bg-[#B5FF84] text-black border-[#B5FF84] font-bold"
                           : "bg-[#101012] text-[#ECECEC]/75 border-[#282828] hover:border-[#B5FF84]"
                       }`}
                     >
-                      {bot.label} (${bot.monthly}/MO)
+                      <BotSvgBadge letter={bot.svg} color={bot.color} />
+                      <span>{bot.label} (${bot.monthly}/MO)</span>
                     </button>
                   );
                 })}
