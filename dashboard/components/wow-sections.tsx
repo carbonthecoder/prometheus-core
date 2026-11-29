@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Mail, Shield, Zap } from "lucide-react";
+import { ArrowRight, Calculator, Check, Copy, ExternalLink, Mail, Shield, X, Zap } from "lucide-react";
 
 const PREVIEW_TABS = [
   {
@@ -78,15 +78,71 @@ const DEFAULT_SHIELDS = [
   "21-MODE LIVE VC & CHAT TRACKING",
 ];
 
+const COMPETITOR_BOTS = [
+  { id: "mee6", label: "MEE6 PREMIUM", monthly: 11.95 },
+  { id: "statbot", label: "STATBOT PRO", monthly: 12 },
+  { id: "ticket", label: "TICKET TOOL", monthly: 8 },
+  { id: "bleed", label: "BLEED / CARL", monthly: 8 },
+  { id: "music", label: "MUSIC PATREON", monthly: 5 },
+];
+
 const CARD_HOVER =
   "transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5FF84] hover:bg-[#1C1C1F]";
 
 export function WowSections() {
   const [tab, setTab] = useState<(typeof PREVIEW_TABS)[number]["id"]>("antinuke");
+  const [selectedBots, setSelectedBots] = useState<string[]>(["mee6", "statbot", "ticket"]);
+  const [status, setStatus] = useState({ online: true, guilds: 2, totalCommands: 437, latencyMs: 22 });
+  const [checkoutPlan, setCheckoutPlan] = useState<{ name: string; price: string; url?: string } | null>(null);
+  const [copiedOrder, setCopiedOrder] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.totalCommands) setStatus(d);
+      })
+      .catch(() => {});
+  }, []);
+
   const activePreview = PREVIEW_TABS.find((t) => t.id === tab) || PREVIEW_TABS[0];
+  const monthlySpend = COMPETITOR_BOTS.filter((b) => selectedBots.includes(b.id)).reduce((s, b) => s + b.monthly, 0);
+  const yearlySavings = Math.max(0, Math.round(monthlySpend * 12 - 24));
+
+  function toggleBot(id: string) {
+    setSelectedBots((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function handleBuy(name: string, price: string, envUrl?: string) {
+    if (envUrl) {
+      window.open(envUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setCopiedOrder(false);
+    setCheckoutPlan({ name, price });
+  }
 
   return (
     <div className="divide-y divide-[#282828]">
+      {/* LIVE TELEMETRY BAR */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6">
+        <div className="bg-[#121214] border border-[#282828] px-5 py-4 flex flex-wrap items-center justify-between gap-4 text-xs uppercase">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#B5FF84] animate-pulse" />
+            <span className="text-[#ECECEC] font-bold">
+              {status.online ? "BOT ONLINE" : "RECONNECTING"}
+            </span>
+            <span className="text-[#ECECEC]/40">&bull;</span>
+            <span className="text-[#B5FF84]">{status.latencyMs}MS GATEWAY</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-[#ECECEC]/75">
+            <span>ACTIVE SERVERS: <strong className="text-[#ECECEC]">{status.guilds}</strong></span>
+            <span>COMMANDS: <strong className="text-[#B5FF84]">{status.totalCommands}</strong></span>
+            <span>UPTIME: <strong className="text-[#ECECEC]">24/7 VPS</strong></span>
+          </div>
+        </div>
+      </section>
+
       {/* 1. SEE IT IN DISCORD INTERACTIVE PREVIEW */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
@@ -224,14 +280,52 @@ export function WowSections() {
         </div>
       </section>
 
-      {/* 3. ONE BOT VS. 5 SUBSCRIPTIONS */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
-        <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
-          NO PAYWALLS ON BASICS
-        </p>
-        <h2 className="font-pixel text-2xl sm:text-3xl text-[#ECECEC] uppercase mb-6">
-          ONE BOT VS. 5 SUBSCRIPTIONS.
-        </h2>
+      {/* 3. SAVINGS CALCULATOR + ONE BOT VS 5 SUBSCRIPTIONS */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-8">
+        <div className={`bg-[#171717] border border-[#282828] p-6 sm:p-8 ${CARD_HOVER}`}>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3 flex-1">
+              <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84]">
+                <Calculator className="w-4 h-4" />
+                <span>YEARLY SAVINGS CALCULATOR</span>
+              </div>
+              <h2 className="font-pixel text-xl sm:text-2xl text-[#ECECEC] uppercase">
+                HOW MUCH DO YOU WASTE ON BOT SUBSCRIPTIONS?
+              </h2>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {COMPETITOR_BOTS.map((bot) => {
+                  const on = selectedBots.includes(bot.id);
+                  return (
+                    <button
+                      key={bot.id}
+                      type="button"
+                      onClick={() => toggleBot(bot.id)}
+                      className={`px-3 py-2 text-[11px] uppercase border cursor-pointer transition-all duration-200 ${
+                        on
+                          ? "bg-[#B5FF84] text-black border-[#B5FF84] font-bold"
+                          : "bg-[#101012] text-[#ECECEC]/75 border-[#282828] hover:border-[#B5FF84]"
+                      }`}
+                    >
+                      {bot.label} (${bot.monthly}/MO)
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-[#101012] border-2 border-[#B5FF84] p-5 sm:p-6 min-w-[260px] text-center">
+              <p className="text-[10px] uppercase tracking-widest text-[#ECECEC]/60 mb-1">
+                FIRST-YEAR SAVINGS VS $24 KEY
+              </p>
+              <p className="font-pixel text-3xl text-[#B5FF84]">
+                ${yearlySavings}
+              </p>
+              <p className="text-[11px] text-[#ECECEC]/70 uppercase mt-2">
+                CURRENTLY PAYING ${monthlySpend.toFixed(0)}/MO &bull; ${Math.round(monthlySpend * 12)}/YR
+              </p>
+            </div>
+          </div>
+        </div>
 
         <div className="border border-[#282828] bg-[#171717] overflow-x-auto transition-all duration-200 hover:border-[#B5FF84]">
           <table className="w-full text-left border-collapse">
@@ -255,8 +349,32 @@ export function WowSections() {
         </div>
       </section>
 
-      {/* 4. DO YOU HATE CHECKING GMAIL? COMPANION BOT HOOK */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-12">
+      {/* 4. 60-SECOND SETUP SPEEDRUN + GMAIL BOT HOOK */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-12 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+            <p className="font-pixel text-xs text-[#B5FF84] mb-2">STEP 01</p>
+            <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">INVITE PROMETHEUS</h3>
+            <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+              ADD THE BOT WITH ADMINISTRATOR PERMISSIONS SO ANTI-NUKE &amp; ROLE STRIP WORK INSTANTLY.
+            </p>
+          </div>
+          <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+            <p className="font-pixel text-xs text-[#B5FF84] mb-2">STEP 02</p>
+            <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">RUN /TRIAL START</h3>
+            <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+              UNLOCKS ALL 437 COMMANDS FOR 7 DAYS FREE. 7 SECURITY SHIELDS ARE ALREADY ON BY DEFAULT.
+            </p>
+          </div>
+          <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+            <p className="font-pixel text-xs text-[#B5FF84] mb-2">STEP 03</p>
+            <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">OPTIONAL TUNING</h3>
+            <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+              SET /LEVEL SETUP, /TICKET SETUP, OR /AUTOMOD MEDIACHANNEL IN UNDER 60 SECONDS.
+            </p>
+          </div>
+        </div>
+
         <div className={`bg-[#121214] border-2 border-[#282828] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${CARD_HOVER}`}>
           <div>
             <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">
@@ -280,7 +398,7 @@ export function WowSections() {
         </div>
       </section>
 
-      {/* 5. PRICING SECTION */}
+      {/* 5. PRICING SECTION (PRO BUSINESS LADDER) */}
       <section id="pricing" className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
@@ -290,7 +408,7 @@ export function WowSections() {
             PAY ONCE. OWN IT FOREVER.
           </h2>
           <p className="text-xs sm:text-sm text-[#ECECEC]/70 uppercase">
-            TRY EVERY SINGLE ONE OF THE 437 COMMANDS FOR 7 DAYS FREE. NO CARD REQUIRED.
+            FOUNDER LAUNCH PRICING. TRY ALL 437 COMMANDS FOR 7 DAYS FREE FIRST.
           </p>
         </div>
 
@@ -311,37 +429,48 @@ export function WowSections() {
               href="/commands"
               className="mt-6 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3 transition-all duration-200"
             >
-              TRY /TRIAL START
+              EXPLORE COMMANDS
             </Link>
           </div>
 
           <div className={`bg-[#171717] border-2 border-[#B5FF84] mint-hard-shadow p-6 sm:p-7 flex flex-col justify-between relative ${CARD_HOVER}`}>
             <div>
               <span className="inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 bg-[#B5FF84] text-black font-bold mb-3">
-                MOST POPULAR
+                FOUNDER DEAL &bull; SAVE VS $49
               </span>
               <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">LIFETIME SERVER KEY</h3>
-              <p className="font-pixel text-3xl text-[#B5FF84] mb-5">$15 <span className="text-xs text-[#ECECEC]/50">ONE-TIME</span></p>
+              <div className="flex items-baseline gap-3 mb-5">
+                <p className="font-pixel text-3xl text-[#B5FF84]">$24</p>
+                <span className="text-xs text-[#ECECEC]/40 line-through">$49</span>
+                <span className="text-[10px] text-[#ECECEC]/60 uppercase">ONE-TIME</span>
+              </div>
               <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/85">
                 <li>&bull; PERMANENT 1-SERVER UNLOCK</li>
                 <li>&bull; TRANSFERABLE ANYTIME (/LICENSE TRANSFER)</li>
-                <li>&bull; ALL 437+ COMMANDS &amp; UPDATES</li>
+                <li>&bull; ALL 437+ COMMANDS &amp; FUTURE UPDATES</li>
                 <li>&bull; ZERO MONTHLY FEES FOREVER</li>
               </ul>
             </div>
-            <a
-              href="#waitlist"
-              className="mt-6 pixel-btn block text-center bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs uppercase py-3 border border-[#B5FF84] transition-all duration-200"
+            <button
+              type="button"
+              onClick={() =>
+                handleBuy("LIFETIME SERVER KEY", "$24 ONE-TIME", process.env.NEXT_PUBLIC_CHECKOUT_SINGLE_URL)
+              }
+              className="mt-6 w-full pixel-btn block text-center bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs uppercase py-3 border border-[#B5FF84] transition-all duration-200 cursor-pointer"
             >
-              CLAIM LIFETIME KEY
-            </a>
+              BUY LIFETIME KEY ($24)
+            </button>
           </div>
 
           <div className={`bg-[#171717] border border-[#282828] p-6 sm:p-7 flex flex-col justify-between ${CARD_HOVER}`}>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">NETWORK PACK</p>
+              <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-2">NETWORK PACK &bull; SAVE $13</p>
               <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">3 LIFETIME KEYS</h3>
-              <p className="font-pixel text-3xl text-[#ECECEC] mb-5">$35 <span className="text-xs text-[#ECECEC]/50">ONE-TIME</span></p>
+              <div className="flex items-baseline gap-3 mb-5">
+                <p className="font-pixel text-3xl text-[#ECECEC]">$59</p>
+                <span className="text-xs text-[#ECECEC]/40 line-through">$72</span>
+                <span className="text-[10px] text-[#ECECEC]/60 uppercase">ONE-TIME</span>
+              </div>
               <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/80">
                 <li>&bull; 3 SEPARATE LIFETIME SERVER KEYS</li>
                 <li>&bull; MAIN + COMMUNITY + STAFF SERVERS</li>
@@ -349,15 +478,81 @@ export function WowSections() {
                 <li>&bull; PRIORITY SUPPORT SERVER ROLE</li>
               </ul>
             </div>
-            <a
-              href="#waitlist"
-              className="mt-6 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3 transition-all duration-200"
+            <button
+              type="button"
+              onClick={() =>
+                handleBuy("NETWORK PACK (3 LIFETIME KEYS)", "$59 ONE-TIME", process.env.NEXT_PUBLIC_CHECKOUT_PACK_URL)
+              }
+              className="mt-6 w-full pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3 transition-all duration-200 cursor-pointer"
             >
-              GET 3-KEY PACK
-            </a>
+              BUY 3-KEY PACK ($59)
+            </button>
           </div>
         </div>
       </section>
+
+      {/* CHECKOUT / INSTANT TICKET MODAL */}
+      {checkoutPlan && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setCheckoutPlan(null)}
+        >
+          <div
+            className="w-full max-w-md bg-[#171717] border-2 border-[#B5FF84] p-6 sm:p-7 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-1">
+                  INSTANT KEY ACTIVATION
+                </p>
+                <h3 className="font-pixel text-base sm:text-lg text-[#ECECEC] uppercase">
+                  {checkoutPlan.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCheckoutPlan(null)}
+                className="p-2 border border-[#282828] text-[#ECECEC]/70 hover:text-[#B5FF84] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="font-pixel text-2xl text-[#B5FF84]">{checkoutPlan.price}</p>
+            <p className="text-xs text-[#ECECEC]/80 uppercase leading-relaxed">
+              OPEN A PURCHASE TICKET IN OUR DISCORD SUPPORT SERVER TO PAY VIA CRYPTO / UPI / CARD AND RECEIVE YOUR INSTANT <span className="text-[#B5FF84]">/ACTIVATE</span> KEY.
+            </p>
+
+            <div className="bg-[#101012] border border-[#282828] p-3 flex items-center justify-between gap-2">
+              <code className="text-[11px] text-[#ECECEC]/85">
+                ORDER: {checkoutPlan.name} ({checkoutPlan.price})
+              </code>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`ORDER: ${checkoutPlan.name} (${checkoutPlan.price})`).catch(() => {});
+                  setCopiedOrder(true);
+                }}
+                className="px-2.5 py-1 bg-[#171717] border border-[#282828] hover:border-[#B5FF84] text-[10px] uppercase text-[#B5FF84] inline-flex items-center gap-1 cursor-pointer"
+              >
+                {copiedOrder ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedOrder ? "COPIED" : "COPY"}</span>
+              </button>
+            </div>
+
+            <a
+              href="https://discord.gg/QnWNz2dKCE"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pixel-btn w-full bg-[#B5FF84] hover:bg-[#ECECEC] text-black font-bold text-xs uppercase py-3.5 flex items-center justify-center gap-2"
+            >
+              <span>OPEN DISCORD SUPPORT TICKET</span>
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

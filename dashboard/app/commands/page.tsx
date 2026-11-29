@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Search, Terminal } from "lucide-react";
+import { ArrowLeft, Check, Copy, Search, Terminal, X } from "lucide-react";
 import { PixelNavbar } from "@/components/pixel-navbar";
 import { PixelFooter } from "@/components/pixel-footer";
 import { COMMANDS, type CommandEntry } from "@/lib/commands-data";
@@ -25,6 +25,8 @@ const MODULES = [
 export default function CommandsPage() {
   const [selectedModule, setSelectedModule] = useState<string>("ALL");
   const [query, setQuery] = useState("");
+  const [activeCmd, setActiveCmd] = useState<CommandEntry | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const filtered = COMMANDS.filter((cmd) => {
     const matchesModule =
@@ -37,12 +39,17 @@ export default function CommandsPage() {
     return matchesModule && matchesQuery;
   });
 
+  function copyCommand(text: string) {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
   return (
     <div className="min-h-screen pixel-grid-bg flex flex-col">
       <PixelNavbar />
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-10 sm:py-14">
-        {/* Top Meta Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6 text-[10px] sm:text-xs uppercase tracking-widest">
           <Link
             href="/"
@@ -56,7 +63,6 @@ export default function CommandsPage() {
           </span>
         </div>
 
-        {/* Staggered Display Header */}
         <h1 className="font-pixel text-[#ECECEC] text-2xl sm:text-5xl xl:text-6xl leading-[1.3] tracking-tight uppercase mb-8 select-none">
           ALL {COMMANDS.length}
           <br />
@@ -66,7 +72,6 @@ export default function CommandsPage() {
           </span>
         </h1>
 
-        {/* Search & Module Filter Bar (Pre-wired for Commands Array) */}
         <div className="space-y-4 mb-10">
           <div className="relative max-w-xl">
             <Search className="w-4 h-4 text-[#ECECEC]/40 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -88,7 +93,7 @@ export default function CommandsPage() {
                   key={mod}
                   type="button"
                   onClick={() => setSelectedModule(mod)}
-                  className={`pixel-btn px-3 py-2 text-[10px] sm:text-xs uppercase tracking-wider border cursor-pointer ${
+                  className={`px-3 py-2 text-[10px] sm:text-xs uppercase tracking-wider border cursor-pointer transition-all duration-200 ${
                     active
                       ? "bg-[#B5FF84] text-black border-[#B5FF84] font-bold"
                       : "bg-[#171717] text-[#ECECEC]/75 border-[#282828] hover:border-[#B5FF84] hover:text-[#B5FF84]"
@@ -101,48 +106,27 @@ export default function CommandsPage() {
           </div>
         </div>
 
-        {/* Empty Construction State OR Populated Commands Grid */}
         {filtered.length === 0 ? (
-          <div className="bg-[#171717] border-2 border-[#282828] violet-hard-shadow p-8 sm:p-14 text-center max-w-3xl">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-[#B5FF84] text-black mb-6">
-              <Terminal className="w-6 h-6" />
-            </div>
-
-            <p className="text-[11px] uppercase tracking-widest text-[#B5FF84] mb-3">
-              [ STATUS // IN CONSTRUCTION ]
-            </p>
-
-            <h2 className="font-pixel text-lg sm:text-2xl text-[#ECECEC] uppercase leading-relaxed mb-4">
-              COMMAND LIST DROPPING SOON
+          <div className="bg-[#171717] border-2 border-[#282828] p-8 sm:p-12 text-center max-w-2xl">
+            <Terminal className="w-8 h-8 text-[#B5FF84] mx-auto mb-4" />
+            <h2 className="font-pixel text-base sm:text-lg text-[#ECECEC] uppercase mb-2">
+              NO COMMANDS MATCHED &ldquo;{query}&rdquo;
             </h2>
-
-            <p className="text-xs sm:text-sm text-[#ECECEC]/70 uppercase leading-relaxed max-w-xl mx-auto mb-8">
-              WE ARE FINALIZING ALL 200+ SLASH COMMANDS, SUBCOMMANDS, AND LIVE
-              DISCORD EMBED RESPONSES ACROSS ALL 8 CORE MODULES. CHECK BACK SOON
-              OR JOIN THE WAITLIST TO BE NOTIFIED FIRST.
+            <p className="text-xs text-[#ECECEC]/65 uppercase">
+              TRY CLEARING YOUR SEARCH OR PICKING ANOTHER MODULE TAB.
             </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href="/#waitlist"
-                className="pixel-btn px-6 py-3 bg-[#B5FF84] hover:bg-[#ECECEC] text-black text-xs font-bold uppercase border border-[#B5FF84]"
-              >
-                JOIN WAITLIST &rarr;
-              </Link>
-              <Link
-                href="/faq"
-                className="pixel-btn px-6 py-3 bg-[#171717] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase border border-[#282828]"
-              >
-                READ FAQ
-              </Link>
-            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((cmd) => (
-              <div
+              <button
                 key={cmd.name}
-                className="bg-[#171717] border border-[#282828] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5FF84] hover:bg-[#1C1C1F] hover:shadow-[0_6px_20px_rgba(181,255,132,0.08)] p-5 space-y-3"
+                type="button"
+                onClick={() => {
+                  setCopied(false);
+                  setActiveCmd(cmd);
+                }}
+                className="text-left bg-[#171717] border border-[#282828] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5FF84] hover:bg-[#1C1C1F] hover:shadow-[0_6px_20px_rgba(181,255,132,0.08)] p-5 space-y-3 cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-pixel text-xs sm:text-sm text-[#B5FF84] break-all">
@@ -158,11 +142,84 @@ export default function CommandsPage() {
                 <div className="text-[11px] bg-[#101012] border border-[#282828] px-3 py-2 text-[#ECECEC]/90 break-all">
                   {cmd.syntax}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         )}
       </main>
+
+      {/* Command Detail Preview Modal */}
+      {activeCmd && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveCmd(null)}
+        >
+          <div
+            className="w-full max-w-lg bg-[#171717] border-2 border-[#B5FF84] p-6 sm:p-8 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-widest text-[#B5FF84] mb-1">
+                  {activeCmd.module} &bull; {activeCmd.permission}
+                </p>
+                <h2 className="font-pixel text-lg sm:text-xl text-[#ECECEC] break-all">
+                  {activeCmd.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveCmd(null)}
+                className="p-2 border border-[#282828] text-[#ECECEC]/70 hover:text-[#B5FF84] hover:border-[#B5FF84] cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#ECECEC]/85 uppercase leading-relaxed">
+              {activeCmd.description}
+            </p>
+
+            <div className="space-y-2">
+              <p className="text-[10px] uppercase tracking-widest text-[#ECECEC]/50">
+                USAGE SYNTAX
+              </p>
+              <div className="flex items-center justify-between gap-2 bg-[#101012] border border-[#282828] px-3 py-2.5">
+                <code className="text-xs text-[#B5FF84] break-all">
+                  {activeCmd.syntax}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => copyCommand(activeCmd.name)}
+                  className="px-2.5 py-1.5 bg-[#171717] border border-[#282828] hover:border-[#B5FF84] text-[10px] uppercase text-[#ECECEC] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#B5FF84]" />
+                      <span>COPIED</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>COPY</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-[#2B2D31] border-l-4 border-[#B5FF84] p-4 space-y-1">
+              <p className="text-[10px] uppercase tracking-widest text-[#B5FF84]">
+                DISCORD RESPONSE PREVIEW
+              </p>
+              <p className="text-xs text-[#ECECEC]/85">
+                {activeCmd.responsePreview} — Sapphire dark-mode embed with black badge icon.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       <PixelFooter />
     </div>
