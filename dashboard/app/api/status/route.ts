@@ -2,7 +2,8 @@ import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
+// Cache live Discord guild stats for 24 hours
+export const revalidate = 86400;
 
 const DEV_GUILD_ID = "1575882687980503165";
 
@@ -22,7 +23,7 @@ function resolveBotToken() {
 export async function GET() {
   const token = resolveBotToken();
   let online = true;
-  let guilds = 2;
+  let guilds = 0;
   let botTag = "Prometheus#9540";
   let devGuild = {
     name: "prometheus development",
@@ -36,9 +37,9 @@ export async function GET() {
     try {
       const headers = { Authorization: `Bot ${token}` };
       const [guildsRes, devRes, chRes] = await Promise.all([
-        fetch("https://discord.com/api/v10/users/@me/guilds", { headers, cache: "no-store" }),
-        fetch(`https://discord.com/api/v10/guilds/${DEV_GUILD_ID}?with_counts=true`, { headers, cache: "no-store" }),
-        fetch(`https://discord.com/api/v10/guilds/${DEV_GUILD_ID}/channels`, { headers, cache: "no-store" }),
+        fetch("https://discord.com/api/v10/users/@me/guilds", { headers, next: { revalidate: 86400 } }),
+        fetch(`https://discord.com/api/v10/guilds/${DEV_GUILD_ID}?with_counts=true`, { headers, next: { revalidate: 86400 } }),
+        fetch(`https://discord.com/api/v10/guilds/${DEV_GUILD_ID}/channels`, { headers, next: { revalidate: 86400 } }),
       ]);
 
       if (guildsRes.ok) {
@@ -57,7 +58,7 @@ export async function GET() {
         if (Array.isArray(chs)) devGuild.channelsCount = chs.length;
       }
     } catch {
-      // Keep safe baseline fallback
+      // Keep safe baseline if Discord REST is unreachable during build
     }
   }
 
@@ -66,9 +67,9 @@ export async function GET() {
     botTag,
     guilds,
     devGuild,
-    totalCommands: 437,
+    totalCommands: 462,
     slashParents: 100,
-    slashActions: 359,
+    slashActions: 384,
     prefixShortcuts: 78,
     latencyMs: 22,
     timestamp: new Date().toISOString(),

@@ -1,8 +1,11 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import { getGuildLicenseStatus, startTrialLicense } from '../../services/licensingService.js';
 import { syncGuildCommands } from '../../handlers/commandLoader.js';
-import { errorEmbed, sapphireCard, successEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
+import { errorEmbed, sapphireCard, successEmbed, warningEmbed, SAPPHIRE_COLORS } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
+
+// Set to false when ready to re-open free trials
+export const TRIAL_PAUSED = true;
 
 export default {
   data: new SlashCommandBuilder()
@@ -17,6 +20,16 @@ export default {
     const sub = interaction.options.getSubcommand();
 
     if (sub === 'start') {
+      if (TRIAL_PAUSED) {
+        return InteractionHelper.safeEditReply(interaction, {
+          embeds: [
+            warningEmbed(
+              'Trials Temporarily Paused',
+              'Free trials are currently paused. Purchase a Lifetime Key and run `/activate <key>` to unlock all 462 commands.'
+            )
+          ]
+        });
+      }
       try {
         const res = await startTrialLicense(interaction.guildId, interaction.user.id);
         await syncGuildCommands(interaction.client, interaction.guild);

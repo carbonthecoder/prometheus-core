@@ -1,5 +1,6 @@
 import { ChannelType, SlashCommandBuilder } from 'discord.js';
 import { musicService } from '../../services/musicService.js';
+import { activeVoiceSessions } from '../../services/activityService.js';
 import { errorEmbed, successEmbed } from '../../utils/embeds.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
@@ -51,10 +52,17 @@ export default {
 
     await queue.connect(vc);
     queue.stay247 = true;
-    await resolvedClient.db?.set(key, { enabled: true, channelId: vc.id }).catch(() => {});
+    const now = Date.now();
+    activeVoiceSessions.set(`${interaction.guildId}:${resolvedClient.user.id}`, {
+      joinedAt: now,
+      channelId: vc.id,
+      wasMuted: false,
+      wasStreaming: false
+    });
+    await resolvedClient.db?.set(key, { enabled: true, channelId: vc.id, startedAt: now }).catch(() => {});
 
     return InteractionHelper.safeEditReply(interaction, {
-      embeds: [successEmbed('24/7 Mode Enabled', `Locked into <#${vc.id}>. I will stay online here until you run \`/247 action:Leave\`.`)]
+      embeds: [successEmbed('24/7 Mode Enabled', `Locked into <#${vc.id}> · Active since <t:${Math.floor(now / 1000)}:R>. Use \`/247 action:Leave\` to disconnect.`)]
     });
   }
 };

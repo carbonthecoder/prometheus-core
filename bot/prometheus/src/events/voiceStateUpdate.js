@@ -27,8 +27,19 @@ export default {
     name: 'voiceStateUpdate',
     async execute(oldState, newState, client) {
         try {
-            if (oldState.member?.id === client.user?.id && oldState.channelId && !newState.channelId) {
-                musicService.deleteQueue(oldState.guild.id);
+            if (oldState.member?.id === client.user?.id) {
+                const botKey = `${oldState.guild.id}:${client.user.id}`;
+                if (!oldState.channelId && newState.channelId) {
+                    voiceJoinTimes.set(botKey, { joinedAt: Date.now(), channelId: newState.channelId, wasMuted: false, wasStreaming: false });
+                } else if (oldState.channelId && !newState.channelId) {
+                    if (voiceJoinTimes.has(botKey)) {
+                        const sess = voiceJoinTimes.get(botKey);
+                        voiceJoinTimes.delete(botKey);
+                        const secs = Math.floor((Date.now() - (sess?.joinedAt || Date.now())) / 1000);
+                        recordVoiceSession(client, oldState.guild.id, client.user.id, secs, { channelId: oldState.channelId }).catch(() => {});
+                    }
+                    musicService.deleteQueue(oldState.guild.id);
+                }
             } else {
                 musicService.handleVoiceStateUpdate(oldState, newState);
             }

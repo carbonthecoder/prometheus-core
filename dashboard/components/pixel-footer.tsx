@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 
 function CoffeeMugPixel() {
   return (
@@ -18,10 +18,8 @@ function CoffeeMugPixel() {
 }
 
 export function PixelFooter() {
-  const [hovered, setHovered] = useState(false);
-
   return (
-    <footer className="relative w-full border-t border-[#282828] pt-8 pb-6 overflow-hidden bg-[#141416]">
+    <footer className="relative w-full border-t border-[#282828] pt-8 pb-4 overflow-hidden bg-[#141416]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between text-[10px] sm:text-xs tracking-widest uppercase text-[#ECECEC]/65 mb-5">
         <span>&copy;2026 PROMETHEUS</span>
         <span className="text-[#B5FF84]">BUILT FOR DISCORD</span>
@@ -32,7 +30,7 @@ export function PixelFooter() {
           THANKS FOR VISITING
         </h2>
 
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#ECECEC]/70 mb-5">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#ECECEC]/70 mb-6">
           <span>Made with &lt;3 and lots of coffee.</span>
           <CoffeeMugPixel />
           <span className="text-[#ECECEC]/35">&bull;</span>
@@ -48,22 +46,17 @@ export function PixelFooter() {
         </div>
       </div>
 
-      {/* Edge-to-edge chunky rounded PROMETHEUS wordmark (clean, no moving dots) */}
-      <div
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className="w-full px-2 sm:px-6 overflow-hidden text-center select-none cursor-default"
-      >
-        <p
-          className="leading-[0.88] tracking-[-0.03em] uppercase transition-all duration-300"
-          style={{
-            fontFamily: "'Titan One', sans-serif",
-            fontSize: "clamp(2.9rem, 12.8vw, 11.5rem)",
-            color: hovered ? "#141416" : "#B5FF84",
-            WebkitTextStroke: hovered ? "2px #B5FF84" : "0px transparent",
-          }}
-        >
-          PROMETHEUS
+      {/* Edge-to-edge Image-2 pixel outline wordmark, zero corner gaps, letter-by-letter mint hover */}
+      <div className="w-full overflow-hidden select-none">
+        <p className="font-pixel w-full flex justify-between px-1 text-[clamp(2rem,9.1vw,8.6rem)] leading-none tracking-tight uppercase">
+          {"PROMETHEUS".split("").map((ch, idx) => (
+            <span
+              key={idx}
+              className="inline-block text-transparent [-webkit-text-stroke:1.5px_rgba(181,255,132,0.45)] transition-all duration-200 hover:text-[#B5FF84] hover:[-webkit-text-stroke:1.5px_#B5FF84] hover:-translate-y-1 cursor-default"
+            >
+              {ch}
+            </span>
+          ))}
         </p>
       </div>
     </footer>

@@ -11,10 +11,10 @@ const PREVIEW_TABS = [
     badge: "0.4S KILL-SWITCH",
     title: "Security Threat Neutralized",
     lines: [
-      "Actor: @rogue_mod (954250474763198494)",
-      "Trigger: AuditLogEvent #12 · Burst Rate Triggered (3/10s)",
-      "Action: All editable roles stripped + Perpetrator banned",
-      "Reversal: Unauthorized webhook deleted automatically",
+      "AuditLog Burst Detector: 3+ destructive actions in 10s triggers lock",
+      "Countermeasure: Strips all editable roles + quarantines or bans actor",
+      "Auto-Reversal: Unauthorized webhooks & bot additions removed",
+      "Permits: Server owner, /antinuke whitelist, and /modpro permit",
     ],
     accent: "#EF4444",
   },
@@ -22,12 +22,12 @@ const PREVIEW_TABS = [
     id: "leaderboard",
     label: "21 LEADERBOARDS",
     badge: "LIVE VC + CHAT",
-    title: "Most VC Hours — Spooky nights",
+    title: "21-Mode Server Leaderboards",
     lines: [
-      "#1  @karthik  —  42h 18m  (x4 Hyper Active)",
-      "#2  @spooky   —  31h 05m  (x3 Super Active)",
-      "#3  @ayaa     —  19h 44m  (x2 Active Chatter)",
-      "Switch: Level · Messages · Money · Invites · Boosters · Staff",
+      "Voice: All-Time VC Hours, 7-Day VC, Active Mic Time, Streaming Hours",
+      "Chat: All-Time Messages, 7-Day Messages, Today, Chat Streaks, Media",
+      "Economy & Social: Net Worth, Invites, Rep, Daily Streaks, Boosters, Staff",
+      "Multipliers: x2 (15+ msgs) -> x3 (50+ msgs) -> x4 (120+ msgs)",
     ],
     accent: "#B5FF84",
   },
@@ -35,12 +35,12 @@ const PREVIEW_TABS = [
     id: "voice",
     label: "24/7 VC + MUSIC",
     badge: "AUTO-REJOIN",
-    title: "24/7 Mode Enabled",
+    title: "24/7 Voice & Music Engine",
     lines: [
-      "Channel: #lounge-vc (Locked 24/7)",
-      "Engine: OggOpus Low-Latency Audio + Auto-Rejoin on Restart",
-      "Voice Master: Lock · Hide · Limit · Permit · Claim",
-      "Prefix: !play · !247 · !vc lock · !lyrics · !queue",
+      "Command: /247 action:Join [channel] — auto-rejoins after VPS restarts",
+      "Audio: OggOpus low-latency playback, filters, lyrics & playlists",
+      "Voice Master: Lock, Hide, Rename, Limit, Permit, Claim",
+      "Shortcuts: !play, !247, !vc lock, !lyrics, !queue",
     ],
     accent: "#B5FF84",
   },
@@ -48,12 +48,12 @@ const PREVIEW_TABS = [
     id: "tickets",
     label: "TICKET TRANSCRIPTS",
     badge: "HTML EXPORT",
-    title: "Support Desk · #ticket-0482",
+    title: "Support Desk & Transcripts",
     lines: [
-      "Claimed By: @staff_lead · Priority: HIGH",
-      "Controls: /ticket add · /ticket pin · /ticket alert · /ticket unclaim",
+      "Workflow: /ticket setup, claim, unclaim, priority, pin & staff alerts",
+      "Controls: /ticket add, /ticket remove, /ticket rename, /ticket blacklist",
       "Export: Full dark-mode HTML transcript attached on close",
-      "Protection: Blacklist & max-open-tickets per user enforced",
+      "Shortcuts: !tclaim, !trename, !tclose",
     ],
     accent: "#B5FF84",
   },
@@ -62,7 +62,7 @@ const PREVIEW_TABS = [
 const COMPARISON_ROWS = [
   { feature: "0.4s Anti-Nuke + Role Strip + Quarantine", prom: "INCLUDED", others: "$10/MO EXTRA" },
   { feature: "Voice XP & 21-Mode VC/Chat Leaderboards", prom: "INCLUDED", others: "$12/MO (STATBOT/MEE6)" },
-  { feature: "Multilingual Badwords + Anti-NSFW + Media Locks", prom: "INCLUDED (ON BY DEFAULT)", others: "PAID / PARTIAL" },
+  { feature: "Multilingual Badwords + Anti-NSFW + Media Locks", prom: "INCLUDED", others: "PAID / PARTIAL" },
   { feature: "24/7 Voice Stay + Filters + Join-to-Create VC", prom: "INCLUDED", others: "$5/MO (PATREON)" },
   { feature: "Booster Custom Roles + Sticky Roles + Vanity Roles", prom: "INCLUDED", others: "$8/MO (BLEED/CARL)" },
   { feature: "Unlimited HTML Ticket Transcripts", prom: "INCLUDED", others: "$8/MO (TICKET TOOL)" },
@@ -525,22 +525,24 @@ export function WowSections() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className={`bg-[#171717] border border-[#282828] p-6 sm:p-7 flex flex-col justify-between ${CARD_HOVER}`}>
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-[#ECECEC]/50 mb-2">TRIAL</p>
-              <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">7-DAY FULL TRIAL</h3>
-              <p className="font-pixel text-3xl text-[#B5FF84] mb-5">$0</p>
-              <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/80">
-                <li>&bull; ALL 437 COMMANDS UNLOCKED</li>
-                <li>&bull; RUN /TRIAL START IN DISCORD</li>
-                <li>&bull; NO CREDIT CARD REQUIRED</li>
-                <li>&bull; ZERO FEATURE LOCKS</li>
+              <p className="text-[10px] uppercase tracking-widest text-amber-400 mb-2">TRIAL &bull; PAUSED</p>
+              <h3 className="font-pixel text-lg text-[#ECECEC] uppercase mb-2">7-DAY TRIAL</h3>
+              <p className="font-pixel text-3xl text-[#ECECEC]/60 mb-5">$0</p>
+              <ul className="space-y-2 text-xs uppercase text-[#ECECEC]/75">
+                <li>&bull; CURRENTLY PAUSED BY OWNER</li>
+                <li>&bull; INVITE BOT TO PREVIEW SERVER</li>
+                <li>&bull; COMMANDS UNLOCK ON /ACTIVATE</li>
+                <li>&bull; RE-OPENS PERIODICALLY</li>
               </ul>
             </div>
-            <Link
-              href="/commands"
+            <a
+              href="https://discord.com/oauth2/authorize?client_id=1532437892318892144&permissions=8&scope=bot%20applications.commands"
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-6 pixel-btn block text-center bg-[#121214] border border-[#282828] hover:border-[#B5FF84] text-[#ECECEC] hover:text-[#B5FF84] text-xs uppercase py-3 transition-all duration-200"
             >
-              EXPLORE COMMANDS
-            </Link>
+              INVITE BOT
+            </a>
           </div>
 
           <div className={`bg-[#171717] border-2 border-[#B5FF84] mint-hard-shadow p-6 sm:p-7 flex flex-col justify-between relative ${CARD_HOVER}`}>
