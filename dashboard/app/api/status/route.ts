@@ -1,11 +1,26 @@
+import fs from "fs";
+import path from "path";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
 const DEV_GUILD_ID = "1575882687980503165";
 
+function resolveBotToken() {
+  if (process.env.DISCORD_TOKEN) return process.env.DISCORD_TOKEN;
+  try {
+    const envPath = path.resolve(process.cwd(), "../bot/prometheus/.env");
+    if (fs.existsSync(envPath)) {
+      const raw = fs.readFileSync(envPath, "utf8");
+      const m = raw.match(/^DISCORD_TOKEN=(.+)$/m);
+      if (m?.[1]) return m[1].trim().replace(/['"]/g, "");
+    }
+  } catch {}
+  return "";
+}
+
 export async function GET() {
-  const token = process.env.DISCORD_TOKEN;
+  const token = resolveBotToken();
   let online = true;
   let guilds = 2;
   let botTag = "Prometheus#9540";

@@ -122,6 +122,40 @@ export function WowSections() {
   });
   const [checkoutPlan, setCheckoutPlan] = useState<{ name: string; price: string; url?: string } | null>(null);
   const [copiedOrder, setCopiedOrder] = useState(false);
+  const [contact, setContact] = useState("");
+  const [reqStatus, setReqStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [reqFeedback, setReqFeedback] = useState("");
+
+  async function handleLicenseSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const clean = contact.trim();
+    if (!clean) {
+      setReqStatus("error");
+      setReqFeedback("ENTER A DISCORD USERNAME OR EMAIL FIRST.");
+      return;
+    }
+    setReqStatus("loading");
+    setReqFeedback("");
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contact: clean }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReqStatus("error");
+        setReqFeedback(data?.error || "FAILED TO SUBMIT REQUEST.");
+        return;
+      }
+      setReqStatus("success");
+      setReqFeedback("REQUEST RECEIVED. WE WILL PING YOU ON DISCORD.");
+      setContact("");
+    } catch {
+      setReqStatus("error");
+      setReqFeedback("NETWORK ERROR. TRY AGAIN.");
+    }
+  }
 
   useEffect(() => {
     fetch("/api/status")
@@ -217,13 +251,15 @@ export function WowSections() {
                 </p>
               ))}
             </div>
-            <div className="mt-4 pt-3 border-t border-[#ECECEC]/10 flex flex-wrap gap-4 text-[10px] uppercase tracking-widest text-[#B5FF84]">
-              <span>SERVER: {status.devGuild.name}</span>
-              <span>MEMBERS: {status.devGuild.memberCount || "LIVE"}</span>
-              <span>ONLINE: {status.devGuild.onlineCount || "LIVE"}</span>
-              <span>CHANNELS: {status.devGuild.channelsCount || "SYNCED"}</span>
-              <span>ROLES: {status.devGuild.rolesCount || "SYNCED"}</span>
-            </div>
+            {status.devGuild.memberCount > 0 && (
+              <div className="mt-4 pt-3 border-t border-[#ECECEC]/10 flex flex-wrap gap-4 text-[10px] uppercase tracking-widest text-[#B5FF84]">
+                <span>SERVER: {status.devGuild.name}</span>
+                <span>MEMBERS: {status.devGuild.memberCount}</span>
+                <span>ONLINE: {status.devGuild.onlineCount}</span>
+                <span>CHANNELS: {status.devGuild.channelsCount}</span>
+                <span>ROLES: {status.devGuild.rolesCount}</span>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -562,6 +598,58 @@ export function WowSections() {
               BUY 3-KEY PACK ($59)
             </button>
           </div>
+        </div>
+
+        {/* Moved Instant Trial / Key Request Box cleanly into Pricing */}
+        <div
+          id="waitlist"
+          className={`mt-8 bg-[#171717] border-2 border-[#ECECEC] mint-hard-shadow p-6 sm:p-8 text-left ${CARD_HOVER}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] tracking-widest uppercase text-[#ECECEC]/50 mb-3">
+            <span className="text-[#B5FF84]">INSTANT TRIAL OR KEY</span>
+            <span>ALL IN DISCORD &bull; ZERO DASHBOARD BLOAT</span>
+          </div>
+          <h3 className="font-pixel text-base sm:text-xl text-[#ECECEC] mb-2 uppercase">
+            REQUEST A LICENSE OR 7-DAY TRIAL
+          </h3>
+          <p className="text-xs sm:text-sm text-[#ECECEC]/75 uppercase leading-relaxed mb-5">
+            RUN <span className="text-[#B5FF84]">/TRIAL START</span> INSIDE DISCORD FOR 7 DAYS FREE, OR DROP YOUR HANDLE BELOW FOR A LIFETIME SERVER KEY.
+          </p>
+          <form onSubmit={handleLicenseSubmit} className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              value={contact}
+              onChange={(e) => {
+                setContact(e.target.value);
+                if (reqStatus === "error") setReqStatus("idle");
+              }}
+              placeholder="DISCORD USERNAME OR EMAIL"
+              aria-label="Discord username or email"
+              className="flex-1 bg-[#101012] border border-[#282828] focus:border-[#B5FF84] focus:outline-none px-4 py-3.5 text-xs sm:text-sm text-[#ECECEC] placeholder:text-[#ECECEC]/35 uppercase"
+            />
+            <button
+              type="submit"
+              disabled={reqStatus === "loading"}
+              className="pixel-btn bg-[#B5FF84] hover:bg-[#ECECEC] disabled:opacity-60 text-black font-bold text-xs sm:text-sm uppercase px-6 py-3.5 border border-[#B5FF84] flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-all duration-200"
+            >
+              {reqStatus === "success" ? (
+                <>
+                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <span>ADDED</span>
+                </>
+              ) : (
+                <>
+                  <span>{reqStatus === "loading" ? "SENDING..." : "REQUEST KEY"}</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </>
+              )}
+            </button>
+          </form>
+          {reqFeedback && (
+            <p className={`mt-3 text-[11px] uppercase tracking-wider ${reqStatus === "error" ? "text-red-400" : "text-[#B5FF84]"}`}>
+              {reqFeedback}
+            </p>
+          )}
         </div>
       </section>
 
