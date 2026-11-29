@@ -280,8 +280,47 @@ export function WowSections() {
         </div>
       </section>
 
-      {/* 3. SAVINGS CALCULATOR + ONE BOT VS 5 SUBSCRIPTIONS */}
+      {/* 3. REASONS TO USE PROMETHEUS + SAVINGS CALCULATOR + ONE BOT VS 5 SUBSCRIPTIONS */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 sm:py-14 space-y-8">
+        <div>
+          <p className="text-[10px] sm:text-xs uppercase tracking-widest text-[#B5FF84] mb-2">
+            WHY SERVER OWNERS SWITCH
+          </p>
+          <h2 className="font-pixel text-2xl sm:text-3xl text-[#ECECEC] uppercase mb-6">
+            REASONS YOU SHOULD USE PROMETHEUS.
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+              <p className="font-pixel text-xs text-[#B5FF84] mb-2">01</p>
+              <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">ONE BOT, ZERO CONFLICT</h3>
+              <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+                REPLACES 8 SEPARATE BOTS SO PERMISSIONS, LOGS, AND 78 ! SHORTCUTS NEVER CLASH.
+              </p>
+            </div>
+            <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+              <p className="font-pixel text-xs text-[#B5FF84] mb-2">02</p>
+              <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">100% INSIDE DISCORD</h3>
+              <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+                CONFIGURE EMBEDS, MEDIA LOCKS, STICKY ROLES, AND BACKUPS DIRECTLY IN DISCORD.
+              </p>
+            </div>
+            <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+              <p className="font-pixel text-xs text-[#B5FF84] mb-2">03</p>
+              <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">ACTIVE CHAT ENGINE</h3>
+              <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+                X2–X4 CHAT REWARDS, 21 LIVE LEADERBOARDS, AND /247 VC KEEP MEMBERS ENGAGED.
+              </p>
+            </div>
+            <div className={`bg-[#171717] border border-[#282828] p-5 ${CARD_HOVER}`}>
+              <p className="font-pixel text-xs text-[#B5FF84] mb-2">04</p>
+              <h3 className="font-pixel text-sm text-[#ECECEC] uppercase mb-2">PORTABLE LIFETIME KEY</h3>
+              <p className="text-xs text-[#ECECEC]/75 uppercase leading-relaxed">
+                7-DAY FREE TRIAL FIRST, ONE-TIME $24 KEY, AND /LICENSE TRANSFER ANYTIME.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div className={`bg-[#171717] border border-[#282828] p-6 sm:p-8 ${CARD_HOVER}`}>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 flex-1">
