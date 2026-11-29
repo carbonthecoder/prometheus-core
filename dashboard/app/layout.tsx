@@ -22,7 +22,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500;600;700&family=Press+Start+2P&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500;600;700&family=Press+Start+2P&family=Titan+One&display=swap"
           rel="stylesheet"
         />
       </head>

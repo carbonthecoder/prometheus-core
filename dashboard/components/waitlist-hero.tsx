@@ -62,12 +62,16 @@ export function WaitlistHero() {
         </div>
       </div>
 
-      <div
-        className="mt-12 sm:mt-16 overflow-hidden select-none pointer-events-none text-center"
-        aria-hidden="true"
-      >
-        <p className="font-pixel text-[clamp(2.2rem,9.5vw,8rem)] leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_#282828] uppercase">
-          PROMETHEUS
+      <div className="mt-12 sm:mt-16 overflow-hidden select-none text-center">
+        <p className="font-pixel text-[clamp(2.2rem,9.5vw,8rem)] leading-none tracking-tight uppercase inline-flex justify-center flex-wrap">
+          {"PROMETHEUS".split("").map((ch, idx) => (
+            <span
+              key={idx}
+              className="inline-block text-transparent [-webkit-text-stroke:1.5px_rgba(181,255,132,0.4)] transition-all duration-200 hover:text-[#B5FF84] hover:[-webkit-text-stroke:1.5px_#B5FF84] hover:-translate-y-1 cursor-default"
+            >
+              {ch}
+            </span>
+          ))}
         </p>
       </div>
     </section>
